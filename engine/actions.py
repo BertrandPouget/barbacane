@@ -1201,16 +1201,19 @@ def eracle_destroy(
 ) -> dict:
     """
     Scarta una Costruzione avversaria dopo una vittoria in battaglia (Orda Eracle).
-    Consuma l'effetto Eracle attivo.
+    Consuma la scelta aperta da quella Battaglia, non l'effetto Orda, che resta
+    attivo finché l'Orda regge.
     """
     player = _require_current_player(state, player_id)
 
     eracle_eff = next(
-        (e for e in player.active_effects if e.get("type") == "eracle_destroy_building"),
+        (e for e in player.active_effects
+         if e.get("type") == "eracle_destroy_building"
+         and e.get("pending_defender") == target_player_id),
         None,
     )
     if eracle_eff is None:
-        raise ActionError("Effetto Eracle Orda non attivo.")
+        raise ActionError("Nessuna Costruzione da scartare con l'Orda di Eracle.")
 
     target = state.get_player(target_player_id)
     if target is None:
@@ -1226,7 +1229,7 @@ def eracle_destroy(
     _unassign_building(target, b)
     target.field.village.buildings.remove(b)
     state.discard_pile.append(b.instance_id)
-    player.active_effects.remove(eracle_eff)
+    eracle_eff.pop("pending_defender", None)
 
     state.add_log(player_id, "eracle_destroy",
                   building=building_instance_id, from_player=target_player_id)

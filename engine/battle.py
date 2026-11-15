@@ -419,14 +419,17 @@ def resolve_battle(
         life_lost = battle_result["life_lost"]
 
     # Eracle horde: if damage >= 3 and effect is active, offer building destruction
+    # L'effetto Orda resta attivo: ogni Battaglia ne riapre la scelta (`pending_defender`),
+    # che eracle_destroy chiude. Una scelta non usata decade alla Battaglia dopo.
     eracle_destroy_triggered = False
     eracle_targets = []
+    eracle_effs = [e for e in attacker.active_effects if e.get("type") == "eracle_destroy_building"]
+    for e in eracle_effs:
+        e.pop("pending_defender", None)
     if total_dmg >= 3:
-        eracle_eff = next(
-            (e for e in attacker.active_effects if e.get("type") == "eracle_destroy_building"),
-            None,
-        )
+        eracle_eff = eracle_effs[0] if eracle_effs else None
         if eracle_eff and defender.field.village.buildings:
+            eracle_eff["pending_defender"] = defender.id
             eracle_destroy_triggered = True
             eracle_targets = [
                 {"instance_id": b.instance_id, "base_card_id": b.base_card_id}

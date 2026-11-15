@@ -372,6 +372,8 @@ def _clear_turn_expired_effects(player: Player) -> None:
     """Rimuove effetti temporanei scaduti a fine turno."""
     to_remove = []
     for eff in player.active_effects:
+        if eff.get("type") == "eracle_destroy_building":
+            eff.pop("pending_defender", None)  # scelta dell'Orda di Eracle non usata
         if eff.get("expires") == "end_of_turn":
             # Rimuovi modificatori
             if eff.get("type") == "plasmarmo":
