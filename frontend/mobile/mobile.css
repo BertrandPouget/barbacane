@@ -1069,8 +1069,9 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   --band: 20px;
   margin-top: var(--band);
   /* 390 × 420 unità di tavola (board.js W×H) */
-  /* Ai lati 16px per i nomi dei vicini, in verticale (board.js: seatLabelStyle) */
-  width: min(100cqw - 32px, (100cqh - var(--band)) * 0.9286);
+  /* La piazza è un trapezio: i nomi dei vicini stanno negli angoli che lascia
+     liberi ai lati (board.js: seatLabelStyle) */
+  width: min(100cqw - 8px, (100cqh - var(--band)) * 0.9286);
   aspect-ratio: 390 / 420;
   container-type: inline-size;        /* i numeri si misurano sulla tavola (cqw) */
 }
@@ -1089,20 +1090,42 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 #board-ov { z-index: 2; }
 #opp-rail { z-index: 3; }
 
-.ba-regions path { stroke: rgba(30, 14, 4, 0.55); stroke-width: 1.2; }
-/* Le Regioni del giocatore al centro: alone caldo attorno e bordo d'oro, tenui */
-.ba-glow { fill: rgba(255, 196, 96, 0.22); }
-.ba-regions path.mine { stroke: rgba(255, 214, 120, 0.5); stroke-width: 1.5; }
-/* Campo a quattro: posti senza giocatori vivi */
-.ba-regions path.vacant { opacity: 0.35; }
+/* La piazza lastricata: ombra sotto, fianco a blocchi verso chi guarda, lastre
+   (qualcuna più chiara o più scura), fughe incise con un filo di luce sotto,
+   bordo e labbro d'oro sul lato vicino */
+.ba-under { fill: rgba(8, 3, 0, 0.6); }
+.ba-blocks { fill: none; stroke: rgba(12, 5, 1, 0.6); stroke-width: 0.8; }
+.ba-stone-light { fill: rgba(255, 222, 170, 0.07); }
+.ba-stone-dark { fill: rgba(14, 6, 1, 0.14); }
+.ba-joints { fill: none; stroke: rgba(22, 11, 4, 0.62); stroke-width: 0.9; stroke-linecap: round; }
+.ba-joints-light { fill: none; stroke: rgba(255, 228, 180, 0.11); stroke-width: 0.7; }
+.ba-edge { fill: none; stroke: rgba(20, 9, 2, 0.8); stroke-width: 1.2; stroke-linejoin: round; }
+.ba-lip { fill: none; stroke: var(--card-gold); stroke-width: 1.3; stroke-linecap: round; opacity: 0.85; }
 
-/* Muri di pietra lungo il lato esposto di un Bastione che ne ha */
-.bl-row { display: none; }
+/* Le Regioni: ombra sulla piazza, fianchi (corsi di pietra sui Bastioni), faccia dipinta */
+.ba-shadows { fill: rgba(10, 4, 0, 0.62); }
+.ba-courses { fill: none; stroke: rgba(24, 11, 3, 0.5); stroke-width: 0.6; stroke-linecap: round; }
+.ba-top { stroke: rgba(30, 14, 4, 0.6); stroke-width: 1.1; stroke-linejoin: round; }
+/* Le fughe della piazza continuano, appena accennate, sulle Regioni */
+.ba-seams { fill: none; stroke: rgba(20, 9, 2, 0.17); stroke-width: 0.8; }
+/* Le Regioni del giocatore al centro: alone caldo attorno e bordo d'oro, tenui */
+.ba-glow { fill: rgba(255, 196, 96, 0.2); }
+.ba-region.mine .ba-top { stroke: rgba(255, 214, 120, 0.6); stroke-width: 1.4; }
+/* Campo a quattro: posti senza giocatori vivi */
+.ba-region.vacant { opacity: 0.35; }
+
+/* Muri di pietra in piedi sul lato esposto di un Bastione che ne ha: un corso
+   ogni cinque Muri, i merli solo sul corso più alto */
+.bl-row, .bl-cap { display: none; }
 .bl-wall[data-rows="1"] .bl-row[data-row="1"],
 .bl-wall[data-rows="2"] .bl-row:is([data-row="1"], [data-row="2"]),
 .bl-wall[data-rows="3"] .bl-row { display: inline; }
-.bl-stone-shadows { fill: rgba(22, 10, 3, 0.5); }
-.bl-stones { fill: #cbc4b6; stroke: #635b4f; stroke-width: 0.6; }
+.bl-wall[data-rows="1"] .bl-row[data-row="1"] .bl-cap,
+.bl-wall[data-rows="2"] .bl-row[data-row="2"] .bl-cap,
+.bl-wall[data-rows="3"] .bl-row[data-row="3"] .bl-cap { display: inline; }
+.bl-shadow { fill: rgba(16, 7, 2, 0.4); }
+.bl-stones { fill: #cdc5b5; stroke: #5a5145; stroke-width: 0.55; stroke-linejoin: round; }
+.bl-lights { fill: none; stroke: rgba(255, 251, 238, 0.6); stroke-width: 0.6; stroke-linecap: round; }
 
 /* Sagome toccabili delle Regioni (anche zone in cui trascinare le carte) */
 .rg-shape {
@@ -1208,8 +1231,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 }
 
 /* ── Gli altri giocatori: nome e Vite su una riga. Chi sta di fronte sopra la
-   tavola, chi sta di lato in verticale appena fuori dalla tavola (board.js:
-   seatLabelStyle) ── */
+   tavola, chi sta di lato lungo il lato obliquo della piazza, appena fuori
+   (board.js: seatLabelStyle) ── */
 
 .opp-label {
   position: absolute;
@@ -1222,8 +1245,9 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   text-shadow: 0 1px 3px rgba(10, 5, 0, 0.9);
 }
 .opp-label.pos-t { left: 50%; top: 0; transform: translateX(-50%); max-width: 90cqw; }
-.opp-label.pos-l { transform: translate(-50%, -50%) rotate(-90deg); max-width: 95cqw; }
-.opp-label.pos-r { transform: translate(-50%, -50%) rotate(90deg); max-width: 95cqw; }
+/* Di lato seguono il lato obliquo della piazza (--lean da board.js) */
+.opp-label.pos-l { transform: translate(-50%, -50%) rotate(calc(-90deg + var(--lean, 0deg))); max-width: 90cqw; }
+.opp-label.pos-r { transform: translate(-50%, -50%) rotate(calc(90deg - var(--lean, 0deg))); max-width: 90cqw; }
 .opp-name {
   flex: 0 1 auto;
   min-width: 0;
