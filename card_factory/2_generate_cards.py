@@ -2,7 +2,7 @@
 """
 2_generate_cards.py
 Genera le carte Barbacane finali (versione gioco) dal renderer HTML unico
-(assets/card.html). Legge i dati da ../data/cards.json e le illustrazioni da
+(assets/card.html). Legge i dati da ../assets/data/cards.json e le illustrazioni da
 images/<id>.png (assenti = carta con sola cornice, senza illustrazione) e salva
 output/full/<id>.webp (WebP qualità 90: ~200 KB contro ~1,2 MB del PNG, a vista
 identica).

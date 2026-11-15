@@ -145,7 +145,7 @@ const Mob = (() => {
 
   async function loadCardDefs() {
     try {
-      const res = await fetch('/data/cards.json');
+      const res = await fetch('/assets/data/cards.json');
       const data = await res.json();
       [...data.warriors, ...data.spells, ...data.buildings].forEach(c => { cardDefs[c.id] = c; });
       Object.values(cardDefs).forEach(c => {

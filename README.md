@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logos/logo.png" alt="Logo di Barbacane" width="360">
+  <img src="assets/images/logos/logo.png" alt="Logo di Barbacane" width="360">
 </p>
 
 <p align="center">
@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://barbacane.quest"><strong>Gioca Ora</strong></a> ·
-  <a href="assets/rules.md">Regolamento Completo</a>
+  <a href="https://barbacane.quest"><strong>Gioca</strong></a> ·
+  <a href="assets/rules/rules.md">Regolamento</a>
 </p>
 
 <p align="center">
@@ -50,11 +50,11 @@ In locale la persistenza usa un file SQLite (`barbacane.db`) creato automaticame
 
 ### Modalità Test
 
-Entrando con il nome `Test` o `Test2`, le carte elencate in `data/test_cards.json` finiscono in cima al mazzo (e quindi nella mano iniziale), e a ogni turno si ricevono 10 Mana e 5 Azioni. È il modo più rapido per provare una carta specifica senza dover giocare i turni di preparazione.
+Entrando con il nome `Test` o `Test2`, le carte elencate in `assets/data/test_cards.json` finiscono in cima al mazzo (e quindi nella mano iniziale), e a ogni turno si ricevono 10 Mana e 5 Azioni. È il modo più rapido per provare una carta specifica senza dover giocare i turni di preparazione.
 
 ## Come si Gioca
 
-Ecco una breve introduzione al gioco e alle sue meccaniche principali. Per tutti i dettagli, consigliamo comunque di leggere il [regolamento completo](assets/rules.md), oppure di giocare il tutorial.
+Ecco una breve introduzione al gioco e alle sue meccaniche principali. Per tutti i dettagli, consigliamo comunque di leggere il [regolamento completo](assets/rules/rules.md), oppure di giocare il tutorial.
 
 ### Campo di Gioco
 
@@ -100,9 +100,9 @@ Schierare 3 Guerrieri della stessa Specie nella stessa Regione forma un'Orda: il
 
 ## Aggiungere una Nuova Carta
 
-Le carte vivono tutte in un unico file, `data/cards.json`: è la fonte da cui leggono il motore di gioco, l'interfaccia e il generatore della grafica. Cambiare un costo, una statistica o il numero di copie di una carta esistente richiede solo di modificare quel file. Aggiungere una carta nuova, invece, richiede qualche passo in più.
+Le carte vivono tutte in un unico file, `assets/data/cards.json`: è la fonte da cui leggono il motore di gioco, l'interfaccia e il generatore della grafica. Cambiare un costo, una statistica o il numero di copie di una carta esistente richiede solo di modificare quel file. Aggiungere una carta nuova, invece, richiede qualche passo in più.
 
-1. **Definire la carta** in `data/cards.json`, nella lista giusta (`warriors`, `spells` o `buildings`), con un `id` univoco e — per Magie e Costruzioni — un `effect_id` univoco; per i Guerrieri l'effetto Orda va in `horde_effect_id`. Se il testo del Prodigio o del Completo inizia con `&`, significa che si aggiunge all'effetto Base invece di sostituirlo, e va impostato a `true` il relativo campo `prodigy_is_additive` o `complete_is_additive`.
+1. **Definire la carta** in `assets/data/cards.json`, nella lista giusta (`warriors`, `spells` o `buildings`), con un `id` univoco e — per Magie e Costruzioni — un `effect_id` univoco; per i Guerrieri l'effetto Orda va in `horde_effect_id`. Se il testo del Prodigio o del Completo inizia con `&`, significa che si aggiunge all'effetto Base invece di sostituirlo, e va impostato a `true` il relativo campo `prodigy_is_additive` o `complete_is_additive`.
 
 2. **Implementare l'effetto** in `engine/effects.py`, registrandolo con lo stesso `effect_id`:
 
@@ -121,19 +121,19 @@ Le carte vivono tutte in un unico file, `data/cards.json`: è la fonte da cui le
 
    Se la carta può essere giocata solo a certe condizioni (es. "devi avere una Costruzione in mano"), il controllo va fatto in `engine/actions.py`, prima che la carta venga tolta dalla mano: così, se le condizioni non sono rispettate, la carta resta in mano e l'Azione non viene consumata.
 
-3. **Aggiungere l'interfaccia**, se l'effetto richiede delle scelte al giocatore (un bastione bersaglio, un Guerriero, una carta da cercare...). Il gioco ha due interfacce separate, desktop (`frontend/app.js`) e mobile (`frontend/mobile/app.js`): la nuova scelta va costruita in entrambe, con i selettori già pronti. Gli effetti che si risolvono in due tempi (come cercare una carta nel mazzo, o la Biblioteca) mettono il gioco in attesa della risposta del giocatore, che arriva con un'azione dedicata.
+3. **Aggiungere l'interfaccia**, se l'effetto richiede delle scelte al giocatore (un bastione bersaglio, un Guerriero, una carta da cercare...). Il gioco ha due interfacce separate, desktop (`frontend/desktop/app.js`) e mobile (`frontend/mobile/app.js`): la nuova scelta va costruita in entrambe, con i selettori già pronti. Gli effetti che si risolvono in due tempi (come cercare una carta nel mazzo, o la Biblioteca) mettono il gioco in attesa della risposta del giocatore, che arriva con un'azione dedicata.
 
 4. **Insegnarla ai Bot**: in `engine/bot/play.py` si stabilisce con quali bersagli giocarla; quanto vale lo imparano da soli, riaddestrando il modello con la [Bot Factory](bot_factory/README.md) (partite dei Bot contro se stessi, in locale). Se la carta introduce una nuova scelta in attesa di risposta, va gestita anche la risposta automatica dei Bot, altrimenti una partita contro di loro resterebbe bloccata.
 
 5. **Generare la grafica** con la [Card Factory](card_factory/README.md): si aggiunge l'illustrazione in `card_factory/images/<id>.png` e si lancia `python card_factory/2_generate_cards.py <id>`. La carta finita compare in `card_factory/output/full/` (con anteprima e minicarta in `output/preview/` e `output/mini/`) e da lì viene mostrata nel gioco.
 
-6. **Provarla** con la Modalità Test: aggiungendo l'`id` della carta a `data/test_cards.json` e entrando con il nome `Test`, la si ritrova subito in mano.
+6. **Provarla** con la Modalità Test: aggiungendo l'`id` della carta a `assets/data/test_cards.json` e entrando con il nome `Test`, la si ritrova subito in mano.
 
-Se la carta cambia le regole generali, ricordarsi di aggiornare anche [`assets/rules.md`](assets/rules.md). Se compare nel Tutorial, va ricontrollato anche quello.
+Se la carta cambia le regole generali, ricordarsi di aggiornare anche [`assets/rules/rules.md`](assets/rules/rules.md). Se compare nel Tutorial, va ricontrollato anche quello.
 
 ## Stack Tecnologico
 
 - **Backend**: Python + FastAPI, WebSocket per gli aggiornamenti in tempo reale
 - **Frontend**: JavaScript vanilla, in due versioni (desktop e mobile), servite come file statici da FastAPI
 - **Persistenza**: PostgreSQL su Neon (free tier) in produzione, tramite variabile d'ambiente `DATABASE_URL`; SQLite in locale. Le partite ferme da più di 7 giorni, finite o no, vengono eliminate automaticamente.
-- **Deploy**: Render, con dominio [barbacane.quest](https://barbacane.quest)
+- **Deploy**: Render, con dominio [barbacane.quest](https://barbacane.quest). Il servizio si avvia con `uvicorn main:app --host 0.0.0.0 --port $PORT`

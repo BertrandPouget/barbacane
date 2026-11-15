@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
 lib/cards_data.py
-Accesso condiviso a ../data/cards.json (fonte diretta anche per il motore di gioco).
+Accesso condiviso a ../assets/data/cards.json (fonte diretta anche per il motore di gioco).
 """
 
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent      # card_factory/
-CARDS_JSON = ROOT.parent / "data" / "cards.json"    # barbacane/data/cards.json
+CARDS_JSON = ROOT.parent / "assets" / "data" / "cards.json"    # barbacane/assets/data/cards.json
 
 # Il retro non è una carta da gioco: non vive in cards.json, si genera comunque con
 # card.html (case "back" in renderCard) per restare l'unica fonte di verità grafica.

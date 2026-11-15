@@ -89,7 +89,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--bg-dark) url('/assets/background.jpg') center center / cover no-repeat;
+  background: var(--bg-dark) url('/assets/images/background.jpg') center center / cover no-repeat;
 }
 
 /* ==================== SCHERMATE ==================== */
@@ -306,7 +306,7 @@ button.home-resume.menu-frame:hover { --frame-fill: rgba(251, 196, 2, 0.2); }
   line-height: 1.4;
 }
 
-/* Illustrazione: le figure sono ritagliate sul contenuto in assets/home/ e
+/* Illustrazione: le figure sono ritagliate sul contenuto in assets/images/home/ e
    vengono tutte dalla stessa tela delle carte, dove le teste hanno già misure
    coerenti: si scalano quindi con lo stesso fattore (altezza = altezza del
    PNG × --art-u), non alla stessa altezza. Orfeo è ridotto del 10%
@@ -3589,14 +3589,14 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 
 /* ==================== CORNICE A BASTIONE ==================== */
 /* Pannelli dei menu: bordi dritti e angoli che sporgono a punta, come i
-   bastioni di una fortezza. Il disegno è in assets/frames/ e si applica con
+   bastioni di una fortezza. Il disegno è in assets/images/frames/ e si applica con
    border-image (lo sfondo è il fill dell'SVG), così le punte restano della
    stessa misura a ogni dimensione; --frame-size ne regola la scala. Il
    bordo visibile sta a circa metà del bordo CSS: il padding va ridotto di
    conseguenza. Sta in fondo al file per prevalere sugli stili dei pannelli. */
 .menu-frame {
-  --frame-normal: url('/assets/frames/bastione.svg');
-  --frame-hover:  url('/assets/frames/bastione-oro.svg');
+  --frame-normal: url('/assets/images/frames/bastione.svg');
+  --frame-hover:  url('/assets/images/frames/bastione-oro.svg');
   --frame-img: var(--frame-normal);
   --frame-fill: rgba(44, 24, 0, 0.8);
   --u: calc(var(--frame-size, 28px) / 30);
@@ -3626,8 +3626,8 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 }
 .menu-frame-small {
   --frame-size: 20px;
-  --frame-normal: url('/assets/frames/bastione-piccola.svg');
-  --frame-hover:  url('/assets/frames/bastione-piccola-oro.svg');
+  --frame-normal: url('/assets/images/frames/bastione-piccola.svg');
+  --frame-hover:  url('/assets/images/frames/bastione-piccola-oro.svg');
 }
 
 /* Sagoma del riempimento per ogni forma di cornice */
@@ -3644,11 +3644,11 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
    16/30 del bordo CSS, quindi 32/30 del bordo farebbero coincidere i due tratti,
    +8px lasciano un po' di respiro tra un pannello e l'altro). alto/centro/basso: pila verticale;
    sinistra/destra: coppia orizzontale. */
-.menu-frame-alto     { --frame-normal: url('/assets/frames/bastione-alto.svg');     --frame-hover: url('/assets/frames/bastione-alto-oro.svg'); }
-.menu-frame-centro   { --frame-normal: url('/assets/frames/bastione-centro.svg');   --frame-hover: url('/assets/frames/bastione-centro-oro.svg'); }
-.menu-frame-basso    { --frame-normal: url('/assets/frames/bastione-basso.svg');    --frame-hover: url('/assets/frames/bastione-basso-oro.svg'); }
-.menu-frame-sinistra { --frame-normal: url('/assets/frames/bastione-sinistra.svg'); --frame-hover: url('/assets/frames/bastione-sinistra-oro.svg'); }
-.menu-frame-destra   { --frame-normal: url('/assets/frames/bastione-destra.svg');   --frame-hover: url('/assets/frames/bastione-destra-oro.svg'); }
+.menu-frame-alto     { --frame-normal: url('/assets/images/frames/bastione-alto.svg');     --frame-hover: url('/assets/images/frames/bastione-alto-oro.svg'); }
+.menu-frame-centro   { --frame-normal: url('/assets/images/frames/bastione-centro.svg');   --frame-hover: url('/assets/images/frames/bastione-centro-oro.svg'); }
+.menu-frame-basso    { --frame-normal: url('/assets/images/frames/bastione-basso.svg');    --frame-hover: url('/assets/images/frames/bastione-basso-oro.svg'); }
+.menu-frame-sinistra { --frame-normal: url('/assets/images/frames/bastione-sinistra.svg'); --frame-hover: url('/assets/images/frames/bastione-sinistra-oro.svg'); }
+.menu-frame-destra   { --frame-normal: url('/assets/images/frames/bastione-destra.svg');   --frame-hover: url('/assets/images/frames/bastione-destra-oro.svg'); }
 .menu-frame-centro,
 .menu-frame-basso    { margin-top: calc(var(--frame-size, 28px) * -1.0667 + 8px); }
 .menu-frame-destra   { margin-left: calc(var(--frame-size, 28px) * -1.0667 + 8px); }
@@ -3668,8 +3668,8 @@ button.menu-frame:hover,
   filter: drop-shadow(0 0 6px rgba(251, 196, 2, 0.18));
   box-shadow: none;
 }
-.difficulty-easy.menu-frame:hover { --frame-img: url('/assets/frames/bastione-verde.svg'); }
-.difficulty-hard.menu-frame:hover { --frame-img: url('/assets/frames/bastione-rosso.svg'); }
+.difficulty-easy.menu-frame:hover { --frame-img: url('/assets/images/frames/bastione-verde.svg'); }
+.difficulty-hard.menu-frame:hover { --frame-img: url('/assets/images/frames/bastione-rosso.svg'); }
 
 /* Fregio sotto i titoli dei pannelli */
 .fregio::after {
@@ -3678,7 +3678,7 @@ button.menu-frame:hover,
   width: 140px;
   height: 12px;
   margin: 0.45rem auto 0;
-  background: url('/assets/frames/fregio.svg') center / contain no-repeat;
+  background: url('/assets/images/frames/fregio.svg') center / contain no-repeat;
 }
 
 /* Carte giocate trascinandole dalla mano (drag.js): la copia che segue il

@@ -16,15 +16,15 @@ Scopo: evitare che un Claude futuro **sbagli** o perda molto tempo. Non è docum
 
 ## Stato e convenzioni
 
-- Gioco **completo e in produzione** (tutte le carte di `data/cards.json` implementate). Deploy automatico da GitHub su Render free tier + Postgres Neon: https://barbacane-online.onrender.com (`render.yaml`). Lavoro corrente: rifinitura. Interfaccia di partita: campo a triangoli sul mobile; il desktop tiene le Regioni rettangolari ma ne riprende colori, pittura e simboli.
+- Gioco **completo e in produzione** (tutte le carte di `assets/data/cards.json` implementate). Deploy automatico da GitHub su Render free tier + Postgres Neon: https://barbacane-online.onrender.com (servizio configurato dalla dashboard Render, niente Blueprint). Lavoro corrente: rifinitura. Interfaccia di partita: campo a triangoli sul mobile; il desktop tiene le Regioni rettangolari ma ne riprende colori, pittura e simboli.
 - **Voci della home** (identiche su desktop e mobile, da usare nei testi per gli utenti): **Gioca** (Crea/Unisciti lobby, Bot compresi), **Tutorial**, **Catalogo**.
 - **Lingua**: commenti e messaggi al giocatore in italiano; rispondere all'utente in italiano.
 - **Python**: conda, ambiente `barbacane`. Avvio: `python main.py` → `http://localhost:8000` (desktop), `/m` (mobile; `?desktop=1` forza il desktop).
-- **Due client separati** con lo stesso protocollo: desktop `frontend/` (`app.js`, `renderer.js`, `style.css`) e mobile `frontend/mobile/` (`app.js`, `render.js`, `mobile.css`, con una sua copia della palette). **Ogni modifica di UI va fatta su entrambi.**
+- **Due client separati** con lo stesso protocollo: desktop `frontend/desktop/` (`app.js`, `renderer.js`, `style.css`) e mobile `frontend/mobile/` (`app.js`, `render.js`, `mobile.css`, con una sua copia della palette). **Ogni modifica di UI va fatta su entrambi.**
 - **Estetica**: la UI riusa il linguaggio delle carte (Caudex, palette, nastri/esagoni di `card_factory/assets/card.html`). Solo CSS/JS vanilla, niente librerie.
-- **Pannelli dei menu**: classe `.menu-frame` (cornice con angoli a punta, SVG in `assets/frames/` via border-image), niente bordi arrotondati. Non chiamarla `.bastion`: è la classe dei Bastioni in partita (`.region.bastion`). Sta in fondo a entrambi i CSS: una regola con `#id` sul pannello la scavalca. Gli SVG vanno salvati in UTF-8, se no il browser li scarta in silenzio.
+- **Pannelli dei menu**: classe `.menu-frame` (cornice con angoli a punta, SVG in `assets/images/frames/` via border-image), niente bordi arrotondati. Non chiamarla `.bastion`: è la classe dei Bastioni in partita (`.region.bastion`). Sta in fondo a entrambi i CSS: una regola con `#id` sul pannello la scavalca. Gli SVG vanno salvati in UTF-8, se no il browser li scarta in silenzio.
 - **Nessuna test suite**: `python -m engine.game` simula una partita; per il resto script nello scratchpad con `create_game`/`create_practice_game`. UI: server + nome giocatore `Test`.
-- Regole autoritative: `assets/rules.md`. Testo delle carte: `data/cards.json` (unica fonte per motore, frontend e card_factory).
+- Regole autoritative: `assets/rules/rules.md`. Testo delle carte: `assets/data/cards.json` (unica fonte per motore, frontend e card_factory).
 
 ## Mappa del codice
 
@@ -46,11 +46,13 @@ server/
   routes.py        REST + WebSocket, _dispatch_action, timer, turni Bot
   lobby.py         Lobby in memoria, Bot in lobby, rivincita multigiocatore
   ws_manager.py    Connessioni, broadcast, timer turno
-db/storage.py      Postgres (DATABASE_URL) o SQLite
-frontend/          Desktop (app.js, renderer.js) + moduli condivisi col mobile: ws, spotlight, sparks,
-                   audio, chronicle, session, cardart (minicarte), motion (transizioni),
-                   drag (giocare le carte trascinandole in campo)
-frontend/mobile/   Client mobile (modulo Mob), ui.js (sheet, toast), board.js (campo a triangoli)
+  storage.py       Postgres (DATABASE_URL) o SQLite
+frontend/          Servito su /; nella radice solo manifest, robots, sitemap
+  desktop/         Client desktop (index.html, app.js, renderer.js, style.css)
+  mobile/          Client mobile (modulo Mob), ui.js (sheet, toast), board.js (campo a triangoli)
+  shared/          Moduli comuni ai due client: ws, spotlight, sparks, audio, chronicle, session, dice,
+                   cardart (minicarte), motion (transizioni), drag (giocare le carte trascinandole)
+assets/            Servito su /assets: data/ (cards.json, test_cards.json), images/, sounds/, rules/
 card_factory/      Grafica carte (vedi suo README) → output/full, output/preview, output/mini, serviti su /card_images
 bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights.json
 ```
@@ -72,8 +74,8 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - **Forza dei Bot**: non è scritta a mano, sta nei pesi di `engine/bot/weights.json` (un modello lineare e una piccola rete, addestrati in self-play con `python -m bot_factory.train`; numpy/scipy solo in locale: il server valuta in Python puro, `requirements.txt` non cambia). Dopo aver cambiato carte, regole o le caratteristiche di `engine/bot/eval.py` i pesi vanno riaddestrati e i tre livelli (`PROFILES`) rimisurati con `arena`: ricetta e trappole dell'addestramento in `bot_factory/README.md`. I livelli differiscono per ampiezza di ricerca e rumore sul giudizio, mai per un errore fisso.
 - **Cronaca**: le informazioni coperte (pescate, Muri, scarti dalla mano) vanno in `private_text`, mai nel testo pubblico. Una carta nuova che produce eventi/log merita una frase in `_tell_log`/`_tell_event`.
 - **Tutorial**: copione a obiettivi con numeri tarati sulle carte vere (Mana, ATT/DIF, Muri): cambiare una carta usata può rompere i conti, ricontrollarli giocandolo. Il turno del Manichino è il `setup` dello step dopo «Fine Turno». `CARD_READS` (lettura delle carte al primo tocco) usa rettangoli in % sull'immagine della carta: se cambia il layout di `card.html` vanno ritarati. Selettori mobile in `_MOBILE_HIGHLIGHT_MAP`.
-- **Modalità Test**: nome `Test`/`Test2` → carte di `data/test_cards.json` in cima al mazzo, 10 Mana e 5 Azioni a turno.
-- Rivincita e ripresa partita: `POST /game/rematch` (`state.mode` distingue i casi), `frontend/session.js`.
+- **Modalità Test**: nome `Test`/`Test2` → carte di `assets/data/test_cards.json` in cima al mazzo, 10 Mana e 5 Azioni a turno.
+- Rivincita e ripresa partita: `POST /game/rematch` (`state.mode` distingue i casi), `frontend/shared/session.js`.
 
 ## Modello dati
 
@@ -87,16 +89,16 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - `@register_effect("<effect_id>")` in `effects.py`. Firme: Magie `(state, player, prodigy=False, **targeting)`, Costruzioni `(state, player, completed=False, **kw)`, Orde `(state, player, warrior_iid=None, **kw)`.
 - **Passive** (Ariete, Catapulta, Fossato, Fucina…): l'effetto ritorna `{"passive": True}`, la logica vera è in `battle.py`/`actions.py`/`game.py`.
 - **Pre-validazione**: le condizioni per giocare una Magia/Costruzione vanno in `actions.py` (`play_spell`/`play_building`/`complete_building`) **prima** che la carta lasci la mano: un errore dall'effetto arriva quando la carta è già consumata. Le condizioni indipendenti dai bersagli vanno anche in `hand_play_error` (→ `play_errors`), con cui i client fermano la giocata prima dei selettori; per i completamenti in `building_complete_error` (→ `complete_errors`).
-- Non esistono scarto libero né recupero di Muri. Eroe scartato → torna la Recluta con le assegnate; Recluta scartata → anche le assegnate negli scarti. D10: tira con `_roll_d10()` e registra con `_d10_event()` (dà il `roll_id` che serve a `frontend/dice.js` per mostrare il dado; testo dell'esito in `OUTCOMES` lì).
+- Non esistono scarto libero né recupero di Muri. Eroe scartato → torna la Recluta con le assegnate; Recluta scartata → anche le assegnate negli scarti. D10: tira con `_roll_d10()` e registra con `_d10_event()` (dà il `roll_id` che serve a `frontend/shared/dice.js` per mostrare il dado; testo dell'esito in `OUTCOMES` lì).
 
 **Checklist per una carta nuova o cambiata:**
-1. `data/cards.json`.
+1. `assets/data/cards.json`.
 2. Effetto in `effects.py` (+ pre-validazione in `actions.py`, + passiva/trigger in `game.py`/`battle.py`).
 3. Targeting in **entrambi** i client, sempre con i **selettori comuni** (desktop `Renderer.show*Picker`, mobile `pick*`), mai liste fatte a mano.
 4. Bot (`engine/bot/play.py`): bersagli di una Magia in `_spell_options` (senza, il Bot non la gioca), nuovo modo di giocare una carta in `_candidates`, nuovo pending in `_settle_interaction`; poi riaddestrare i pesi.
 5. Tutorial: la carta compare negli script?
 6. Grafica: `card_factory/images/<id>.png` → `python card_factory/2_generate_cards.py <id>` (genera full, preview, mini; tutto committato).
-7. Regola cambiata → `assets/rules.md`.
+7. Regola cambiata → `assets/rules/rules.md`.
 
 ## Persistenza e deploy
 
@@ -105,11 +107,11 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - `cleanup_games` elimina le partite ferme da 7 giorni (finite o no), solo se c'è stato traffico sul DB dall'ultima volta. Lo storico per lo sviluppatore (niente UI) è `match_history`, una riga per partita escluso il tutorial: la scrive `save_game` al passaggio a `finished`, o la pulizia per le partite mai concluse.
 - **Mai interrogare il DB a intervalli fissi**: il server non dorme mai e Neon, che si sospende dopo 5 min senza query, resterebbe acceso 24 ore su 24 (consuma le ore di compute gratuite).
 - Render è tenuto sveglio da un cron-job esterno (+ ping `/health` del client ogni 4 min).
-- Un nuovo file JS/CSS va referenziato con percorso relativo negli `index.html`, altrimenti sfugge al cache busting.
+- Un nuovo file JS/CSS va referenziato negli `index.html` con un percorso del sito (`/shared/x.js`), non con un URL `http…`, altrimenti sfugge al cache busting.
 
 ## Trappole note
 
-- **Adiacenza**: il Bastione destro confina col sinistro del primo giocatore **vivo** a destra. Logica duplicata in `battle.py`, `frontend/renderer.js`, `frontend/mobile/render.js`, `frontend/mobile/app.js`: cambiarla ovunque.
+- **Adiacenza**: il Bastione destro confina col sinistro del primo giocatore **vivo** a destra. Logica duplicata in `battle.py`, `frontend/desktop/renderer.js`, `frontend/mobile/render.js`, `frontend/mobile/app.js`: cambiarla ovunque.
 - **Massimo 2 Azioni** è scritto anche lato client (`maxActions` in `app.js`).
 - **Regola del Prodigio**: `_prodigy_active` in `actions.py`, ricopiata nei client per il targeting (`_computeSpellProdigy` desktop, `computeSpellProdigy` mobile). La stella delle minicarte usa invece `prodigy_ready` dal server.
 - **Bonus Orda alle Caratteristiche** (Patrizio, Orfeo, Polemarco): sta in due posti, `temp_modifiers` del Guerriero e un effetto `horde_stat_bonus`. Si dà solo con `_grant_horde_stats` e si toglie solo con `Player.drop_stat_bonus`: rimuovere l'effetto da solo lascia il bonus per sempre, e alla riattivazione si somma.

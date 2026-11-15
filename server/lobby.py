@@ -354,7 +354,7 @@ def authenticate_player(session_token: str) -> Optional[tuple]:
         if p:
             return code, p.player_id
     # Fallback: cerca nel DB (per partite già in corso dopo riconnessione)
-    from db.storage import get_player_by_token
+    from server.storage import get_player_by_token
     row = get_player_by_token(session_token)
     if row:
         return None, row["player_id"]  # lobby_code non disponibile da DB

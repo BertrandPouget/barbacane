@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from db.storage import save_game, load_game, init_db, save_player
+from server.storage import save_game, load_game, init_db, save_player
 from engine.game import (
     public_state,
     do_battle,
@@ -729,7 +729,7 @@ def _tutorial_prev_action(state, player_id: str) -> dict:
 # _BOT_STEP_SECONDS: pausa tra una mossa e la successiva.
 _BOT_THINK_SECONDS = 1.0
 _BOT_STEP_SECONDS = 1.1
-# Durata della finestra del D10 nei client (frontend/dice.js): il Bot aspetta
+# Durata della finestra del D10 nei client (frontend/shared/dice.js): il Bot aspetta
 # che i dadi di fine turno dell'umano (Granaio) siano finiti prima di muovere.
 _BOT_DICE_SECONDS = 4.0
 _bot_turns_running: set = set()

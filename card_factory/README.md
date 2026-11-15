@@ -1,6 +1,6 @@
 # Card Factory
 
-Mini-progetto autonomo all'interno di Barbacane. Legge i dati delle carte da `../data/cards.json` (la stessa fonte che alimenta il motore di gioco) e produce le immagini finali pronte da usare nell'interfaccia.
+Mini-progetto autonomo all'interno di Barbacane. Legge i dati delle carte da `../assets/data/cards.json` (la stessa fonte che alimenta il motore di gioco) e produce le immagini finali pronte da usare nell'interfaccia.
 
 ```
 input/          ← PDF delle illustrazioni (da creare / aggiungere tu)
@@ -66,13 +66,13 @@ Rinomina poi i PNG con l'`id` della carta (es. `images/patrizio.png`) prima di p
 ### Step 2 — Genera le carte finali
 
 ```bash
-python 2_generate_cards.py                    # tutte le carte di ../data/cards.json
+python 2_generate_cards.py                    # tutte le carte di ../assets/data/cards.json
 python 2_generate_cards.py faust joseph        # solo gli id indicati
 python 2_generate_cards.py --scale 2           # 2x risoluzione (default 1 → 744×1040px, ~300 DPI)
 ```
 
 Apre `assets/card.html` in un browser headless (Playwright), gli passa i dati di ogni
-carta da `../data/cards.json`, incolla l'illustrazione da `images/<id>.png` (se presente)
+carta da `../assets/data/cards.json`, incolla l'illustrazione da `images/<id>.png` (se presente)
 e ne fotografa il risultato in `output/full/<card_id>.webp`. `card.html` impagina tutto da solo —
 nome, tipo, costo, statistiche, pannelli effetto, effetto orda — con auto-adattamento
 del testo lungo. Per cambiare lo stile grafico si tocca solo `assets/card.html`: tutte le
@@ -93,7 +93,7 @@ Alla fine lo Step 2 aggiorna da solo anche le anteprime delle carte appena gener
 e le immagini delle loro minicarte (vedi sotto).
 
 **Minicarte.** Per le carte piccole del gioco (mano e campo) la carta intera è illeggibile: lì
-il gioco disegna una minicarta in HTML/CSS (`frontend/cardart.js`), così i testi restano nitidi a ogni
+il gioco disegna una minicarta in HTML/CSS (`frontend/shared/cardart.js`), così i testi restano nitidi a ogni
 dimensione. Lo Step 2 le prepara solo le immagini, in `output/mini/` (`lib/mini.py`): l'illustrazione
 di ogni carta ridotta a 320 px, con la trasparenza (le carte senza illustrazione usano quella di
 ripiego, come la carta intera), `sfondo.webp`, la pergamena, e `retro.webp`, il dorso con la cornice

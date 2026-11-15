@@ -3,7 +3,7 @@
 lib/mini.py
 Immagini per le minicarte del gioco (le carte piccole in mano e in campo).
 
-La minicarta è disegnata dal client in HTML/CSS (frontend/cardart.js), così i
+La minicarta è disegnata dal client in HTML/CSS (frontend/shared/cardart.js), così i
 testi restano nitidi a qualsiasi dimensione. Qui se ne preparano solo le
 immagini, in output/mini/ (servite come /card_images/mini/):
   - <id>.webp   l'illustrazione della carta (images/<id>.png), ridotta e con la

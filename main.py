@@ -13,7 +13,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from db.storage import init_db, cleanup_games
+from server.storage import init_db, cleanup_games
 from server.routes import router
 
 logger = logging.getLogger("barbacane")
@@ -63,7 +63,7 @@ async def _cleanup_loop():
 # Inizializza il database al primo avvio
 @app.on_event("startup")
 async def startup():
-    from db.storage import IS_POSTGRES
+    from server.storage import IS_POSTGRES
 
     # Riusa l'handler/formatter di Uvicorn per allineare lo stile dei nostri
     # log ("INFO:     msg") a quello delle righe stampate da Uvicorn stesso,
@@ -94,8 +94,6 @@ app.include_router(router, prefix="")
 
 # Percorsi
 _FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "frontend")
-_DATA_DIR     = os.path.join(os.path.dirname(__file__), "data")
-
 _ASSETS_DIR       = os.path.join(os.path.dirname(__file__), "assets")
 _CARD_IMAGES_DIR  = os.path.join(os.path.dirname(__file__), "card_factory", "output")
 
@@ -144,17 +142,15 @@ class _RevalidatingStatic(StaticFiles):
         return response
 
 
-# Espone /data/ al frontend (cards.json)
-app.mount("/data", _RevalidatingStatic(directory=_DATA_DIR), name="data")
-
-# Espone /assets/ al frontend (logos/, ecc.)
+# Espone /assets/ al frontend (data/cards.json, images/, sounds/, rules/)
 app.mount("/assets", _RevalidatingStatic(directory=_ASSETS_DIR), name="assets")
 
 # Espone le immagini delle carte (card_factory/output/) se disponibili
 if os.path.isdir(_CARD_IMAGES_DIR):
     app.mount("/card_images", _RevalidatingStatic(directory=_CARD_IMAGES_DIR), name="card_images")
 
-# SPA catch-all: serve file statici se esistono, altrimenti index.html
+# SPA catch-all: serve file statici se esistono (desktop/, mobile/, shared/,
+# manifest/robots/sitemap), altrimenti frontend/desktop/index.html
 @app.get("/")
 @app.get("/{full_path:path}")
 async def serve_spa(request: Request, full_path: str = ""):
@@ -171,8 +167,8 @@ async def serve_spa(request: Request, full_path: str = ""):
         # (richiesta diretta, link vecchio) si ricade sulla rivalidazione.
         cache = "public, max-age=31536000, immutable" if request.query_params.get("v") else "no-cache"
         return FileResponse(candidate, headers={"Cache-Control": cache})
-    # Altrimenti ritorna index.html (SPA routing)
-    return _serve_html(os.path.join(_FRONTEND_DIR, "index.html"))
+    # Altrimenti ritorna il client desktop (SPA routing)
+    return _serve_html(os.path.join(_FRONTEND_DIR, "desktop", "index.html"))
 
 
 if __name__ == "__main__":

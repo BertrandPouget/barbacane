@@ -35,7 +35,7 @@ Infine, alcune carte possono conferire a un'altra carta in mano la proprietà Et
 ### Esempio di Guerriero
 Questo è come si presenta una carta Guerriero.
 
-<p align="center"><img src="rules/evelyn.webp" alt="Evelyn, Guerriero Recluta" width="240"></p>
+<p align="center"><img src="evelyn.webp" alt="Evelyn, Guerriero Recluta" width="240"></p>
 
 In cima, nel nastro, c'è il nome della carta; il costo in Mana, in questo caso 2, è il valore contenuto nell'esagono in alto a destra. Sotto al nome è indicata la tipologia, seguita dalla sottocategoria: in questo caso Recluta.
 
@@ -46,7 +46,7 @@ Infine, l'ultima sezione, identificata dal simbolo delle tre spade, contiene l'e
 ### Esempio di Magia
 Questo è come si presenta una carta Magia.
 
-<p align="center"><img src="rules/bastioncontrario.webp" alt="Bastioncontrario, Magia Sortilegio" width="240"></p>
+<p align="center"><img src="bastioncontrario.webp" alt="Bastioncontrario, Magia Sortilegio" width="240"></p>
 
 In cima, nel nastro, c'è il nome della carta, e sotto di esso la tipologia seguita dalla sottocategoria, in questo caso Sortilegio. Il costo non è in Mana ma, come per tutte le Magie, in numero di Maghe necessarie. Questa differenza è anche resa esplicita dal fatto che esso non sia contenuto in un esagono ma in una stella.
 
@@ -55,7 +55,7 @@ La sezione identificata dalla stella vuota rappresenta l'effetto Base, mentre qu
 ### Esempio di Costruzione
 Questo è come si presenta una carta Costruzione.
 
-<p align="center"><img src="rules/estrattore.webp" alt="Estrattore, Costruzione" width="240"></p>
+<p align="center"><img src="estrattore.webp" alt="Estrattore, Costruzione" width="240"></p>
 
 In cima, nel nastro, c'è il nome della carta, e sotto di esso la tipologia. Il costo in Mana, in questo caso 3, è il valore contenuto nell'esagono in alto a destra.
 

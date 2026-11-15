@@ -100,7 +100,7 @@ class TutorialStep:
         self.setup = setup
         # Pannello al centro anche con zone evidenziate, per non farlo saltare
         self.panel_center = panel_center
-        # Schema della Battaglia (frontend/tutorial_diagram.js): il client lo
+        # Schema della Battaglia (frontend/shared/tutorial_diagram.js): il client lo
         # mostra quando il giocatore sceglie di attaccare il Bastione `side`, e
         # manda l'attacco solo dopo la conferma
         self.battle_diagram = battle_diagram

@@ -14,7 +14,7 @@ CardDef = Union[WarriorCard, SpellCard, BuildingCard]
 
 CARD_REGISTRY: Dict[str, CardDef] = {}
 
-_DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "cards.json")
+_DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "assets", "data", "cards.json")
 
 
 def load_cards(path: str = _DATA_PATH) -> Dict[str, CardDef]:

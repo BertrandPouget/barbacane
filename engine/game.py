@@ -747,9 +747,9 @@ def game_mode(state: GameState) -> str:
 
 
 def _load_test_card_ids() -> list:
-    """Carica la lista di base_card_id da data/test_cards.json, o [] se assente/invalido."""
+    """Carica la lista di base_card_id da assets/data/test_cards.json, o [] se assente/invalido."""
     import json, os
-    path = os.path.join(os.path.dirname(__file__), "..", "data", "test_cards.json")
+    path = os.path.join(os.path.dirname(__file__), "..", "assets", "data", "test_cards.json")
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════
    Barbacane Mobile — mobile.css
-   Estetica identica al desktop (frontend/style.css): terracotta calda,
+   Estetica identica al desktop (frontend/desktop/style.css): terracotta calda,
    oro vivace, sfondo crepato, carte scure con bordo colorato per tipo.
    Layout touch-first: 4 tasselli uguali per le mie Regioni, sheet, dock.
    Nessuna dipendenza esterna.
@@ -111,7 +111,7 @@ html, body {
    quindi non serve "fixed" per tenere lo sfondo fermo: un background normale
    sull'html copre l'intero schermo, safe area incluse, senza sfocature. */
 html {
-  background: var(--bg-dark) url('/assets/background.jpg') center center / cover no-repeat;
+  background: var(--bg-dark) url('/assets/images/background.jpg') center center / cover no-repeat;
 }
 
 body {
@@ -2559,7 +2559,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
     font-style: italic;
     text-align: center;
     color: var(--text);
-    background: var(--bg-dark) url('/assets/background.jpg') center center / cover no-repeat;
+    background: var(--bg-dark) url('/assets/images/background.jpg') center center / cover no-repeat;
   }
 }
 
@@ -3121,14 +3121,14 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 
 /* ═══════════════════════ CORNICE A BASTIONE ═══════════════════════ */
 /* Pannelli dei menu, come sul desktop: bordi dritti e angoli che sporgono a
-   punta. Il disegno è in assets/frames/ e si applica con border-image (lo
+   punta. Il disegno è in assets/images/frames/ e si applica con border-image (lo
    sfondo è il fill dell'SVG), così le punte restano della stessa misura a
    ogni dimensione; --frame-size ne regola la scala. Il bordo visibile sta a
    circa metà del bordo CSS: il padding va ridotto di conseguenza. Sta in
    fondo al file per prevalere sugli stili dei pannelli. */
 .menu-frame {
-  --frame-normal: url('/assets/frames/bastione.svg');
-  --frame-hover:  url('/assets/frames/bastione-oro.svg');
+  --frame-normal: url('/assets/images/frames/bastione.svg');
+  --frame-hover:  url('/assets/images/frames/bastione-oro.svg');
   --frame-img: var(--frame-normal);
   --frame-fill: rgba(44, 24, 0, 0.8);
   --u: calc(var(--frame-size, 24px) / 30);
@@ -3158,8 +3158,8 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 }
 .menu-frame-small {
   --frame-size: 18px;
-  --frame-normal: url('/assets/frames/bastione-piccola.svg');
-  --frame-hover:  url('/assets/frames/bastione-piccola-oro.svg');
+  --frame-normal: url('/assets/images/frames/bastione-piccola.svg');
+  --frame-hover:  url('/assets/images/frames/bastione-piccola-oro.svg');
 }
 
 /* Sagoma del riempimento per ogni forma di cornice */
@@ -3175,9 +3175,9 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
    liberi e i pannelli si avvicinano sovrapponendo i bordi trasparenti (il
    tratto visibile sta a 16/30 del bordo CSS: 32/30 del bordo farebbero coincidere i
    due tratti, +8px lasciano un po' di respiro tra un pannello e l'altro). */
-.menu-frame-alto   { --frame-normal: url('/assets/frames/bastione-alto.svg');   --frame-hover: url('/assets/frames/bastione-alto-oro.svg'); }
-.menu-frame-centro { --frame-normal: url('/assets/frames/bastione-centro.svg'); --frame-hover: url('/assets/frames/bastione-centro-oro.svg'); }
-.menu-frame-basso  { --frame-normal: url('/assets/frames/bastione-basso.svg');  --frame-hover: url('/assets/frames/bastione-basso-oro.svg'); }
+.menu-frame-alto   { --frame-normal: url('/assets/images/frames/bastione-alto.svg');   --frame-hover: url('/assets/images/frames/bastione-alto-oro.svg'); }
+.menu-frame-centro { --frame-normal: url('/assets/images/frames/bastione-centro.svg'); --frame-hover: url('/assets/images/frames/bastione-centro-oro.svg'); }
+.menu-frame-basso  { --frame-normal: url('/assets/images/frames/bastione-basso.svg');  --frame-hover: url('/assets/images/frames/bastione-basso-oro.svg'); }
 .menu-frame-centro,
 .menu-frame-basso  { margin-top: calc(var(--frame-size, 24px) * -1.0667 + 8px); }
 
@@ -3187,8 +3187,8 @@ button.menu-frame:active,
   --frame-img: var(--frame-hover);
   --frame-fill: rgba(58, 34, 6, 0.8);
 }
-.difficulty-easy.menu-frame:active { --frame-img: url('/assets/frames/bastione-verde.svg'); }
-.difficulty-hard.menu-frame:active { --frame-img: url('/assets/frames/bastione-rosso.svg'); }
+.difficulty-easy.menu-frame:active { --frame-img: url('/assets/images/frames/bastione-verde.svg'); }
+.difficulty-hard.menu-frame:active { --frame-img: url('/assets/images/frames/bastione-rosso.svg'); }
 button.menu-frame:active {
   filter: drop-shadow(0 0 10px rgba(251, 196, 2, 0.35));
 }
@@ -3200,7 +3200,7 @@ button.menu-frame:active {
   width: 110px;
   height: 10px;
   margin: 6px auto 0;
-  background: url('/assets/frames/fregio.svg') center / contain no-repeat;
+  background: url('/assets/images/frames/fregio.svg') center / contain no-repeat;
 }
 
 /* Carta intera al centro dello schermo tenendo il dito su una carta della mano
