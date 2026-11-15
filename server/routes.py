@@ -506,6 +506,9 @@ def _dispatch(state, player_id: str, action: str, params: dict) -> dict:
         _playing_ethereal = (
             action in ("play_warrior", "play_spell", "play_building")
             and params.get("instance_id") == _player.ethereal_card
+        ) or (
+            action == "evolve"
+            and params.get("hero_instance_id") == _player.ethereal_card
         )
         if not _playing_ethereal:
             _player.ethereal_card = None

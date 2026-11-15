@@ -168,10 +168,12 @@ def evolve_warrior(
     """
     Evolve una Recluta in campo in un Eroe.
     L'Eroe viene posizionato sopra la Recluta, ereditandone Orda e carte assegnate.
-    Costo: il costo dell'Eroe in Mana. Consuma 1 Azione.
+    Costo: il costo dell'Eroe in Mana. Consuma 1 Azione (nessuna delle due se l'Eroe è Etereo).
     """
     player = _require_current_player(state, player_id)
-    _require_actions(player)
+    is_ethereal = player.ethereal_card == hero_instance_id
+    if not is_ethereal:
+        _require_actions(player)
     _require_in_hand(player, hero_instance_id)
 
     hero_base_id = get_base_card_id(hero_instance_id)
@@ -201,14 +203,16 @@ def evolve_warrior(
     if recruit_card.evolves_into != hero_base_id:
         raise ActionError(f"{hero_base_id} non è l'evoluzione di {recruit_base_id}.")
 
-    # Costo
-    cost = hero_card.cost
+    # Costo (azzerato se eterea)
+    cost = hero_card.cost if not is_ethereal else 0
     if player.mana_remaining < cost:
         raise ActionError(f"Mana insufficiente: {player.mana_remaining}/{cost}.")
 
     player.mana_remaining -= cost
     player.hand.remove(hero_instance_id)
-    player.actions_remaining -= 1
+    if not is_ethereal:
+        player.actions_remaining -= 1
+    player.ethereal_card = None
 
     # Crea l'Eroe ereditando le proprietà della Recluta
     hero_inst = WarriorInstance(
@@ -543,8 +547,7 @@ def hand_play_error(state: GameState, player: Player, instance_id: str) -> Optio
     is_ethereal = player.ethereal_card == instance_id
     mana = player.mana_remaining
     if isinstance(card, WarriorCard):
-        # L'evoluzione non tiene conto dell'eterea (vedi evolve_warrior)
-        cost = 0 if is_ethereal and card.subtype != "hero" else card.cost
+        cost = 0 if is_ethereal else card.cost
         return f"Mana insufficiente: {mana}/{cost}." if mana < cost else None
     if isinstance(card, BuildingCard):
         cost = 0 if is_ethereal else building_play_cost(player, card)

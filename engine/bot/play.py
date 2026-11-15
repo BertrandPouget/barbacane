@@ -391,6 +391,8 @@ def _is_free(player: Player, spec: ActionSpec) -> bool:
         return True
     if kind in ("warrior", "spell", "building") and player.ethereal_card == spec[1]:
         return True
+    if kind == "evolve":
+        return player.ethereal_card == spec[2]
     if kind == "spell":
         return _madeleine_free_action(player, CARD_REGISTRY[get_base_card_id(spec[1])])
     if kind == "building":
@@ -427,7 +429,7 @@ def _candidates(state: GameState, me_idx: int, prof: Profile, ctx: Ctx) -> List[
         if isinstance(card, WarriorCard):
             if card.subtype == "hero":
                 recruit = on_board.get(card.evolves_from)
-                if recruit is not None and p.mana_remaining >= card.cost:
+                if recruit is not None and hand_play_error(state, p, iid) is None:
                     add(("evolve", recruit.instance_id, iid))
             elif hand_play_error(state, p, iid) is None:
                 add(("warrior", iid))
@@ -663,7 +665,8 @@ def _apply_spec(state: GameState, pid: str, spec: ActionSpec) -> None:
     kind = spec[0]
     # Stessa regola delle route: l'Eterea decade se si fa un'altra Azione
     if kind != "arena":
-        playing = spec[1] if kind in ("warrior", "spell", "building") else None
+        playing = (spec[1] if kind in ("warrior", "spell", "building")
+                   else spec[2] if kind == "evolve" else None)
         if p.ethereal_card and playing != p.ethereal_card:
             p.ethereal_card = None
         if p.ethereal_complete and not (kind in ("complete", "building") and spec[1] == p.ethereal_complete):
