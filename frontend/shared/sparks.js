@@ -1,6 +1,7 @@
 /**
  * sparks.js — Brandelli di brace che salgono davanti allo schermo.
  * Presenti nei menu, molto più radi durante la partita.
+ * A dicembre diventano neve: stessi brandelli, bianco-grigi, che scendono.
  */
 
 const Sparks = (() => {
@@ -13,6 +14,14 @@ const Sparks = (() => {
     [0.50, [200,  70,  14]],
     [0.75, [235, 100,  20]],
     [1.00, [255, 150,  40]],
+  ];
+
+  // Neve: dal grigio (fine vita) al bianco; niente sfarfallio.
+  const SNOW = new Date().getMonth() === 11;
+  const SNOW_RAMP = [
+    [0.00, [120, 124, 130]],
+    [0.50, [190, 194, 200]],
+    [1.00, [250, 252, 255]],
   ];
 
   const SPRITE_SIZE  = 96;
@@ -66,11 +75,12 @@ const Sparks = (() => {
   }
 
   function emberRGB(heat) {
+    const ramp = SNOW ? SNOW_RAMP : RAMP;
     const t = Math.max(0, Math.min(1, heat));
     let i = 1;
-    while (i < RAMP.length - 1 && t > RAMP[i][0]) i++;
-    const [h0, c0] = RAMP[i - 1];
-    const [h1, c1] = RAMP[i];
+    while (i < ramp.length - 1 && t > ramp[i][0]) i++;
+    const [h0, c0] = ramp[i - 1];
+    const [h1, c1] = ramp[i];
     const k = (t - h0) / (h1 - h0);
     return [
       Math.round(c0[0] + (c1[0] - c0[0]) * k),
@@ -149,12 +159,13 @@ const Sparks = (() => {
     const big = Math.random() < 0.16;
     const size = (cfg.sizeMin + Math.random() * (cfg.sizeMax - cfg.sizeMin)) * (big ? 1.5 : 1) * sizeFactor;
     const speed = (cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin)) * (big ? 0.85 : 1);
+    const dir = SNOW ? 1 : -1;   // la neve scende, la brace sale
     return {
       x: Math.random() * w,
-      y: h + 16,
+      y: SNOW ? -16 : h + 16,
       vx: 0,
-      vy: -speed,
-      vyEnd: -speed * 0.35,
+      vy: dir * speed,
+      vyEnd: dir * speed * 0.35,
       slow: 1.5 + Math.random() * 1.8,
       swayAmp: 10 + Math.random() * 22,
       swayFreq: 0.5 + Math.random() * 1.1,
@@ -183,7 +194,7 @@ const Sparks = (() => {
     for (let i = 0; i < n; i++) {
       const p = makeParticle(cfg);
       p.y = Math.random() * h;
-      p.age = p.life * (1 - p.y / h) * 0.6;
+      p.age = p.life * (SNOW ? p.y / h : 1 - p.y / h) * 0.6;
       particles.push(p);
     }
   }
@@ -206,9 +217,9 @@ const Sparks = (() => {
     const gust = Math.sin(ts / 3100) * 12 + Math.sin(ts / 1700) * 7;
 
     ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = SNOW ? 'source-over' : 'lighter';
 
-    particles = particles.filter(p => p.age < p.life && p.y > -40);
+    particles = particles.filter(p => p.age < p.life && (SNOW ? p.y < h + 40 : p.y > -40));
     for (const p of particles) {
       p.age += dt;
       const t = p.age / 1000;
@@ -230,7 +241,7 @@ const Sparks = (() => {
       if (lifeRatio < 0.08) alphaScale = lifeRatio / 0.08;
       else if (lifeRatio > 0.78) alphaScale = Math.max(0, (1 - lifeRatio) / 0.22);
 
-      const flicker = 0.88 + 0.12 * Math.sin(t * p.flickerFreq + p.flickerPhase);
+      const flicker = SNOW ? 1 : 0.88 + 0.12 * Math.sin(t * p.flickerFreq + p.flickerPhase);
       // Resta incandescente per quasi tutta la vita, si raffredda di colpo solo alla fine.
       const heat = Math.max(0, 1 - Math.pow(lifeRatio, 1.8)) * flicker;
       const alpha = p.maxAlpha * alphaScale * flicker;
