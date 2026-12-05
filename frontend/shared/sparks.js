@@ -18,11 +18,15 @@ const Sparks = (() => {
 
   // Neve: dal grigio (fine vita) al bianco; niente sfarfallio.
   const SNOW = new Date().getMonth() === 11;
-  const SNOW_RAMP = [
+  let snowRamp = [
     [0.00, [120, 124, 130]],
     [0.50, [190, 194, 200]],
     [1.00, [250, 252, 255]],
   ];
+  // Correzioni per client (vedi init, options.snow): disegnata senza somma di
+  // luce, sullo schermo piccolo la neve pesa più della brace.
+  let snowSpeed = 1;
+  let snowAlpha = 1;
 
   const SPRITE_SIZE  = 96;
   const SPRITE_STEPS = 14;
@@ -62,6 +66,13 @@ const Sparks = (() => {
     if (!canvas) return;
     if (options.sizeFactor) sizeFactor = options.sizeFactor;
     if (options.density) density = options.density;
+    if (SNOW && options.snow) {
+      const o = options.snow;
+      if (o.density) density = o.density;
+      if (o.speed) snowSpeed = o.speed;
+      if (o.alpha) snowAlpha = o.alpha;
+      if (o.ramp) snowRamp = o.ramp;
+    }
     ctx = canvas.getContext('2d');
     buildSprites();
     resize();
@@ -75,7 +86,7 @@ const Sparks = (() => {
   }
 
   function emberRGB(heat) {
-    const ramp = SNOW ? SNOW_RAMP : RAMP;
+    const ramp = SNOW ? snowRamp : RAMP;
     const t = Math.max(0, Math.min(1, heat));
     let i = 1;
     while (i < ramp.length - 1 && t > ramp[i][0]) i++;
@@ -158,7 +169,8 @@ const Sparks = (() => {
   function makeParticle(cfg) {
     const big = Math.random() < 0.16;
     const size = (cfg.sizeMin + Math.random() * (cfg.sizeMax - cfg.sizeMin)) * (big ? 1.5 : 1) * sizeFactor;
-    const speed = (cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin)) * (big ? 0.85 : 1);
+    const speed = (cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin)) * (big ? 0.85 : 1)
+                * (SNOW ? snowSpeed : 1);
     const dir = SNOW ? 1 : -1;   // la neve scende, la brace sale
     return {
       x: Math.random() * w,
@@ -173,9 +185,10 @@ const Sparks = (() => {
       rotation: Math.random() * Math.PI * 2,
       flip: Math.random() < 0.5,
       size,
-      life: cfg.lifeMin + Math.random() * (cfg.lifeMax - cfg.lifeMin),
+      // Più lenta, la neve vive di più per scendere quanto la brace sale.
+      life: (cfg.lifeMin + Math.random() * (cfg.lifeMax - cfg.lifeMin)) / (SNOW ? snowSpeed : 1),
       age: 0,
-      maxAlpha: cfg.maxAlpha * (0.75 + Math.random() * 0.25),
+      maxAlpha: cfg.maxAlpha * (0.75 + Math.random() * 0.25) * (SNOW ? snowAlpha : 1),
       flickerFreq: 6 + Math.random() * 8,
       flickerPhase: Math.random() * Math.PI * 2,
     };
@@ -208,7 +221,7 @@ const Sparks = (() => {
 
     const cfg = CONFIG[intensity];
     spawnAccumulator += dt;
-    const interval = cfg.spawnIntervalMs / density;
+    const interval = cfg.spawnIntervalMs / density / (SNOW ? snowSpeed : 1);
     while (spawnAccumulator > interval) {
       spawnAccumulator -= interval;
       spawnParticle();

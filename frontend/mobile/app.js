@@ -69,7 +69,12 @@ const Mob = (() => {
   // ---------------------------------------------------------------------------
 
   async function init() {
-    Sparks.init({ sizeFactor: 0.42, density: 2.5 });
+    Sparks.init({
+      sizeFactor: 0.42, density: 2.5,
+      // Neve di dicembre: più rada, lenta, trasparente e chiara che sul desktop.
+      snow: { density: 1.4, speed: 0.5, alpha: 0.6,
+              ramp: [[0, [185, 190, 198]], [0.5, [220, 224, 230]], [1, [250, 252, 255]]] },
+    });
     BgMusic.init();
     pendingJoinCode = Invite.takeFromURL();
     await loadCardDefs();
