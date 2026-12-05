@@ -241,9 +241,14 @@ input {
   will-change: transform;
 }
 
+/* L'h1 attorno al logo serve solo a Google: senza un suo box il logo resta impaginato
+   come figlio diretto dello splash, e il volo verso la lobby atterra senza scatti. */
+.splash-heading { display: contents; }
+
 .splash-title-fallback {
   display: none;
   font-size: clamp(1.8rem, 9vw, 2.6rem);
+  font-weight: 700;
   letter-spacing: 0.28em;
   padding-left: 0.28em; /* compensa il tracking */
   color: var(--gold-light);
@@ -298,6 +303,7 @@ input {
 }
 .lobby-title {
   font-size: clamp(1.4rem, 7.4vw, 2.1rem);
+  font-weight: 700;
   letter-spacing: 0.28em;
   margin-top: 10px;
   padding-left: 0.28em; /* compensa il tracking */

@@ -11,13 +11,13 @@
   "icons": [
     {
       "src": "/assets/images/logos/logo_app.png",
-      "sizes": "1045x1045",
+      "sizes": "500x500",
       "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "/assets/images/logos/logo_app.png",
-      "sizes": "1045x1045",
+      "sizes": "500x500",
       "type": "image/png",
       "purpose": "maskable"
     }

@@ -121,7 +121,7 @@ def _asset_version() -> str:
     return h.hexdigest()[:10]
 
 
-def _serve_html(path: str) -> HTMLResponse:
+def _serve_html(path: str, status_code: int = 200) -> HTMLResponse:
     """Serve un index.html marcando CSS e JS con la versione corrente.
 
     L'HTML stesso non va mai cacheato senza rivalidare, altrimenti il browser
@@ -130,7 +130,7 @@ def _serve_html(path: str) -> HTMLResponse:
     with open(path, encoding="utf-8") as f:
         html = f.read()
     html = _VERSIONED_REF.sub(rf'\1="\2?v={_asset_version()}"', html)
-    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(html, status_code=status_code, headers={"Cache-Control": "no-cache"})
 
 
 class _RevalidatingStatic(StaticFiles):
@@ -149,14 +149,25 @@ app.mount("/assets", _RevalidatingStatic(directory=_ASSETS_DIR), name="assets")
 if os.path.isdir(_CARD_IMAGES_DIR):
     app.mount("/card_images", _RevalidatingStatic(directory=_CARD_IMAGES_DIR), name="card_images")
 
+# Icone che browser e crawler cercano da soli nella radice del sito. L'icona iOS
+# non è dichiarata nelle pagine (vedi il commento in index.html) e Safari la trova qui.
+_ROOT_ICONS = {
+    "favicon.ico":          os.path.join(_ASSETS_DIR, "images", "logos", "favicon.ico"),
+    "apple-touch-icon.png": os.path.join(_ASSETS_DIR, "images", "logos", "logo_app.png"),
+}
+
+
 # SPA catch-all: serve file statici se esistono (desktop/, mobile/, shared/,
-# manifest/robots/sitemap), altrimenti frontend/desktop/index.html
-@app.get("/")
-@app.get("/{full_path:path}")
+# manifest/robots/sitemap), altrimenti frontend/desktop/index.html.
+# Anche HEAD: alcuni crawler e strumenti controllano le pagine così.
+@app.api_route("/", methods=["GET", "HEAD"])
+@app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
 async def serve_spa(request: Request, full_path: str = ""):
     # Frontend mobile: /m (o /mobile) → frontend/mobile/index.html
     if full_path in ("m", "m/", "mobile", "mobile/"):
         return _serve_html(os.path.join(_FRONTEND_DIR, "mobile", "index.html"))
+    if full_path in _ROOT_ICONS:
+        return FileResponse(_ROOT_ICONS[full_path], headers={"Cache-Control": "no-cache"})
     # Se è un file che esiste nel frontend dir, servilo direttamente
     candidate = os.path.join(_FRONTEND_DIR, full_path)
     if full_path and os.path.isfile(candidate):
@@ -167,8 +178,11 @@ async def serve_spa(request: Request, full_path: str = ""):
         # (richiesta diretta, link vecchio) si ricade sulla rivalidazione.
         cache = "public, max-age=31536000, immutable" if request.query_params.get("v") else "no-cache"
         return FileResponse(candidate, headers={"Cache-Control": cache})
-    # Altrimenti ritorna il client desktop (SPA routing)
-    return _serve_html(os.path.join(_FRONTEND_DIR, "desktop", "index.html"))
+    # Altrimenti il client desktop. Un indirizzo inesistente mostra comunque il gioco,
+    # ma con 404: con 200 Google lo prenderebbe per una copia della home, e chi cerca
+    # un file (es. /apple-touch-icon-precomposed.png) riceverebbe HTML.
+    desktop = os.path.join(_FRONTEND_DIR, "desktop", "index.html")
+    return _serve_html(desktop, status_code=200 if not full_path else 404)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,9 @@
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "WebSite", "name": "Barbacane", "url": "https://barbacane.quest/"}
   </script>
-  <link rel="apple-touch-icon" href="/assets/images/logos/logo_app.png" />
+  <!-- Niente <link rel="apple-touch-icon">: Google lo sceglierebbe come favicon (la B su
+       fondo scuro) al posto di logo_b. L'icona per iOS è /apple-touch-icon.png, dove
+       Safari la cerca da solo. -->
   <meta name="apple-mobile-web-app-title" content="Barbacane" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
@@ -50,19 +52,21 @@
 <!-- ===== SCHERMATA: SPLASH ===== -->
 <div id="screen-splash" class="screen active">
   <div class="splash-container">
-    <img src="/assets/images/logos/logo.png" alt="Barbacane" class="splash-logo" id="splash-logo"
-         onerror="this.style.display='none'; document.getElementById('splash-title').classList.add('show')" />
-    <h1 class="game-title splash-title-fallback" id="splash-title">BARBACANE</h1>
+    <!-- Il titolo principale della pagina è il logo, con l'alt uguale al <title>: se l'h1
+         dicesse solo "Barbacane", Google accorcerebbe il titolo del risultato di ricerca. -->
+    <h1 class="splash-heading"><img src="/assets/images/logos/logo.png" alt="Barbacane, uno dei giochi fantasy di tutti i tempi" class="splash-logo" id="splash-logo"
+         onerror="this.style.display='none'; document.getElementById('splash-title').classList.add('show')" /></h1>
+    <div class="game-title splash-title-fallback" id="splash-title">BARBACANE</div>
   </div>
 </div>
 
 <!-- ===== SCHERMATA: LOBBY ===== -->
-<div id="screen-lobby" class="screen">
+<div id="screen-lobby" class="screen" data-nosnippet>
   <div class="lobby-container">
     <div class="logo-area">
       <img src="/assets/images/logos/logo.png" alt="Barbacane" class="logo"
            onerror="this.style.display='none'; document.getElementById('lobby-title').classList.add('show')" />
-      <h1 class="game-title" id="lobby-title">BARBACANE</h1>
+      <div class="game-title" id="lobby-title">BARBACANE</div>
     </div>
 
     <!-- Le tre voci della home: banner orizzontali, titolo a sinistra e personaggio a destra -->
@@ -90,7 +94,7 @@
 </div>
 
 <!-- ===== SCHERMATA: MULTIGIOCATORE (crea / unisciti) ===== -->
-<div id="screen-multiplayer" class="screen">
+<div id="screen-multiplayer" class="screen" data-nosnippet>
   <div id="multiplayer-header">
     <button id="btn-multiplayer-back" class="btn btn-secondary btn-small">‹ Indietro</button>
     <h2>Gioca</h2>
@@ -128,7 +132,7 @@
 </div>
 
 <!-- ===== SCHERMATA: CATALOGO CARTE ===== -->
-<div id="screen-catalog" class="screen">
+<div id="screen-catalog" class="screen" data-nosnippet>
   <div id="catalog-header">
     <button id="btn-catalog-back" class="btn btn-secondary btn-small">‹ Indietro</button>
     <h2>Catalogo</h2>
@@ -140,7 +144,7 @@
 
 
 <!-- ===== SCHERMATA: SFIDA UN BOT (scelta difficoltà) ===== -->
-<div id="screen-bot-difficulty" class="screen">
+<div id="screen-bot-difficulty" class="screen" data-nosnippet>
   <div id="bot-difficulty-header">
     <button id="btn-bot-difficulty-back" class="btn btn-secondary btn-small">‹ Indietro</button>
     <h2>Giocatore singolo</h2>
@@ -171,7 +175,7 @@
 </div>
 
 <!-- ===== SCHERMATA: SALA D'ATTESA ===== -->
-<div id="screen-waiting" class="screen">
+<div id="screen-waiting" class="screen" data-nosnippet>
   <div id="waiting-header">
     <button id="btn-waiting-leave" class="btn btn-secondary btn-small" title="Esci dalla sala d'attesa">‹ Esci</button>
     <h2>Sala d'Attesa</h2>
@@ -201,7 +205,7 @@
 </div>
 
 <!-- ===== SCHERMATA: GIOCO ===== -->
-<div id="screen-game" class="screen">
+<div id="screen-game" class="screen" data-nosnippet>
 
   <!-- Header: info partita -->
   <div id="game-header">
@@ -346,7 +350,7 @@
 <div id="toast-container"></div>
 
 <!-- Card detail overlay (lettura carta) — a livello body: usato in partita e nel catalogo -->
-<div id="card-detail-overlay" class="hidden">
+<div id="card-detail-overlay" class="hidden" data-nosnippet>
 
   <!-- Modalità immagine carta -->
   <div id="card-image-wrap" class="hidden">
@@ -393,7 +397,7 @@
 
 <!-- ===== CRONACA DELLA PARTITA (pannello laterale) ===== -->
 <aside id="chronicle-panel" class="hidden" aria-label="Cronaca della partita">
-  <div class="chronicle-head">
+  <div class="chronicle-head" data-nosnippet>
     <h3>Cronaca della partita</h3>
     <button id="chronicle-close" class="btn btn-secondary btn-small" aria-label="Chiudi la cronaca"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
   </div>
@@ -401,7 +405,7 @@
 </aside>
 
 <!-- ===== SCHERMATA: FINE PARTITA ===== -->
-<div id="screen-gameover" class="screen">
+<div id="screen-gameover" class="screen" data-nosnippet>
   <div class="gameover-container menu-frame frame-solid">
     <h1 id="gameover-title">Fine Partita</h1>
     <p id="gameover-winner"></p>

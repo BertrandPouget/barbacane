@@ -173,7 +173,9 @@ const App = (() => {
       done = true;
       land();
     };
-    splashLogo.addEventListener('transitionend', finish, { once: true });
+    // Solo la fine del volo: col click il mouse lascia il logo e il suo bagliore
+    // (transizione di filter, 0.25s) finirebbe prima, facendolo atterrare a metà strada.
+    splashLogo.addEventListener('transitionend', e => { if (e.propertyName === 'transform') finish(); });
     setTimeout(finish, 950); // rete di sicurezza se la transizione non parte
   }
 

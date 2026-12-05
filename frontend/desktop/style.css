@@ -219,6 +219,10 @@ body::before {
   filter: drop-shadow(0 0 26px rgba(251, 196, 2, 0.55));
 }
 
+/* L'h1 attorno al logo serve solo a Google: senza un suo box il logo resta impaginato
+   come figlio diretto dello splash, e il volo verso la lobby atterra senza scatti. */
+.splash-heading { display: contents; }
+
 .splash-title-fallback { display: none; }
 .splash-title-fallback.show { display: block; }
 
@@ -364,6 +368,7 @@ button.home-resume.menu-frame:hover { --frame-fill: rgba(251, 196, 2, 0.2); }
 
 .game-title {
   font-size: 3.5rem;
+  font-weight: 700;
   color: var(--gold-light);
   text-shadow: 0 0 20px rgba(200, 168, 75, 0.5);
   letter-spacing: 0.2em;

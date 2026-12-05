@@ -23,7 +23,9 @@
   {"@context": "https://schema.org", "@type": "WebSite", "name": "Barbacane", "url": "https://barbacane.quest/"}
   </script>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/assets/images/logos/logo_app.png" />
+  <!-- Niente <link rel="apple-touch-icon">: Google lo sceglierebbe come favicon (la B su
+       fondo scuro) al posto di logo_b. L'icona per iOS è /apple-touch-icon.png, dove
+       Safari la cerca da solo. -->
   <meta name="apple-mobile-web-app-title" content="Barbacane" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
@@ -38,20 +40,22 @@
 <!-- ═══════════ SCHERMATA: SPLASH ═══════════ -->
 <section id="scr-splash" class="scr active">
   <div class="splash-tap">
-    <img src="/assets/images/logos/logo.png" alt="Barbacane" class="splash-logo" id="splash-logo"
-         onerror="this.style.display='none'; document.getElementById('splash-title').classList.add('show')" />
-    <h1 class="splash-title-fallback" id="splash-title">BARBACANE</h1>
+    <!-- Il titolo principale della pagina è il logo, con l'alt uguale al <title>: se l'h1
+         dicesse solo "Barbacane", Google accorcerebbe il titolo del risultato di ricerca. -->
+    <h1 class="splash-heading"><img src="/assets/images/logos/logo.png" alt="Barbacane, uno dei giochi fantasy di tutti i tempi" class="splash-logo" id="splash-logo"
+         onerror="this.style.display='none'; document.getElementById('splash-title').classList.add('show')" /></h1>
+    <div class="splash-title-fallback" id="splash-title">BARBACANE</div>
   </div>
 </section>
 
 <!-- ═══════════ SCHERMATA: LOBBY ═══════════ -->
-<section id="scr-lobby" class="scr">
+<section id="scr-lobby" class="scr" data-nosnippet>
   <div class="lobby-scroll">
     <div class="lobby-hero">
-      <img src="/assets/images/logos/logo.png" alt="" class="lobby-logo"
+      <img src="/assets/images/logos/logo.png" alt="Barbacane" class="lobby-logo"
            onload="document.querySelector('.lobby-title').style.display='none'"
            onerror="this.style.display='none'" />
-      <h1 class="lobby-title">BARBACANE</h1>
+      <div class="lobby-title">BARBACANE</div>
     </div>
 
     <!-- Le tre voci della home: banner orizzontali uno sotto l'altro, titolo a
@@ -80,7 +84,7 @@
 </section>
 
 <!-- ═══════════ SCHERMATA: MULTIGIOCATORE (crea / unisciti) ═══════════ -->
-<section id="scr-multi" class="scr">
+<section id="scr-multi" class="scr" data-nosnippet>
   <header id="multi-head" class="glass">
     <button id="multi-back" class="tb-btn" aria-label="Torna alla home">‹</button>
     <span class="cat-title">Gioca</span>
@@ -126,7 +130,7 @@
 </section>
 
 <!-- ═══════════ SCHERMATA: SFIDA UN BOT (scelta difficoltà) ═══════════ -->
-<section id="scr-bot-difficulty" class="scr">
+<section id="scr-bot-difficulty" class="scr" data-nosnippet>
   <header id="bot-diff-head" class="glass">
     <button id="bot-diff-back" class="tb-btn" aria-label="Torna alla lobby">‹</button>
     <span class="cat-title">Giocatore singolo</span>
@@ -157,7 +161,7 @@
 </section>
 
 <!-- ═══════════ SCHERMATA: CATALOGO CARTE ═══════════ -->
-<section id="scr-catalog" class="scr">
+<section id="scr-catalog" class="scr" data-nosnippet>
   <header id="cat-head" class="glass">
     <button id="cat-back" class="tb-btn" aria-label="Indietro">‹</button>
     <span class="cat-title">Catalogo</span>
@@ -168,7 +172,7 @@
 </section>
 
 <!-- ═══════════ SCHERMATA: SALA D'ATTESA ═══════════ -->
-<section id="scr-wait" class="scr">
+<section id="scr-wait" class="scr" data-nosnippet>
   <header id="wait-head" class="glass">
     <button id="wait-back" class="tb-btn" aria-label="Esci dalla sala d'attesa">‹</button>
     <span class="cat-title">Sala d'attesa</span>
@@ -200,7 +204,7 @@
 </section>
 
 <!-- ═══════════ SCHERMATA: GIOCO ═══════════ -->
-<section id="scr-game" class="scr">
+<section id="scr-game" class="scr" data-nosnippet>
 
   <!-- Intestazione: turno, mazzo, fasi, effetti attivi ed Esci; sotto l'ultima
        voce della cronaca -->
@@ -280,7 +284,7 @@
 </section>
 
 <!-- ═══════════ SCHERMATA: FINE PARTITA ═══════════ -->
-<section id="scr-over" class="scr">
+<section id="scr-over" class="scr" data-nosnippet>
   <div id="confetti" aria-hidden="true"></div>
   <div class="over-wrap">
     <h1 id="over-title">Fine partita</h1>
@@ -296,7 +300,7 @@
 <!-- ═══════════ OVERLAY GLOBALI ═══════════ -->
 <div id="scrim" hidden></div>
 
-<div id="sheet" class="sheet" hidden>
+<div id="sheet" class="sheet" data-nosnippet hidden>
   <div class="sheet-grab" id="sheet-grab"><span></span></div>
   <div class="sheet-head">
     <div id="sheet-title" class="sheet-title"></div>

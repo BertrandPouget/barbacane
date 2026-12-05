@@ -123,7 +123,12 @@ const Mob = (() => {
     };
 
     const from = splashLogo ? splashLogo.getBoundingClientRect() : null;
+    // La lobby entra con scr-in, che la fa salire di qualche px: misurata adesso
+    // risulterebbe più in basso di dove si ferma, e il logo atterrerebbe con uno
+    // scatto. Si misura senza l'animazione, che poi riparte da capo.
+    lobby.style.animation = 'none';
     const to = lobbyLogo ? lobbyLogo.getBoundingClientRect() : null;
+    lobby.style.animation = '';
     // Se il logo non è caricato (fallback testuale) non c'è niente da far volare
     if (reducedMotion || !from || !to || from.width === 0 || to.width === 0) {
       land();
@@ -144,7 +149,8 @@ const Mob = (() => {
       done = true;
       land();
     };
-    splashLogo.addEventListener('transitionend', finish, { once: true });
+    // Solo la fine del volo: un'altra transizione del logo non deve farlo atterrare prima
+    splashLogo.addEventListener('transitionend', e => { if (e.propertyName === 'transform') finish(); });
     setTimeout(finish, 950); // rete di sicurezza se la transizione non parte
   }
 
