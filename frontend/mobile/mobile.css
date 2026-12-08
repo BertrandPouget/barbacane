@@ -1361,6 +1361,13 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .dk-btn.dk-danger > span { color: #ffe2d6; }
 .dk-btn.dk-warn { background: #8a5a20; }
 .dk-btn.dk-warn > span { color: #fff3dc; }
+#dock-horde > span::before {
+  content: '';
+  flex: none;
+  width: 18px; height: 18px;
+  margin-right: 6px;
+  background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
+}
 .dk-btn:disabled { opacity: 0.45; }
 .dk-btn:disabled:active { transform: none; }
 .dk-btn.dk-pulse { animation: dk-pulse 1.8s ease-in-out infinite; }
@@ -1465,8 +1472,6 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   z-index: -1;
   pointer-events: none;
   translate: 0 calc(-4px - var(--i, 0) * 3px);
-}
-.mc-under-wall {
   rotate: calc(var(--tilt, 1) * 4deg);
   border-radius: 5.7cqw;
   overflow: hidden;
@@ -1676,12 +1681,14 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   -webkit-box-orient: vertical;
 }
 
-/* Orda attiva: fulmine come sul desktop */
+/* Orda attiva: il fulmine nel tondo, uguale su desktop e mobile */
 .card.horde-active::after {
-  content: '⚡';
+  content: '';
   position: absolute;
-  top: 2px; right: 2px;
-  font-size: 0.7rem;
+  top: -6px; right: -6px;
+  width: 18px; height: 18px;
+  background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
+  z-index: 3;
 }
 
 /* Specie colori (come desktop) */
@@ -1955,20 +1962,6 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   z-index: -1;
   clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
   background: var(--hex-mana);
-}
-
-/* Orda attiva sopra un'illustrazione: il fulmine in un tondo, ben visibile */
-.card.has-art.horde-active::after {
-  top: -6px; right: -6px;
-  width: 17px; height: 17px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--card-ink);
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-  font-size: 0.62rem;
-  z-index: 3;
 }
 
 /* Scelta come Muro: la carta è girata e mostra il dorso (CardArt.flipWall) */

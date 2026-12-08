@@ -371,8 +371,8 @@ def _tell_event(state: GameState, ev: Dict[str, Any]) -> None:
     elif t == "life_gained":
         gained = ev.get("lives_gained", 0)
         text = f"{who} · {_c(card)}: +{_n(gained, 'Vita', 'Vite')}." if gained else f"{who} · {_c(card)}: nessuna Vita guadagnata."
-        if ev.get("enemy_sorgive_discarded"):
-            text += f" Scartate {_n(len(ev['enemy_sorgive_discarded']), 'Sorgiva', 'Sorgive')} avversarie."
+        if ev.get("sorgiva_completed"):
+            text += f" Completa una {_c('sorgiva')}."
         _add(state, "event", pid, text)
 
     elif t == "magiscudo_blocked":

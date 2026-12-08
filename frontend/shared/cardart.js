@@ -185,8 +185,8 @@ const CardArt = (() => {
   /**
    * Carte assegnate a un Guerriero (assigned_cards dal server: Trono, Muri di
    * Arrampicarta…), disegnate come se stesse sotto la carta, da cui sbuca solo il
-   * bordo in alto: una Costruzione è la sua minicarta, dritta; un Muro il dorso,
-   * storto (alternato a destra e a sinistra se sono più d'uno). Un nuovo tipo di
+   * bordo in alto: una Costruzione è la sua minicarta, un Muro il dorso, tutte un
+   * po' storte (alternate a destra e a sinistra se sono più d'una). Un nuovo tipo di
    * carta assegnabile va disegnato qui, così vale per desktop e mobile.
    * getDef(instanceId) → definizione della carta.
    */
@@ -196,6 +196,7 @@ const CardArt = (() => {
     (assigned || []).forEach((ac, i) => {
       const under = _el('div', 'mc-under');
       under.style.setProperty('--i', i);
+      under.style.setProperty('--tilt', i % 2 ? -1 : 1);
       // Non data-instance-id: Motion animerebbe la carta sotto come una carta a sé
       if (ac.instance_id) under.dataset.assignedId = ac.instance_id;
       const def = ac.type !== 'wall' && ac.instance_id ? getDef(ac.instance_id) : null;
@@ -204,7 +205,6 @@ const CardArt = (() => {
         under.appendChild(_mini(def));
       } else {
         under.classList.add('mc-under-wall');
-        under.style.setProperty('--tilt', i % 2 ? -1 : 1);
         const img = document.createElement('img');
         img.alt = '';
         img.draggable = false;

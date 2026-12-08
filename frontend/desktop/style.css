@@ -1791,8 +1791,6 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   z-index: -1;
   pointer-events: none;
   translate: 0 calc(-4px - var(--i, 0) * 3px);
-}
-.mc-under-wall {
   rotate: calc(var(--tilt, 1) * 4deg);
   border-radius: 5.7cqw;
   overflow: hidden;
@@ -2170,20 +2168,6 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   background: var(--hex-mana);
 }
 
-/* Orda attiva sopra un'illustrazione: il fulmine in un tondo, ben visibile */
-.card.has-art.horde-active::after {
-  top: -6px; right: -6px;
-  width: 17px; height: 17px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--card-ink);
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-  font-size: 0.62rem;
-  z-index: 3;
-}
-
 /* Carta intera al centro dello schermo (al passaggio del mouse su una minicarta):
    il PNG pieno, 744×1040 (CardArt.showFull). */
 /* Posizione calcolata in renderer.js (CardPreview.place): al centro per le
@@ -2321,12 +2305,14 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 }
 .deck-life .deck-count span { margin-top: -1.5cqw; }  /* il cuore ha il centro un po' più in alto */
 
-/* Horde indicator */
+/* Orda attiva: il fulmine nel tondo, uguale su desktop e mobile */
 .card.horde-active::after {
-  content: '⚡';
+  content: '';
   position: absolute;
-  top: 2px; right: 2px;
-  font-size: 0.7rem;
+  top: -6px; right: -6px;
+  width: 18px; height: 18px;
+  background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
+  z-index: 3;
 }
 
 /* ==================== PANNELLO AZIONI ==================== */
@@ -2448,7 +2434,6 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   color: var(--gold-light);
   font-style: italic;
 }
-.wpick-zone-icon { font-style: normal; }
 .wpick-tag {
   margin-left: auto;
   font-style: normal;
@@ -2477,7 +2462,6 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 .wpick-row.disabled { opacity: 0.45; cursor: default; }
 .wpick-row.disabled:hover { border-color: var(--border); background: var(--bg-light); }
 .wpick-row .wpick-tag { margin-left: 0; }
-.wpick-row-icon { color: var(--gold-light); }
 .wpick-name { font-weight: bold; font-size: 0.88rem; }
 .wpick-stats { font-size: 0.75rem; color: var(--text-dim); white-space: nowrap; margin-left: auto; }
 .wpick-note { flex-basis: 100%; font-size: 0.74rem; color: var(--card-cream); font-style: italic; margin-top: 0.15rem; }

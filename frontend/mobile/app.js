@@ -1518,7 +1518,7 @@ const Mob = (() => {
       const hordes = (my && my.available_hordes) || [];
       items.push(hint('Tocca una Regione per spostare i Guerrieri'));
       if (hordes.length > 0) {
-        items.push(mkBtn(`⚡ Orda (${hordes.length})`, 'dk-warn dk-pulse', openHordeSheet, false, 'dock-horde'));
+        items.push(mkBtn(`Orda (${hordes.length})`, 'dk-warn dk-pulse', openHordeSheet, false, 'dock-horde'));
       }
     } else if (currentState.phase === 'battaglia') {
       items.push(hint(canAttackNow() ? 'Scegli chi attaccare' : 'Nessun attacco possibile'));
@@ -2771,8 +2771,7 @@ const Mob = (() => {
   function canActivateArena(buildingIid) {
     const my = me();
     if (!my || !isMyTurn()) return false;
-    // Solo prima della Battaglia (fasi Azioni e Schieramento)
-    if (!['action', 'schieramento'].includes(currentState.phase)) return false;
+    if (currentState.phase !== 'action' || my.actions_remaining < 1) return false;
     const b = (my.field.village.buildings || []).find(x => x.instance_id === buildingIid);
     if (!b || b.arena_available === false) return false;
     const mine = getAllWarriors(my);
@@ -2952,14 +2951,10 @@ const Mob = (() => {
     body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' }, ['🏰 Villaggio']));
     const villageRow = el('div', { className: 'sheet-cards' });
     buildings.forEach(b => {
-      const def = getCardDef(b.instance_id);
       const row = Render.buildingMini(b);
       row.addEventListener('click', () => {
         haptic();
-        Sheet.open({
-          body: cardSheetBody(def, { completed: b.completed }, b.completed ? 'Costruzione Completa' : 'Costruzione Incompleta'),
-          footer: [{ label: '‹ Indietro', onClick: () => openOpponentSheet(playerId) }],
-        });
+        openEnemyBuildingSheet(b.instance_id, playerId, () => openOpponentSheet(playerId));
       });
       villageRow.appendChild(row);
     });
@@ -2973,6 +2968,18 @@ const Mob = (() => {
       body,
       footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
       refresh: () => openOpponentSheet(playerId),
+    });
+  }
+
+  // Sheet di una Costruzione di un altro giocatore
+  function openEnemyBuildingSheet(iid, playerId, onBack) {
+    const p = currentState.players.find(pp => pp.id === playerId);
+    const b = p && ((p.field.village && p.field.village.buildings) || []).find(x => x.instance_id === iid);
+    if (!b) return;
+    Sheet.open({
+      body: cardSheetBody(getCardDef(iid), { completed: b.completed }, b.completed ? 'Costruzione Completa' : 'Costruzione Incompleta'),
+      footer: [{ label: '‹ Indietro', onClick: onBack }],
+      refresh: () => openEnemyBuildingSheet(iid, playerId, onBack),
     });
   }
 
@@ -3005,14 +3012,10 @@ const Mob = (() => {
       title = `🏰 Villaggio di ${p.name}`;
       subtitle = bs.length ? `${plural(bs.length, 'Costruzione', 'Costruzioni')} · ${done} complet${done === 1 ? 'a' : 'e'}` : '';
       body.push(bs.length ? el('div', { className: 'sheet-cards' }, bs.map(b => {
-        const def = getCardDef(b.instance_id);
         const mini = Render.buildingMini(b);
         mini.addEventListener('click', () => {
           haptic();
-          Sheet.open({
-            body: cardSheetBody(def, { completed: b.completed }, b.completed ? 'Costruzione Completa' : 'Costruzione Incompleta'),
-            footer: [{ label: '‹ Indietro', onClick: reopen }],
-          });
+          openEnemyBuildingSheet(b.instance_id, playerId, reopen);
         });
         return mini;
       })) : el('div', { className: 'sheet-note' }, ['Nessuna Costruzione.']));
@@ -3108,12 +3111,20 @@ const Mob = (() => {
         { label: 'Eroe', onClick: () => { Sheet.close(true); if (onBack) onBack(); } },
         { label: 'Chiudi', onClick: () => Sheet.close() },
       ],
+      refresh: () => openRecruitSheet(recruitIid, heroName, onBack),
     });
   }
 
   // ---------------------------------------------------------------------------
   // Sheet: carte assegnate a un Guerriero (es. Trono)
   // ---------------------------------------------------------------------------
+
+  // Posizione attuale di una carta assegnata tra quelle del suo Guerriero (-1: non c'è più)
+  function assignedIndex(warriorIid, ownerPlayerId, iid, filter) {
+    const owner = currentState.players.find(p => p.id === ownerPlayerId);
+    const warrior = owner ? getAllWarriors(owner).find(w => w.instance_id === warriorIid) : null;
+    return warrior ? (warrior.assigned_cards || []).filter(filter).findIndex(x => x.instance_id === iid) : -1;
+  }
 
   function openAssignedCardsSheet(warriorIid, ownerPlayerId, idx, onBack) {
     const owner = currentState.players.find(p => p.id === ownerPlayerId);
@@ -3151,6 +3162,10 @@ const Mob = (() => {
       onPrev: idx > 0 ? () => openAssignedCardsSheet(warriorIid, ownerPlayerId, idx - 1, onBack) : null,
       onNext: idx < assignedCards.length - 1 ? () => openAssignedCardsSheet(warriorIid, ownerPlayerId, idx + 1, onBack) : null,
       footer,
+      refresh: () => {
+        const now = assignedIndex(warriorIid, ownerPlayerId, ac.instance_id, x => x.type !== 'wall');
+        if (now >= 0) openAssignedCardsSheet(warriorIid, ownerPlayerId, now, onBack);
+      },
     });
   }
 
@@ -3185,6 +3200,10 @@ const Mob = (() => {
       onPrev: idx > 0 ? () => openAssignedWallSheet(warriorIid, ownerPlayerId, idx - 1, onBack) : null,
       onNext: idx < walls.length - 1 ? () => openAssignedWallSheet(warriorIid, ownerPlayerId, idx + 1, onBack) : null,
       footer,
+      refresh: () => {
+        const now = assignedIndex(warriorIid, ownerPlayerId, ac.instance_id, x => x.type === 'wall' && x.instance_id);
+        if (now >= 0) openAssignedWallSheet(warriorIid, ownerPlayerId, now, onBack);
+      },
     });
   }
 
@@ -3221,8 +3240,8 @@ const Mob = (() => {
     const my = me();
     if (!my) return;
     const items = Render.activeEffectItems(my);
-    if (items.length === 0) return;
-    const body = items.map(item => el('div', { className: 'opt-row gold', style: 'pointer-events:none' }, [
+    if (items.length === 0 && !Sheet.isOpen()) return;
+    const body = items.length === 0 ? [el('div', { className: 'sheet-note' }, ['Nessun effetto attivo.'])] : items.map(item => el('div', { className: 'opt-row gold', style: 'pointer-events:none' }, [
       el('span', { className: 'opt-icon' }, ['✧']),
       el('span', { className: 'opt-main' }, [
         el('span', { className: 'opt-label' }, [item.label]),

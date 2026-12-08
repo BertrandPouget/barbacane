@@ -118,7 +118,7 @@ Il giocatore A siede alla destra del giocatore B e decide di attaccarne il Basti
 
 In Avanscoperta, il giocatore A ha:
 - San Patrizio (ATT 4, GIT 3)
-- Giulio (ATT 1, GIT 1)
+- Giulio (ATT 0, GIT 1)
 
 Il valore di ATT dell’attaccante è 4, mentre la sua GIT è 3.
 

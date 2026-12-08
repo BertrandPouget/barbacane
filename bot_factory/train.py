@@ -174,7 +174,7 @@ def _fit_linear(np, xt, yt, xv, yv, l2: float):
     return w, loss(w, xv, yv, 0)[0]
 
 
-def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-5, batch: int = 512):
+def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-3, batch: int = 512):
     """Rete a uno strato nascosto (ReLU), Adam, in numpy. Tiene i pesi
     dell'epoca con la log-loss migliore sulle posizioni di controllo."""
     rng = np.random.default_rng(0)
@@ -217,17 +217,25 @@ def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-5, bat
     return best_params, best
 
 
+BLOCK = 900  # posizioni consecutive (una ventina di partite) che vanno insieme nel fit o nel controllo
+
+
 def cmd_fit(a) -> None:
     import numpy as np
-    xs, ys = [], []
+    xs, ys, tests = [], [], []
     for path in a.data:
         d = np.load(path)
         xs.append(d["x"])
         ys.append(d["y"])
-    x, y = np.concatenate(xs), np.concatenate(ys)
+        # Il controllo si fa su partite intere mai viste: le posizioni di una stessa
+        # partita si somigliano e hanno lo stesso esito, quindi sparse tra i due insiemi
+        # premierebbero la rete che impara le partite a memoria. I dati sono in ordine
+        # di partita: bastano blocchi contigui.
+        blocks = np.arange(len(ys[-1])) // BLOCK
+        tests.append((np.random.default_rng(len(ys)).random(blocks[-1] + 1) < 0.1)[blocks])
+    x, y, test = np.concatenate(xs), np.concatenate(ys), np.concatenate(tests)
     n, k = x.shape
     assert k == len(FEATURES), f"dati con {k} caratteristiche, il modello ne ha {len(FEATURES)}"
-    test = np.random.default_rng(0).random(n) < 0.1
     xt, yt, xv, yv = x[~test], y[~test], x[test], y[test]
     base = np.mean(yt)
     null = -(base * np.log(base) + (1 - base) * np.log(1 - base))

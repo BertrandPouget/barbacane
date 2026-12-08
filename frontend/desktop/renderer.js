@@ -537,12 +537,15 @@ const Renderer = (() => {
         (_isTarget(state, p, side) ? ` · ${TARGET_TAG}` : '');
       cards = [renderDeck('wall', walls), ...ws.map(w => renderCardSmall(w, false))];
     }
-    showRegionSheet(title, subtitle, cards, empty);
+    showRegionSheet(title, subtitle, cards, empty, () => showOpponentRegion(playerId, zone));
   }
 
   // Finestra di una Regione (mia o di un avversario), come le schede del mobile:
-  // titolo, riga di riepilogo, minicarte o una nota se è vuota
-  function showRegionSheet(title, subtitle, cards, empty) {
+  // titolo, riga di riepilogo, minicarte o una nota se è vuota. È di sola lettura:
+  // non si chiude quando la partita va avanti, `reopen` la ridisegna (refreshRegionSheet)
+  let _regionReopen = null;
+  function showRegionSheet(title, subtitle, cards, empty, reopen = null) {
+    _regionReopen = reopen;
     const body = el('div', { className: 'oppf' });
     const row = el('div', { className: 'oppf-cards' });
     if (cards.length === 0) row.appendChild(el('div', { className: 'oppf-empty' }, [empty]));
@@ -566,6 +569,18 @@ const Renderer = (() => {
       overlay.classList.add('hidden');
       CardPreview.hide();
     };
+  }
+
+  // Dopo un aggiornamento della partita: se è aperta la finestra di una Regione la
+  // ridisegna e ritorna true (le altre finestre, di scelta, sostituiscono .oppf)
+  function refreshRegionSheet() {
+    const overlay = document.getElementById('modal-overlay');
+    const modalBody = document.getElementById('modal-body');
+    if (overlay.classList.contains('hidden') || !modalBody.querySelector(':scope > .oppf') || !_regionReopen) return false;
+    const scroll = modalBody.scrollTop;
+    _regionReopen();
+    modalBody.scrollTop = scroll;
+    return true;
   }
 
   // ---------------------------------------------------------------------------
@@ -747,7 +762,7 @@ const Renderer = (() => {
 
   function renderHand(cards, etherealCard, prodigyReady) {
     const container = document.getElementById('hand-cards');
-    CardPreview.hide();
+    CardPreview.keep();
     const next = new Map();
     const nodes = cards.map(iid => {
       const ethereal = etherealCard === iid;
@@ -766,7 +781,10 @@ const Renderer = (() => {
       next.set(iid, { node, ethereal });
       return node;
     });
-    container.replaceChildren(...nodes);
+    // Mano invariata: le carte non si toccano, o quella sotto il mouse si riabbasserebbe
+    if (nodes.length !== container.children.length || nodes.some((n, i) => n !== container.children[i])) {
+      container.replaceChildren(...nodes);
+    }
     _handNodes = next;
     fanHand(nodes);
   }
@@ -819,9 +837,9 @@ const Renderer = (() => {
 
         // Caratteristiche in colonna (auto-push verso il basso)
         const attrsDiv = el('div', { className: 'card-warrior-attrs' });
-        attrsDiv.appendChild(el('span', { className: 'stat stat-att' }, [`🗡️ ${def.att}`]));
-        attrsDiv.appendChild(el('span', { className: 'stat stat-git' }, [`🏹 ${def.git}`]));
-        attrsDiv.appendChild(el('span', { className: 'stat stat-dif' }, [`🛡️ ${def.dif}`]));
+        attrsDiv.appendChild(el('span', { className: 'stat stat-att' }, [`ATT ${def.att}`]));
+        attrsDiv.appendChild(el('span', { className: 'stat stat-git' }, [`GIT ${def.git}`]));
+        attrsDiv.appendChild(el('span', { className: 'stat stat-dif' }, [`DIF ${def.dif}`]));
         div.appendChild(attrsDiv);
 
       } else if (def.type === 'spell') {
@@ -831,7 +849,7 @@ const Renderer = (() => {
 
       } else if (def.type === 'building') {
         div.appendChild(el('div', { className: 'card-stats hand-cost-row' }, [
-          el('span', { className: 'stat stat-mana' }, [`🏗️${def.completion_cost}`]),
+          el('span', { className: 'stat stat-mana' }, [`${def.completion_cost} Mana`]),
         ]));
       }
       // Minicarta disegnata sopra la versione testuale, che resta nascosta
@@ -853,10 +871,15 @@ const Renderer = (() => {
     let node = null;
     const relNodes = [];
     let hideTimer = null;
+    let shownIid = null;          // carta mostrata
+    let mouseX = 0, mouseY = 0;
+
+    document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; }, { passive: true });
 
     function hide() {
       clearTimeout(hideTimer);
       hideTimer = null;
+      shownIid = null;
       if (node) node.hidden = true;
       relNodes.forEach(n => { n.hidden = true; });
     }
@@ -871,6 +894,7 @@ const Renderer = (() => {
         node.hidden = true;
         document.body.appendChild(node);
       }
+      shownIid = cardEl.dataset.instanceId;
       CardArt.showFull(node, def.id);
       node.alt = def.name;
       node.hidden = false;
@@ -934,7 +958,23 @@ const Renderer = (() => {
       cardEl.addEventListener('click', hide);
     }
 
-    return { bind, hide };
+    // Il tavolo si ridisegna a ogni mossa, anche altrui: l'anteprima resta se a
+    // disegno finito il mouse è ancora sulla stessa carta (ricreata), se no
+    // sparisce (una carta tolta dalla pagina non genera il mouseleave)
+    function keep() {
+      if (!shownIid) return;
+      const iid = shownIid;
+      requestAnimationFrame(() => {
+        if (shownIid !== iid) return;
+        const under = document.elementFromPoint(mouseX, mouseY);
+        const card = under && under.closest('.card.has-art');
+        if (!card || card.dataset.instanceId !== iid) { hide(); return; }
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      });
+    }
+
+    return { bind, hide, keep };
   })();
 
   function renderWarriorCard(warrior, inField, interactive) {
@@ -953,9 +993,9 @@ const Renderer = (() => {
     }, [capitalize(warrior.species || '')]));
 
     const stats = el('div', { className: 'card-stats' });
-    stats.appendChild(el('span', { className: 'stat stat-att' }, [`🗡️${warrior.att}`]));
-    stats.appendChild(el('span', { className: 'stat stat-git' }, [`🏹${warrior.git}`]));
-    stats.appendChild(el('span', { className: 'stat stat-dif' }, [`🛡️${warrior.dif}`]));
+    stats.appendChild(el('span', { className: 'stat stat-att' }, [`ATT ${warrior.att}`]));
+    stats.appendChild(el('span', { className: 'stat stat-git' }, [`GIT ${warrior.git}`]));
+    stats.appendChild(el('span', { className: 'stat stat-dif' }, [`DIF ${warrior.dif}`]));
     div.appendChild(stats);
 
     // Minicarta con le Caratteristiche correnti, sopra la versione testuale
@@ -1037,19 +1077,6 @@ const Renderer = (() => {
     ]);
   }
 
-  function renderWall(wall) {
-    const div = el('div', { className: 'wall-card' });
-    div.title = wall.instance_id;
-    div.textContent = '🧱';
-    return div;
-  }
-
-  function renderWallBack() {
-    const div = el('div', { className: 'wall-card' });
-    div.textContent = '?';
-    return div;
-  }
-
   // ---------------------------------------------------------------------------
   // UI State helpers
   // ---------------------------------------------------------------------------
@@ -1064,7 +1091,7 @@ const Renderer = (() => {
   function showTimerWarning(secondsLeft) {
     const timerEl = document.getElementById('turn-timer-display');
     timerEl.classList.remove('hidden');
-    timerEl.textContent = `⏱ ${secondsLeft}s`;
+    timerEl.textContent = `${secondsLeft}s`;
     if (secondsLeft <= 15) timerEl.classList.add('warning');
     else timerEl.classList.remove('warning');
   }
@@ -1378,15 +1405,10 @@ const Renderer = (() => {
   // così hanno lo stesso aspetto. Parità con pickGrouped & co. del client mobile.
   // ---------------------------------------------------------------------------
 
-  // Simboli monocromi come nella scelta della Regione quando si gioca un Guerriero
-  // (︎ forza la resa testuale anche dove il carattere diventerebbe un'emoji)
-  const ICON_VANGUARD = '⚔︎';
-  const ICON_BASTION  = '🛡︎';
-
   const PICKER_ZONES = [
-    { key: 'vanguard',      icon: ICON_VANGUARD, label: 'Avanscoperta' },
-    { key: 'bastion_left',  icon: ICON_BASTION,  label: 'Bastione Sinistro', side: 'left' },
-    { key: 'bastion_right', icon: ICON_BASTION,  label: 'Bastione Destro',   side: 'right' },
+    { key: 'vanguard',      label: 'Avanscoperta' },
+    { key: 'bastion_left',  label: 'Bastione Sinistro', side: 'left' },
+    { key: 'bastion_right', label: 'Bastione Destro',   side: 'right' },
   ];
   const TARGET_TAG = 'Possibile Bersaglio';
 
@@ -1423,8 +1445,8 @@ const Renderer = (() => {
    * Modale di scelta a gruppi.
    * opts: {
    *   title, subtitle,
-   *   groups: [{ head?, zones: [{ icon?, label?, tag?, rows: [row] }] }],
-   *     row: { icon?, name, meta?, note?, tag?, value, disabled? }
+   *   groups: [{ head?, zones: [{ label?, tag?, rows: [row] }] }],
+   *     row: { name, meta?, note?, tag?, value, disabled? }
    *   onPick(value),
    *   cancelLabel (default 'Annulla'; null = nessun bottone), onCancel,
    *   empty: messaggio (toast) se non c'è nessuna riga selezionabile
@@ -1455,14 +1477,12 @@ const Renderer = (() => {
         const zone = el('div', { className: 'wpick-zone' });
         if (z.label) {
           const head = el('div', { className: 'wpick-zone-head' });
-          if (z.icon) head.appendChild(el('span', { className: 'wpick-zone-icon' }, [z.icon]));
           head.appendChild(el('span', { className: 'wpick-zone-name' }, [z.label]));
           if (z.tag) head.appendChild(el('span', { className: 'wpick-tag' }, [z.tag]));
           zone.appendChild(head);
         }
         z.rows.forEach(r => {
           const row = el('div', { className: `wpick-row${r.disabled ? ' disabled' : ''}` });
-          if (r.icon) row.appendChild(el('span', { className: 'wpick-row-icon' }, [r.icon]));
           row.appendChild(el('span', { className: 'wpick-name' }, [r.name]));
           if (r.tag) row.appendChild(el('span', { className: 'wpick-tag' }, [r.tag]));
           if (r.meta) row.appendChild(el('span', { className: 'wpick-stats' }, [r.meta]));
@@ -1527,7 +1547,6 @@ const Renderer = (() => {
     const groups = players.map(p => ({
       head: onlyMe ? null : _playerHead(p),
       zones: PICKER_ZONES.map(z => ({
-        icon: z.icon,
         label: z.label,
         tag: z.side && _isTarget(state, p, z.side) ? TARGET_TAG : null,
         rows: _zoneWarriors(p, z.key)
@@ -1562,7 +1581,6 @@ const Renderer = (() => {
           .map(side => {
             const b = _bastion(p, side);
             return {
-              icon: ICON_BASTION,
               name: `Bastione ${side === 'left' ? 'Sinistro' : 'Destro'}`,
               tag: _isTarget(state, p, side) ? TARGET_TAG : null,
               meta: `${_plural(b.wall_count ?? 0, 'Muro', 'Muri')} · ${_plural((b.warriors || []).length, 'Guerriero', 'Guerrieri')}`,
@@ -1635,7 +1653,6 @@ const Renderer = (() => {
     return showPicker({
       ..._passthrough(opts),
       groups: [{ zones: [{ rows: PICKER_ZONES.filter(z => z.key !== opts.exclude).map(z => ({
-        icon: z.icon,
         name: z.label,
         note: opts.note ? opts.note(z.key) : null,
         value: z.key,
@@ -1829,14 +1846,6 @@ const Renderer = (() => {
     return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
   }
 
-  function livesText(lives) {
-    return '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
-  }
-
-  function livesHTML(lives) {
-    return livesText(lives);
-  }
-
   // Fasi del turno nell'intestazione: quella in corso accesa, le precedenti
   // spente (a partita finita nessuna è in corso)
   const PHASES = ['action', 'schieramento', 'battaglia'];
@@ -1865,6 +1874,7 @@ const Renderer = (() => {
     showBuildingPicker,
     showRegionPicker,
     showRegionSheet,
+    refreshRegionSheet,
     renderWarriorCard,
     renderBuildingCard,
     renderWallStack,
@@ -1885,6 +1895,5 @@ const Renderer = (() => {
     closeChroniclePanel,
     isChroniclePanelOpen,
     el,
-    livesText,
   };
 })();

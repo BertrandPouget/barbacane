@@ -97,7 +97,7 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 3. Targeting in **entrambi** i client, sempre con i **selettori comuni** (desktop `Renderer.show*Picker`, mobile `pick*`), mai liste fatte a mano.
 4. Bot (`engine/bot/play.py`): bersagli di una Magia in `_spell_options` (senza, il Bot non la gioca), nuovo modo di giocare una carta in `_candidates`, nuovo pending in `_settle_interaction`; poi riaddestrare i pesi.
 5. Tutorial: la carta compare negli script?
-6. Grafica: `card_factory/images/<id>.png` → `python card_factory/2_generate_cards.py <id>` (genera full, preview, mini; tutto committato).
+6. Grafica: `card_factory/images/<id>.png` → `python card_factory/2_generate_cards.py <id>` (genera full, preview, mini; tutto committato). `images/` non è versionata: se manca, lo script sovrascrive le carte senza illustrazione.
 7. Regola cambiata → `assets/rules/rules.md`.
 
 ## Persistenza e deploy
@@ -123,7 +123,7 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - **Trascinamento** (`drag.js`): le zone valide per carta sono in `DragPlay.zonesFor`; la giocata al rilascio è in `_playDropped`/`playDropped` dei due client. Una carta con un nuovo modo di essere giocata va gestita anche lì.
 - **Minicarte** (`cardart.js`, classi `.mc-*` in entrambi i CSS): sopra una carta `.has-art` il CSS nasconde tutto tranne minicarta e badge del costo; ciò che deve restare visibile va marcato `card-keep`. Il corpo del nome è tarato sul nome più lungo: se arriva un nome più lungo, usa `mini_name`. Le carte assegnate a un Guerriero si disegnano sotto di lui in `CardArt.attachAssigned` (un nuovo tipo assegnabile va gestito lì).
 - **Tavolo desktop**: la dimensione delle carte la calcola `fitCards()` (`renderer.js`); con altezza ≤ 1000px alcune zone hanno `zoom`, quindi si misurano con `getBoundingClientRect`.
-- **Sheet mobile** di sola consultazione: passare `refresh` a `Sheet.open`, altrimenti si chiude al cambio turno.
+- **Finestre di sola consultazione**: passare `refresh` a `Sheet.open` (mobile) o `reopen` a `showRegionSheet` (desktop), altrimenti si chiudono mentre l'avversario gioca.
 - **Campo mobile** (`board.js`): Regioni come sagome SVG in unità di tavola (geometria fissa in `SHAPES`, disegno costruito una volta sola). Gli id delle sagome (`fld-vanguard`, `tw-*`, `opp-b*`) li usano il tutorial (`_MOBILE_HIGHLIGHT_MAP`), le transizioni (`MOTION_TILES`) e il trascinamento (`Board.contains`): rinominarli ovunque. Il campo può mostrare un altro giocatore (occhio, `viewId` in `app.js`): mano e azioni restano sempre mie.
 - **Regioni dipinte sul desktop**: palette copiata da `PALETTE` di `board.js` in `--rg-*` di `style.css`, simboli `.ov-*` copiati da `mobile.css`. La pittura (lati frastagliati) è un figlio `.rg-paint` rimesso da `paintRegions()` dopo `render()`: chi ridisegna una Regione fuori da `render()` deve richiamarla; bordi ed evidenziazioni si danno con `--rg-line`, non con `border`/`background`.
 - `game.py` contiene ancora un bot casuale (`random_bot_turn`) per `simulate_game`: non è il Bot delle partite reali.

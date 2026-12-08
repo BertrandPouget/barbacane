@@ -335,22 +335,28 @@ def _madeleine_free_action(player: Player, card: SpellCard) -> bool:
 
 
 def spell_prodigy_ready(player: Player, instance_id: str) -> bool:
-    """True se giocando ora questa Magia dalla mano si attiverebbe il Prodigio
-    (stessa regola di play_spell, senza consumare nulla). Usata dai client per
-    la stella piena/vuota sulle Magie in mano."""
+    """True se questa Magia in mano uscirebbe col Prodigio: basta una Maga della
+    sua Scuola, anche quando le Maghe non bastano ancora a giocarla (se bastano,
+    il Prodigio scatta davvero). L'Eterea si gioca comunque, quindi per lei vale
+    la regola piena di play_spell. Usata dai client per la stella piena/vuota
+    sulle Magie in mano."""
     card = get_card(get_base_card_id(instance_id))
     if not isinstance(card, SpellCard):
         return False
     if player.ethereal_card == instance_id:
         return _prodigy_active(player, card.school, card.cost)
-    free = any(
-        e.get("type") == "spell_free" and e.get("school") == card.school and e.get("uses", 0) > 0
-        for e in player.active_effects
-    )
-    if free:
-        return _prodigy_active(player, card.school, 0)
-    cost_to_pay = max(0, card.cost - player.spell_cost_reductions.get(card.school, 0))
-    return _prodigy_active(player, card.school, cost_to_pay)
+    return _prodigy_active(player, card.school, 0)
+
+
+def _vitalflusso_error(player: Player, prodigy: bool) -> Optional[str]:
+    """Vitalflusso vuole una propria Sorgiva: completa (effetto Base) o, col
+    Prodigio, anche da completare."""
+    sorgive = [b for b in player.field.village.buildings if b.base_card_id == "sorgiva"]
+    if any(b.completed for b in sorgive):
+        return None
+    if not prodigy:
+        return "Non hai nessuna Sorgiva completa in campo."
+    return None if sorgive else "Non hai nessuna Sorgiva in campo."
 
 
 def play_spell(
@@ -409,23 +415,11 @@ def play_spell(
     # Verifica Prodigio (basato sulle Maghe in campo, indipendentemente dall'eterea)
     prodigy = _prodigy_active(player, school, cost if is_ethereal else cost_to_pay)
 
-    # Pre-validazione: vitalflusso richiede una Sorgiva completa propria
-    # oppure, se il prodigio è attivo, almeno una Sorgiva avversaria da eliminare
+    # Pre-validazione: vitalflusso richiede una propria Sorgiva
     if base_id == "vitalflusso":
-        has_own_sorgiva = any(
-            b.base_card_id == "sorgiva" and b.completed
-            for b in player.field.village.buildings
-        )
-        if not has_own_sorgiva:
-            if not prodigy:
-                raise ActionError("Non hai nessuna Sorgiva completa in campo.")
-            has_enemy_sorgiva = any(
-                b.base_card_id == "sorgiva"
-                for p in state.players if p.id != player.id and p.is_alive
-                for b in p.field.village.buildings
-            )
-            if not has_enemy_sorgiva:
-                raise ActionError("Non hai nessuna Sorgiva completa in campo e nessun avversario ha Sorgive.")
+        error = _vitalflusso_error(player, prodigy)
+        if error:
+            raise ActionError(error)
 
     # Pre-validazione: malcomune richiede la scelta esplicita di un proprio Guerriero
     if base_id == "malcomune":
@@ -564,15 +558,7 @@ def hand_play_error(state: GameState, player: Player, instance_id: str) -> Optio
         return f"Maghe insufficienti: {mages_count} disponibili, {cost_to_pay} richieste."
     if card.id == "vitalflusso":
         prodigy = _prodigy_active(player, card.school, card.cost if is_ethereal else cost_to_pay)
-        if not any(b.base_card_id == "sorgiva" and b.completed for b in player.field.village.buildings):
-            if not prodigy:
-                return "Non hai nessuna Sorgiva completa in campo."
-            if not any(
-                b.base_card_id == "sorgiva"
-                for p in state.players if p.id != player.id and p.is_alive
-                for b in p.field.village.buildings
-            ):
-                return "Non hai nessuna Sorgiva completa in campo e nessun avversario ha Sorgive."
+        return _vitalflusso_error(player, prodigy)
     return None
 
 
@@ -980,7 +966,7 @@ def activate_horde(
 
 
 # ---------------------------------------------------------------------------
-# Arena: effetto attivabile (non consuma Azione)
+# Arena: effetto attivabile (consuma 1 Azione)
 # ---------------------------------------------------------------------------
 
 def arena_activate(
@@ -993,11 +979,12 @@ def arena_activate(
 ) -> dict:
     """
     Attiva l'Arena: scarta un tuo Guerriero e uno avversario con almeno una Caratteristica inferiore.
-    Non consuma Azione. Usabile una sola volta per turno per Arena.
+    Consuma 1 Azione. Usabile una sola volta per turno per Arena.
     """
     player = _require_current_player(state, player_id)
-    if state.phase not in ("action", "schieramento"):
-        raise ActionError("L'Arena si può usare solo prima della Battaglia.")
+    if state.phase != "action":
+        raise ActionError("L'Arena si può usare solo nella fase Azioni.")
+    _require_actions(player)
 
     arena = next(
         (b for b in player.field.village.buildings
@@ -1028,6 +1015,7 @@ def arena_activate(
     if "error" in result:
         raise ActionError(result["error"])
 
+    player.actions_remaining -= 1
     player.active_effects.append({
         "type": "arena_used",
         "building_instance_id": building_instance_id,

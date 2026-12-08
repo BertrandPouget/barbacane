@@ -128,11 +128,11 @@ class Profile:
 PROFILES: Dict[str, Profile] = {
     "easy": Profile(depth=1, beam1=0, beam2=0, noise=1.5, layout_noise=0.75,
                     spells=_SIMPLE_SPELLS, extras=False, counter=0.3),
-    "normal": Profile(depth=2, beam1=3, beam2=4, noise=0.5, layout_noise=0.25, counter=0.7),
+    "normal": Profile(depth=2, beam1=3, beam2=4, noise=0.35, layout_noise=0.175, counter=0.7),
     "hard": Profile(depth=2, beam1=8, beam2=8, noise=0.0, layout_noise=0.0),
 }
-# Taratura (bot_factory/train.py arena, 330 partite a 2): hard batte normal ~7 volte su
-# 10, normal batte easy ~5 su 6, easy batte 'random' (mosse utili a caso) ~2 su 3.
+# Taratura (bot_factory/train.py arena, 660 partite a 2): hard batte normal ~7 volte su
+# 10, normal batte easy ~7 su 8, easy batte 'random' (mosse utili a caso) ~2 su 3.
 # Dopo un riaddestramento vanno rimisurati: il rumore è in logit del modello.
 # Partite salvate prima del passaggio da 4 a 3 livelli
 _LEGACY_DIFFICULTY = {"expert": "hard"}
@@ -385,10 +385,8 @@ def _choose_step(state: GameState, me_idx: int, prof: Profile, deadline: float, 
 
 def _is_free(player: Player, spec: ActionSpec) -> bool:
     """True se lo spec non consuma Azioni (carta Eterea, Orde di Madeleine,
-    Faust e Joseph, Cardo con Decumano, Arena)."""
+    Faust e Joseph, Cardo con Decumano)."""
     kind = spec[0]
-    if kind == "arena":
-        return True
     if kind in ("warrior", "spell", "building") and player.ethereal_card == spec[1]:
         return True
     if kind == "evolve":
@@ -457,7 +455,7 @@ def _candidates(state: GameState, me_idx: int, prof: Profile, ctx: Ctx) -> List[
 
     if acts > 0 and p.hand:
         out += _wall_specs(p, ctx)
-    if prof.extras:
+    if prof.extras and acts > 0:
         out += _arena_specs(state, me_idx)
     return out
 
@@ -664,13 +662,12 @@ def _apply_spec(state: GameState, pid: str, spec: ActionSpec) -> None:
     p = state.get_player(pid)
     kind = spec[0]
     # Stessa regola delle route: l'Eterea decade se si fa un'altra Azione
-    if kind != "arena":
-        playing = (spec[1] if kind in ("warrior", "spell", "building")
-                   else spec[2] if kind == "evolve" else None)
-        if p.ethereal_card and playing != p.ethereal_card:
-            p.ethereal_card = None
-        if p.ethereal_complete and not (kind in ("complete", "building") and spec[1] == p.ethereal_complete):
-            p.ethereal_complete = None
+    playing = (spec[1] if kind in ("warrior", "spell", "building")
+               else spec[2] if kind == "evolve" else None)
+    if p.ethereal_card and playing != p.ethereal_card:
+        p.ethereal_card = None
+    if p.ethereal_complete and not (kind in ("complete", "building") and spec[1] == p.ethereal_complete):
+        p.ethereal_complete = None
 
     if kind == "warrior":
         card = CARD_REGISTRY[get_base_card_id(spec[1])]

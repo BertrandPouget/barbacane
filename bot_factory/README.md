@@ -100,7 +100,7 @@ python -m bot_factory.train fit --data bot_factory/lab/d3.npz bot_factory/lab/d2
 python -m bot_factory.train fit --data bot_factory/lab/d1.npz --out bot_factory/lab/w1.json --hidden 0   # solo il lineare
 ```
 
-Addestra i due modelli sulle posizioni degli ultimi 3–4 giri: regressione logistica con L-BFGS (L2 = 1e-4) e MLP in numpy con Adam (batch 512, si tiene l'epoca con la log-loss migliore su un 10% di posizioni tenuto da parte). Stampa la log-loss di controllo di entrambi e scrive un unico JSON; i pesi sono salvati **per nome di caratteristica**, quindi un file di pesi resta utilizzabile anche dopo aver aggiunto carte o caratteristiche (quelle nuove partono da zero).
+Addestra i due modelli sulle posizioni degli ultimi 3–4 giri: regressione logistica con L-BFGS (L2 = 1e-4) e MLP in numpy con Adam (batch 512, L2 = 1e-3, si tiene l'epoca con la log-loss migliore su un 10% di **partite intere** tenute da parte). Stampa la log-loss di controllo di entrambi e scrive un unico JSON; i pesi sono salvati **per nome di caratteristica**, quindi un file di pesi resta utilizzabile anche dopo aver aggiunto carte o caratteristiche (quelle nuove partono da zero).
 
 ---
 
@@ -135,22 +135,22 @@ I tre livelli di `PROFILES` (in `engine/bot/play.py`) usano gli stessi pesi e di
 | | Facile | Normale | Difficile |
 |---|---|---|---|
 | Ricerca | un'azione alla volta | due azioni, 3 × 4 alternative | due azioni, 8 × 8 alternative |
-| Rumore sul giudizio (logit) | 1,5 | 0,5 | 0 |
+| Rumore sul giudizio (logit) | 1,5 | 0,35 | 0 |
 | Magie | solo le senza bersagli complessi | tutte | tutte |
 | Arena, Cardo + Decumano | no | sì | sì |
 | Magiscudo in risposta | 30% delle volte | 70% | sempre |
 
-L'imprecisione è rumore casuale sul valore delle mosse, non una regola sbagliata: ogni partita sbaglia in punti diversi. Percentuale di vittorie contro il livello sotto (330 partite a 2 giocatori):
+L'imprecisione è rumore casuale sul valore delle mosse, non una regola sbagliata: ogni partita sbaglia in punti diversi. Percentuale di vittorie contro il livello sotto (660 partite a 2 giocatori):
 
 ```
-Difficile contro Normale   ██████████████░░░░░░  71%
-Normale   contro Facile    █████████████████░░░  83%
-Facile    contro random    ██████████████░░░░░░  69%
+Difficile contro Normale   ██████████████░░░░░░  70%
+Normale   contro Facile    ██████████████████░░  88%
+Facile    contro random    ██████████████░░░░░░  70%
 ```
 
-A 4 giocatori un Difficile contro tre Normali vince il 29% delle partite (a parità sarebbe il 25%), il 33% di quelle che arrivano in fondo: 30 su 220 non finiscono entro il limite di turni.
+A 4 giocatori un Difficile contro tre Normali vince il 50% delle partite (a parità sarebbe il 25%); 6 su 220 non finiscono entro il limite di turni.
 
-Gli ultimi pesi (tre giri dopo la correzione del bonus delle Orde, che i precedenti avevano imparato a sfruttare) sono alla pari con i precedenti a 2 giocatori (172 a 156) e vincono il 32% da soli contro tre a 4 giocatori.
+Gli ultimi pesi (dopo le modifiche a Giulio, Arena e Vitalflusso, e con il controllo su partite intere) battono i precedenti 417 a 243 a 2 giocatori e vincono il 57% da soli contro tre a 4 giocatori. Un giro in più non ha aggiunto nulla (48%).
 
 Tempi su una macchina scarica: il Difficile impiega in media 25 ms a turno a 2 giocatori (p95 49 ms) e 62 ms a 4 (p95 149 ms, massimo 440 ms). Per i casi estremi il turno ha un tetto di 3 secondi per la ricerca in profondità e di 6 in totale.
 
@@ -159,9 +159,10 @@ Tempi su una macchina scarica: il Difficile impiega in media 25 ms a turno a 2 g
 ## Cosa abbiamo imparato
 
 - **Un valutatore che prevede meglio non gioca per forza meglio.** La rete aveva una log-loss di controllo più bassa del lineare (0,45 contro 0,49 sullo stesso insieme), ma appena sostituita al suo posto perdeva (35% di vittorie). La ricerca ottimizza *contro* il valutatore: gli propone posizioni che la sua policy non aveva mai prodotto e trova proprio quelle che sopravvaluta. Si corregge con uno o due giri on-policy, dopo i quali la rete batteva il lineare 62 a 38. Lo stesso è successo a ogni cambio di modello o di caratteristiche, e reti più grandi (48 e 64 neuroni) prevedevano meglio ma non giocavano meglio di quella da 32.
+- **Il controllo va fatto su partite intere.** Le posizioni di una partita si somigliano e hanno tutte lo stesso esito: estraendo il 10% di controllo posizione per posizione, la rete imparava le partite a memoria e la log-loss scendeva lo stesso (0,41 dichiarata, 0,45 su partite mai viste). Con gli stessi dati, controllo su partite intere e più L2 hanno portato dal 46% al 61% di vittorie sui pesi di partenza. Le log-loss citate in questa sezione, questa voce esclusa, sono misurate col vecchio metodo.
 - **Il self-play puro si siede.** Il Bot migliorava contro se stesso e restava intorno al 60% contro il vecchio Difficile. Il salto al 70% è arrivato introducendo insieme avversari più vari (stili, versioni precedenti, meno rumore) e caratteristiche per carta e per Specie (a un passo da un'Orda, Recluta che aspetta il suo Eroe); i giri successivi, a parità del resto, non hanno aggiunto nulla (49–54% sul giro precedente).
 - **Le etichette sono ritorni Monte Carlo puri**, quindi molto rumorose: una posizione a metà partita riceve l'esito di tutto quello che succede dopo. Bastano comunque per questo gioco, dove una partita dura in media una dozzina di turni.
 
-**Limiti noti:** le misure sono tutte Bot contro Bot, nessuna contro giocatori umani; a 3–4 giocatori il valore è dal punto di vista di un solo giocatore e non modella coalizioni; in partite di soli Bot a 4 giocatori circa un quarto delle partite non finisce entro il limite di 240 turni (26 su 110 con gli ultimi pesi, 7 su 110 con i precedenti e lo stesso codice): i Bot si murano a vicenda. Con un umano al tavolo non è misurato.
+**Limiti noti:** le misure sono tutte Bot contro Bot, nessuna contro giocatori umani; a 3–4 giocatori il valore è dal punto di vista di un solo giocatore e non modella coalizioni; in partite di soli Difficile a 4 giocatori qualcuna non finisce entro il limite di 240 turni (8 su 110): i Bot si murano a vicenda. Con un umano al tavolo non è misurato.
 
 **Idee non provate:** target TD(λ) al posto dei ritorni Monte Carlo; mediare il valore su più determinizzazioni invece di una; una testa di policy come prior sulle mosse, per ampliare il beam a parità di tempo.

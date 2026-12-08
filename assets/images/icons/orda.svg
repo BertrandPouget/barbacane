@@ -1,0 +1,5 @@
+<!-- Simbolo dell'Orda attiva: tondo e fulmine in un solo disegno, così restano centrati a ogni misura -->
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <circle cx="18" cy="18" r="16.9" fill="#171009" stroke="#fbc402" stroke-width="2.2"/>
+  <path d="M20 7 10 20h7l-1 9 10-13h-7z" fill="#fbc402"/>
+</svg>

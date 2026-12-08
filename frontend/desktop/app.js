@@ -282,7 +282,7 @@ const App = (() => {
       panelToggle.addEventListener('click', () => {
         const panel = document.getElementById('action-panel');
         const open = panel.classList.toggle('panel-open');
-        document.getElementById('panel-toggle-label').textContent = open ? '▾ Azioni' : '⚙ Azioni';
+        document.getElementById('panel-toggle-label').textContent = open ? '▾ Azioni' : '▴ Azioni';
       });
     }
 
@@ -1125,11 +1125,13 @@ const App = (() => {
     }
 
     // Chiudi eventuale modale aperta e aggiorna la UI azioni
-    // (non chiudere se c'è una ricerca o interazione biblioteca in attesa per questo giocatore)
+    // (non chiudere se c'è una ricerca o interazione biblioteca in attesa per questo giocatore;
+    // le finestre delle Regioni, di sola lettura, restano aperte e si aggiornano)
     const myPendingInteraction = _myPendingInteraction(state);
     const myPlayer = state.players && state.players.find(p => p.id === myPlayerId);
     const myPendingVelocemento = myPlayer && myPlayer.pending_velocemento_buildings && myPlayer.pending_velocemento_buildings.length > 0;
-    if (!(state.pending_search && state.pending_search.player_id === myPlayerId) && !myPendingInteraction && !myPendingVelocemento) {
+    if (!(state.pending_search && state.pending_search.player_id === myPlayerId) && !myPendingInteraction && !myPendingVelocemento
+        && !Renderer.refreshRegionSheet()) {
       document.getElementById('modal-overlay').classList.add('hidden');
     }
     _refreshActionUI();
@@ -1471,15 +1473,15 @@ const App = (() => {
     const myPendingInteraction = _myPendingInteraction(currentState);
     if (myPendingInteraction) {
       if (myPendingInteraction.type === 'cardo_move') {
-        document.getElementById('action-hint').textContent = '🛞 Cardo: scegli un Guerriero da spostare prima di pescare.';
+        document.getElementById('action-hint').textContent = 'Cardo: scegli un Guerriero da spostare prima di pescare.';
         _showCardoMoveModal(currentState);
       } else if (myPendingInteraction.type === 'agilpesca_discard') {
-        document.getElementById('action-hint').textContent = '🎣 Agilpesca: scegli una carta da scartare.';
+        document.getElementById('action-hint').textContent = 'Agilpesca: scegli una carta da scartare.';
         _showAgilpescaDiscardModal(currentState);
       } else if (myPendingInteraction.type === 'evelyn_recast') {
-        document.getElementById('action-hint').textContent = '✨ Orda di Evelyn: rigioca la Magia o rinuncia.';
+        document.getElementById('action-hint').textContent = 'Orda di Evelyn: rigioca la Magia o rinuncia.';
       } else if (myPendingInteraction.type !== 'magiscudo_counter') {
-        document.getElementById('action-hint').textContent = '📚 Biblioteca: scegli una carta prima di continuare.';
+        document.getElementById('action-hint').textContent = 'Biblioteca: scegli una carta prima di continuare.';
         _showBibliotecaModal(myPendingInteraction, currentState);
       }
       return;
@@ -1490,7 +1492,7 @@ const App = (() => {
       currentState.pending_interactions.find(i => i.type === 'magiscudo_counter');
     if (magiscudoPending) {
       const defName = (currentState.players.find(p => p.id === magiscudoPending.player_id) || {}).name || '…';
-      document.getElementById('action-hint').textContent = `🛡 In attesa della risposta di ${defName} (Magiscudo)…`;
+      document.getElementById('action-hint').textContent = `In attesa della risposta di ${defName} (Magiscudo)…`;
       hide('action-banner');
       return;
     }
@@ -1499,7 +1501,7 @@ const App = (() => {
       currentState.pending_interactions.find(i => i.type === 'malcomune_discard');
     if (malcomunePending) {
       const defName = (currentState.players.find(p => p.id === malcomunePending.player_id) || {}).name || '…';
-      document.getElementById('action-hint').textContent = `☠ In attesa della scelta di ${defName} (Malcomune)…`;
+      document.getElementById('action-hint').textContent = `In attesa della scelta di ${defName} (Malcomune)…`;
       hide('action-banner');
       return;
     }
@@ -1544,10 +1546,10 @@ const App = (() => {
       return;
     }
 
-    const zoneInfo = {
-      vanguard:      { icon: '⚔︎', name: 'Avanscoperta' },
-      bastion_left:  { icon: '🛡︎', name: 'Bastione Sinistro' },
-      bastion_right: { icon: '🛡︎', name: 'Bastione Destro' },
+    const zoneNames = {
+      vanguard:      'Avanscoperta',
+      bastion_left:  'Bastione Sinistro',
+      bastion_right: 'Bastione Destro',
     };
     const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 
@@ -1559,8 +1561,7 @@ const App = (() => {
       subtitle: 'Un\'Orda resta attiva finché non si divide o scegli un altro effetto.',
       groups: [{
         zones: hordes.map(h => ({
-          icon: (zoneInfo[h.zone] || {}).icon,
-          label: `${(zoneInfo[h.zone] || {}).name || h.zone} — ${cap(h.species)}`,
+          label: `${zoneNames[h.zone] || h.zone} — ${cap(h.species)}`,
           rows: h.warriors.filter(w => !w.active).map(w => ({
             name: w.name,
             note: w.horde_effect,
@@ -1976,10 +1977,9 @@ const App = (() => {
 
   function _canActivateArena(buildingInstanceId) {
     if (!currentState || currentState.current_player_id !== myPlayerId) return false;
-    // Solo prima della Battaglia (fasi Azioni e Schieramento)
-    if (!['action', 'schieramento'].includes(currentState.phase)) return false;
+    if (currentState.phase !== 'action') return false;
     const player = currentState.players.find(p => p.id === myPlayerId);
-    if (!player) return false;
+    if (!player || player.actions_remaining < 1) return false;
     const building = player.field.village.buildings.find(b => b.instance_id === buildingInstanceId);
     if (!building || building.arena_available === false) return false;
     const myWarriors = _getAllWarriors(player);
@@ -2043,12 +2043,12 @@ const App = (() => {
         <span class="species-${def.species}">${cap(def.species)}</span>
         ${def.school ? `· <span>${cap(def.school)}</span>` : ''}
         · ${def.subtype === 'hero' ? 'Eroe' : 'Recluta'}
-        · 💎${def.cost} Mana
+        · ${def.cost} Mana
       </div>
       <div class="detail-stats">
-        <span class="stat-att">🗡️ ATT ${att}</span>
-        <span class="stat-git">🏹 GIT ${git}</span>
-        <span class="stat-dif">🛡️ DIF ${dif}</span>
+        <span class="stat-att">ATT ${att}</span>
+        <span class="stat-git">GIT ${git}</span>
+        <span class="stat-dif">DIF ${dif}</span>
       </div>`;
       if (def.horde_effect) {
         bodyHTML += `<div class="detail-section"><strong>Effetto Orda:</strong><br>${def.horde_effect}</div>`;
@@ -2058,7 +2058,7 @@ const App = (() => {
 
     } else if (def && def.type === 'spell') {
       bodyHTML += `<div class="detail-meta">
-        <span class="school-${def.school}">${cap(def.school)}</span> · Magia · 🔮${def.cost} Maghe
+        <span class="school-${def.school}">${cap(def.school)}</span> · Magia · ${def.cost} Maghe
       </div>
       <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
       if (def.prodigy_effect) {
@@ -2077,7 +2077,7 @@ const App = (() => {
         : 'Effetto Completo';
       const me = currentState && currentState.players.find(p => p.id === myPlayerId);
       const discount = me ? _reinholdDiscount(me) : 0;
-      bodyHTML += `<div class="detail-meta">Costruzione · 💎${_costLabel(def.cost, discount)} Mana · 🏗️${_costLabel(def.completion_cost, discount)} Mana${completionStatus}</div>
+      bodyHTML += `<div class="detail-meta">Costruzione · ${_costLabel(def.cost, discount)} Mana · Completamento ${_costLabel(def.completion_cost, discount)} Mana${completionStatus}</div>
       <div class="detail-section"><strong>${baseLabel}:</strong><br>${def.base_effect || '—'}</div>`;
       if (def.complete_effect) {
         bodyHTML += `<div class="detail-section"><strong>${completeLabel}:</strong><br>${def.complete_effect}</div>`;
@@ -2140,7 +2140,7 @@ const App = (() => {
         });
       };
     } else if (source === 'village' && isMyTurn) {
-      // Arena: bottone Attiva (non consuma Azione, appare sempre se disponibile)
+      // Arena: bottone Attiva (consuma un'Azione; spento se ora non si può usare)
       if (def && def.id === 'arena') {
         const canActivate = _canActivateArena(instanceId);
         extraButtons.push({
@@ -2771,22 +2771,22 @@ const App = (() => {
           <span class="species-${def.species}">${cap(def.species)}</span>
           ${def.school ? `· <span>${cap(def.school)}</span>` : ''}
           · ${def.subtype === 'hero' ? 'Eroe' : 'Recluta'}
-          · 💎${def.cost} Mana
+          · ${def.cost} Mana
         </div>
         <div class="detail-stats">
-          <span class="stat-att">🗡️ ATT ${def.att}</span>
-          <span class="stat-git">🏹 GIT ${def.git}</span>
-          <span class="stat-dif">🛡️ DIF ${def.dif}</span>
+          <span class="stat-att">ATT ${def.att}</span>
+          <span class="stat-git">GIT ${def.git}</span>
+          <span class="stat-dif">DIF ${def.dif}</span>
         </div>`;
         if (def.horde_effect) bodyHTML += `<div class="detail-section"><strong>Effetto Orda:</strong><br>${def.horde_effect}</div>`;
         if (def.evolves_from) bodyHTML += `<div class="detail-dim">Evolve da: ${cardDefs[def.evolves_from]?.name || def.evolves_from}</div>`;
         if (def.evolves_into) bodyHTML += `<div class="detail-dim">Evolve in: ${cardDefs[def.evolves_into]?.name || def.evolves_into}</div>`;
       } else if (def.type === 'spell') {
-        bodyHTML += `<div class="detail-meta"><span class="school-${def.school}">${cap(def.school)}</span> · Magia · 🔮${def.cost} Maghe</div>
+        bodyHTML += `<div class="detail-meta"><span class="school-${def.school}">${cap(def.school)}</span> · Magia · ${def.cost} Maghe</div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.prodigy_effect) bodyHTML += `<div class="detail-section"><strong>Prodigio:</strong><br>${def.prodigy_effect}</div>`;
       } else if (def.type === 'building') {
-        bodyHTML += `<div class="detail-meta">Costruzione · 💎${def.cost} Mana · 🏗️${def.completion_cost} Mana</div>
+        bodyHTML += `<div class="detail-meta">Costruzione · ${def.cost} Mana · Completamento ${def.completion_cost} Mana</div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.complete_effect) bodyHTML += `<div class="detail-section"><strong>Effetto Completo:</strong><br>${def.complete_effect}</div>`;
       }
@@ -2968,7 +2968,7 @@ const App = (() => {
     const spellDef = getCardDef(pending.spell_iid) || {};
     const spellName = spellDef.name || 'una Magia';
 
-    document.getElementById('modal-title').textContent = '🛡 Magiscudo — reagisci!';
+    document.getElementById('modal-title').textContent = 'Magiscudo — reagisci!';
     const body = document.getElementById('modal-body');
     body.innerHTML = '';
     const msg = document.createElement('p');
@@ -3224,12 +3224,12 @@ const App = (() => {
           <span class="species-${def.species}">${cap(def.species)}</span>
           ${def.school ? `· <span>${cap(def.school)}</span>` : ''}
           · ${def.subtype === 'hero' ? 'Eroe' : 'Recluta'}
-          · 💎${def.cost} Mana
+          · ${def.cost} Mana
         </div>
         <div class="detail-stats">
-          <span class="stat-att">🗡️ ATT ${def.att}</span>
-          <span class="stat-git">🏹 GIT ${def.git}</span>
-          <span class="stat-dif">🛡️ DIF ${def.dif}</span>
+          <span class="stat-att">ATT ${def.att}</span>
+          <span class="stat-git">GIT ${def.git}</span>
+          <span class="stat-dif">DIF ${def.dif}</span>
         </div>`;
         if (def.horde_effect) {
           bodyHTML += `<div class="detail-section"><strong>Effetto Orda:</strong><br>${def.horde_effect}</div>`;
@@ -3238,14 +3238,14 @@ const App = (() => {
         if (def.evolves_into) bodyHTML += `<div class="detail-dim">Evolve in: ${cardDefs[def.evolves_into]?.name || def.evolves_into}</div>`;
       } else if (def.type === 'spell') {
         bodyHTML += `<div class="detail-meta">
-          <span class="school-${def.school}">${cap(def.school)}</span> · Magia · 🔮${def.cost} Maghe
+          <span class="school-${def.school}">${cap(def.school)}</span> · Magia · ${def.cost} Maghe
         </div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.prodigy_effect) {
           bodyHTML += `<div class="detail-section"><strong>Prodigio:</strong><br>${def.prodigy_effect}</div>`;
         }
       } else if (def.type === 'building') {
-        bodyHTML += `<div class="detail-meta">Costruzione · 💎${def.cost} Mana · 🏗️${def.completion_cost} Mana</div>
+        bodyHTML += `<div class="detail-meta">Costruzione · ${def.cost} Mana · Completamento ${def.completion_cost} Mana</div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.complete_effect) {
           bodyHTML += `<div class="detail-section"><strong>Effetto Completo:</strong><br>${def.complete_effect}</div>`;
@@ -3288,26 +3288,26 @@ const App = (() => {
           <span class="species-${def.species}">${cap(def.species)}</span>
           ${def.school ? `· <span>${cap(def.school)}</span>` : ''}
           · ${def.subtype === 'hero' ? 'Eroe' : 'Recluta'}
-          · 💎${def.cost} Mana
+          · ${def.cost} Mana
         </div>
         <div class="detail-stats">
-          <span class="stat-att">🗡️ ATT ${def.att}</span>
-          <span class="stat-git">🏹 GIT ${def.git}</span>
-          <span class="stat-dif">🛡️ DIF ${def.dif}</span>
+          <span class="stat-att">ATT ${def.att}</span>
+          <span class="stat-git">GIT ${def.git}</span>
+          <span class="stat-dif">DIF ${def.dif}</span>
         </div>`;
         if (def.horde_effect) {
           bodyHTML += `<div class="detail-section"><strong>Effetto Orda:</strong><br>${def.horde_effect}</div>`;
         }
       } else if (def.type === 'spell') {
         bodyHTML += `<div class="detail-meta">
-          <span class="school-${def.school}">${cap(def.school)}</span> · Magia · 🔮${def.cost} Maghe
+          <span class="school-${def.school}">${cap(def.school)}</span> · Magia · ${def.cost} Maghe
         </div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.prodigy_effect) {
           bodyHTML += `<div class="detail-section"><strong>Prodigio:</strong><br>${def.prodigy_effect}</div>`;
         }
       } else if (def.type === 'building') {
-        bodyHTML += `<div class="detail-meta">Costruzione · 💎${def.cost} Mana · 🏗️${def.completion_cost} Mana</div>
+        bodyHTML += `<div class="detail-meta">Costruzione · ${def.cost} Mana · Completamento ${def.completion_cost} Mana</div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.complete_effect) {
           bodyHTML += `<div class="detail-section"><strong>Effetto Completo:</strong><br>${def.complete_effect}</div>`;
@@ -3323,7 +3323,7 @@ const App = (() => {
     };
 
     Renderer.showCardDetail(
-      `❤ Vita ${idx + 1} / ${lifeCards.length}${def ? ' — ' + def.name : ''}`,
+      `Vita ${idx + 1} / ${lifeCards.length}${def ? ' — ' + def.name : ''}`,
       bodyHTML,
       null,
       null,
@@ -3420,7 +3420,7 @@ const App = (() => {
     };
 
     Renderer.showCardDetail(
-      `📌 Assegnata ${idx + 1} / ${assignedCards.length}${def ? ' — ' + def.name : ''}`,
+      `Assegnata ${idx + 1} / ${assignedCards.length}${def ? ' — ' + def.name : ''}`,
       bodyHTML,
       actionLabel,
       onAction,
@@ -3487,7 +3487,8 @@ const App = (() => {
     const warriors = myPlayer.field.vanguard || [];
     Renderer.showRegionSheet('Avanscoperta', `${warriors.length} Guerrieri`,
       warriors.map(w => Renderer.renderWarriorCard(w, true, true)),
-      'Nessun Guerriero in Avanscoperta. Senza di loro non puoi attaccare in Battaglia.');
+      'Nessun Guerriero in Avanscoperta. Senza di loro non puoi attaccare in Battaglia.',
+      showVanguardContents);
   }
 
   // Come la scheda del mobile (openVillageSheet): le Costruzioni assegnate a un
@@ -3498,7 +3499,8 @@ const App = (() => {
     const buildings = (myPlayer.field.village.buildings || []).filter(b => !b.assigned_warrior);
     Renderer.showRegionSheet('Villaggio', `${buildings.length} Costruzioni`,
       buildings.map(b => Renderer.renderBuildingCard(b, true, myPlayer.ethereal_complete || null)),
-      'Nessuna Costruzione nel Villaggio. Giocale dalla mano nella fase Azioni.');
+      'Nessuna Costruzione nel Villaggio. Giocale dalla mano nella fase Azioni.',
+      showVillageContents);
   }
 
   function showBastionContents(side) {
@@ -3517,7 +3519,7 @@ const App = (() => {
       ...warriors.map(w => Renderer.renderWarriorCard(w, true, true)),
     ];
     Renderer.showRegionSheet(`Bastione ${sideName}`, `${walls.length} Muri · ${warriors.length} Guerrieri`,
-      cards, 'Bastione vuoto. Aggiungi Muri o schiera Guerrieri qui.');
+      cards, 'Bastione vuoto. Aggiungi Muri o schiera Guerrieri qui.', () => showBastionContents(side));
   }
 
   function showActiveSlideshow(items, idx) {
@@ -3532,24 +3534,24 @@ const App = (() => {
           <span class="species-${def.species}">${cap(def.species)}</span>
           ${def.school ? `· <span>${cap(def.school)}</span>` : ''}
           · ${def.subtype === 'hero' ? 'Eroe' : 'Recluta'}
-          · 💎${def.cost} Mana
+          · ${def.cost} Mana
         </div>
         <div class="detail-stats">
-          <span class="stat-att">🗡️ ATT ${def.att}</span>
-          <span class="stat-git">🏹 GIT ${def.git}</span>
-          <span class="stat-dif">🛡️ DIF ${def.dif}</span>
+          <span class="stat-att">ATT ${def.att}</span>
+          <span class="stat-git">GIT ${def.git}</span>
+          <span class="stat-dif">DIF ${def.dif}</span>
         </div>`;
         if (def.horde_effect) bodyHTML += `<div class="detail-section"><strong>Effetto Orda:</strong><br>${def.horde_effect}</div>`;
         if (def.evolves_from) bodyHTML += `<div class="detail-dim">Evolve da: ${cardDefs[def.evolves_from]?.name || def.evolves_from}</div>`;
         if (def.evolves_into) bodyHTML += `<div class="detail-dim">Evolve in: ${cardDefs[def.evolves_into]?.name || def.evolves_into}</div>`;
       } else if (def.type === 'spell') {
         bodyHTML += `<div class="detail-meta">
-          <span class="school-${def.school}">${cap(def.school)}</span> · Magia · 🔮${def.cost} Maghe
+          <span class="school-${def.school}">${cap(def.school)}</span> · Magia · ${def.cost} Maghe
         </div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.prodigy_effect) bodyHTML += `<div class="detail-section"><strong>Prodigio:</strong><br>${def.prodigy_effect}</div>`;
       } else if (def.type === 'building') {
-        bodyHTML += `<div class="detail-meta">Costruzione · 💎${def.cost} Mana · 🏗️${def.completion_cost} Mana</div>
+        bodyHTML += `<div class="detail-meta">Costruzione · ${def.cost} Mana · Completamento ${def.completion_cost} Mana</div>
         <div class="detail-section"><strong>Effetto Base:</strong><br>${def.base_effect || '—'}</div>`;
         if (def.complete_effect) bodyHTML += `<div class="detail-section"><strong>Effetto Completo:</strong><br>${def.complete_effect}</div>`;
       }
@@ -3565,7 +3567,7 @@ const App = (() => {
     };
 
     Renderer.showCardDetail(
-      `✨ Attivo ${idx + 1} / ${items.length}${def ? ' — ' + def.name : ''}`,
+      `Attivo ${idx + 1} / ${items.length}${def ? ' — ' + def.name : ''}`,
       bodyHTML,
       null, null, null, [],
       navOptions,

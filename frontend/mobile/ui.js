@@ -333,7 +333,7 @@ const Sheet = (() => {
    * Aggiorna lo sheet aperto dopo un aggiornamento della partita, se è di
    * consultazione (aperto con opts.refresh): lo riapre con lo stato nuovo tenendo
    * lo scorrimento; se ciò che mostrava non c'è più (la funzione non riapre nulla)
-   * lo chiude. Ritorna false se lo sheet aperto non è aggiornabile.
+   * resta com'era, per chi sta leggendo, ma coi pulsanti d'azione spenti. Ritorna false se lo sheet aperto non è aggiornabile.
    */
   function refresh() {
     if (!_open || !_refresh) return false;
@@ -341,7 +341,10 @@ const Sheet = (() => {
     const before = _opens;
     _refreshing = true;
     try { fn(); } finally { _refreshing = false; }
-    if (_opens === before) close(true);
+    if (_opens === before) {
+      $('sheet-foot').querySelectorAll('.mbtn-gold, .mbtn-warn').forEach(b => { b.disabled = true; });
+      _sig = '';  // se torna (es. un Guerriero ripreso) si ridisegna da capo
+    }
     return true;
   }
 

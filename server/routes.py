@@ -457,7 +457,8 @@ async def api_game_action(req: GameActionRequest):
     return {"result": result, "state": public_state(state, player_id)}
 
 
-_ACTION_CONSUMING = {"play_warrior", "play_spell", "play_building", "complete_building", "add_wall", "evolve"}
+_ACTION_CONSUMING = {"play_warrior", "play_spell", "play_building", "complete_building", "add_wall", "evolve",
+                     "arena_activate"}
 
 # Mappa delle fasi richieste per le azioni principali
 _PHASE_REQUIRED = {
@@ -467,6 +468,7 @@ _PHASE_REQUIRED = {
     "complete_building":  "action",
     "add_wall":           "action",
     "evolve":             "action",
+    "arena_activate":     "action",
     "reposition":         "schieramento",
     "horde":              "schieramento",
     "battle":             "battaglia",
@@ -498,7 +500,7 @@ def _dispatch(state, player_id: str, action: str, params: dict) -> dict:
     # Azzera carta eterea se il giocatore consuma un'azione senza giocarla
     _ETHEREAL_BREAKING = {
         "play_warrior", "play_spell", "play_building",
-        "complete_building", "add_wall", "evolve",
+        "complete_building", "add_wall", "evolve", "arena_activate",
         "battle", "end_turn", "next_phase",
     }
     _player = state.get_player(player_id)

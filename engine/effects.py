@@ -365,38 +365,30 @@ def arena_effect(
     own_w = _find_warrior_in_all(player, own_warrior_iid)
     if not own_w:
         return {"error": "Guerriero proprio non trovato"}
+    target_player = state.get_player(target_player_id) if target_player_id else None
+    target_w = _find_warrior_in_all(target_player, target_warrior_iid) if target_player and target_warrior_iid else None
+    if not target_w:
+        return {"error": "Guerriero bersaglio non trovato"}
+
+    # Il confronto va fatto prima di scartare: uscendo dal campo il Guerriero
+    # perde i bonus dell'Orda (es. +2 GIT di Patrizio)
+    own_stats = (own_w.effective_att(), own_w.effective_git(), own_w.effective_dif())
+    target_stats = (target_w.effective_att(), target_w.effective_git(), target_w.effective_dif())
+    if not any(t < o for t, o in zip(target_stats, own_stats)):
+        return {"error": "Il bersaglio non ha Caratteristiche inferiori"}
+
+    target_assigned = list(target_w.assigned_cards)
+    target_recruit = target_w.evolved_from  # solo gli Eroi
 
     _discard_warrior_from_player(state, player, own_warrior_iid)
-    result: dict = {"own_discarded": own_warrior_iid}
+    _discard_warrior_from_player(state, target_player, target_warrior_iid)
+    result: dict = {"own_discarded": own_warrior_iid, "target_discarded": target_warrior_iid}
 
-    if target_player_id and target_warrior_iid:
-        target_player = state.get_player(target_player_id)
-        if target_player:
-            target_w = _find_warrior_in_all(target_player, target_warrior_iid)
-            if target_w:
-                from engine.cards import get_card, WarriorCard
-                target_card = get_card(target_w.base_card_id)
-                own_card = get_card(own_w.base_card_id)
-
-                if isinstance(target_card, WarriorCard) and isinstance(own_card, WarriorCard):
-                    own_stats = [own_w.effective_att(), own_w.effective_git(), own_w.effective_dif()]
-                    target_stats = [target_w.effective_att(), target_w.effective_git(), target_w.effective_dif()]
-                    has_lower = any(ts < os for ts, os in zip(target_stats, own_stats))
-                    if has_lower:
-                        target_was_hero = target_card.subtype == "hero"
-                        target_assigned = list(target_w.assigned_cards)
-                        target_evolved_from = target_w.evolved_from
-
-                        _discard_warrior_from_player(state, target_player, target_warrior_iid)
-                        result["target_discarded"] = target_warrior_iid
-
-                        # Complete additivo: se Eroe, scarta anche la Recluta tornata in campo
-                        if completed and target_was_hero and target_evolved_from:
-                            _discard_warrior_from_player(state, target_player, target_evolved_from)
-                            result["recruit_discarded"] = target_evolved_from
-                            result["also_discarded"] = target_assigned
-                    else:
-                        result["error"] = "Il bersaglio non ha Caratteristiche inferiori"
+    # Completo: se era un Eroe, scarta anche la Recluta tornata in campo
+    if completed and target_recruit:
+        _discard_warrior_from_player(state, target_player, target_recruit)
+        result["recruit_discarded"] = target_recruit
+        result["also_discarded"] = target_assigned
 
     state.recent_events.append({
         "type": "warrior_discarded", "card": "arena",
@@ -587,7 +579,7 @@ def ardolancio_effect(
 def vitalflusso_effect(state: GameState, player: Player, prodigy: bool = False, **kwargs) -> dict:
     """
     Base: aggiungi una tua Sorgiva completa alle tue Vite (la Sorgiva stessa diventa la carta-vita).
-    Prodigio (additivo &): scarta anche una Sorgiva di ogni avversario.
+    Prodigio (additivo &): poi completa una tua Sorgiva in gioco.
     """
     result: dict = {}
     sorgiva = next(
@@ -604,36 +596,20 @@ def vitalflusso_effect(state: GameState, player: Player, prodigy: bool = False, 
         result["no_own_sorgiva"] = True
 
     if prodigy:
-        discarded = []
-        for p in state.players:
-            if p.id == player.id or not p.is_alive:
-                continue
-            if _is_spell_immune(p):
-                state.recent_events.append({
-                    "type": "magiscudo_blocked", "card": "vitalflusso",
-                    "player_id": player.id, "blocked_player": p.id,
-                })
-                continue
-            enemy_sorgiva = next(
-                (b for b in p.field.village.buildings if b.base_card_id == "sorgiva" and b.completed),
-                None,
-            ) or next(
-                (b for b in p.field.village.buildings if b.base_card_id == "sorgiva"),
-                None,
-            )
-            if enemy_sorgiva:
-                p.field.village.buildings.remove(enemy_sorgiva)
-                state.discard_pile.append(enemy_sorgiva.instance_id)
-                discarded.append({"player_id": p.id, "player_name": p.name,
-                                  "sorgiva": enemy_sorgiva.instance_id})
-        result["enemy_sorgive_discarded"] = discarded
+        to_complete = next(
+            (b for b in player.field.village.buildings if b.base_card_id == "sorgiva" and not b.completed),
+            None,
+        )
+        if to_complete:
+            to_complete.completed = True
+            result["sorgiva_completed"] = to_complete.instance_id
 
     state.recent_events.append({
         "type": "life_gained", "card": "vitalflusso",
         "player_id": player.id, "prodigy": prodigy,
         "lives_gained": result.get("lives_gained", 0),
         "lives_now": result.get("lives_now"),
-        "enemy_sorgive_discarded": result.get("enemy_sorgive_discarded"),
+        "sorgiva_completed": result.get("sorgiva_completed"),
     })
     return result
 
