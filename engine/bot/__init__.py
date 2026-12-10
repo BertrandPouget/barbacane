@@ -3,7 +3,7 @@ Bot di Barbacane: il codice che gira in partita.
 
     play.py       il turno del Bot: azioni candidate, ricerca, Schieramento,
                   Battaglia, risposte alle scelte in sospeso; i tre livelli
-    eval.py       valutazione delle posizioni: caratteristiche del tavolo,
+    eval.py       valutazione degli stati di gioco: caratteristiche del tavolo,
                   i due modelli appresi (lineare e piccola rete),
                   Schieramento migliore in aritmetica
     weights.json  pesi dei modelli

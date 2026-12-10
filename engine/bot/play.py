@@ -3,11 +3,11 @@ IA dei Bot di Barbacane.
 
 Come ragiona: a ogni mossa il Bot prova su una copia dello stato le azioni
 che può fare (giocare, evolvere, completare, murare, Magie con i bersagli
-sensati, Arena), guarda una mossa più avanti, e tiene quella che porta alla
-posizione migliore a fine turno. "Migliore" lo dice un modello appreso da
+sensati, Arena), guarda una mossa più avanti, e tiene quella che porta allo
+stato migliore a fine turno. "Migliore" lo dice un modello appreso da
 decine di migliaia di partite del Bot contro se stesso (eval.py, pesi in
 weights.json, addestramento in bot_factory/): stima la probabilità di
-vincere dalla posizione a fine turno, dopo aver scelto in aritmetica lo
+vincere dallo stato a fine turno, dopo aver scelto in aritmetica lo
 Schieramento e la Battaglia migliori. Tutto in Python puro e leggero: una
 copia dello stato e una piccola rete (32 neuroni) per ogni azione provata.
 
@@ -109,7 +109,7 @@ class Profile:
         self.spells = spells            # Magie conosciute (None: tutte)
         self.extras = extras            # usa Arena e Cardo+Decumano
         self.counter = counter          # probabilità di rispondere con Magiscudo
-        self.leaf_top = leaf_top        # Schieramenti giudicati per ogni posizione provata
+        self.leaf_top = leaf_top        # Schieramenti giudicati per ogni stato provato
         self.deploy_top = deploy_top    # Schieramenti giudicati allo Schieramento vero
         self.style = style_vectors(style) if style else None  # preferenze aggiunte al giudizio (solo train.py)
         self._model = model
@@ -137,8 +137,8 @@ PROFILES: Dict[str, Profile] = {
 # Partite salvate prima del passaggio da 4 a 3 livelli
 _LEGACY_DIFFICULTY = {"expert": "hard"}
 
-# Solo per bot_factory/train.py: profilo per singolo giocatore e registrazione delle
-# posizioni di fine turno (addestramento).
+# Solo per bot_factory/train.py: profilo per singolo giocatore e registrazione degli
+# stati di fine turno (addestramento).
 PLAYER_PROFILES: Dict[str, Profile] = {}
 RECORDER: Optional[Callable[[GameState, int], None]] = None
 
@@ -303,9 +303,9 @@ def _determinize(state: GameState, me_idx: int) -> GameState:
 # ---------------------------------------------------------------------------
 
 def _leaf(sim: GameState, me_idx: int, prof: Profile, memo: dict) -> Tuple[float, Optional[Ctx]]:
-    """Valore della posizione se il turno finisse qui: i migliori Schieramenti
+    """Valore dello stato se il turno finisse qui: i migliori Schieramenti
     (con la loro Battaglia), poi il giudizio del modello. `memo`: conti già
-    fatti in questa ricerca (molte posizioni provate hanno lo stesso campo)."""
+    fatti in questa ricerca (molti stati provati hanno lo stesso campo)."""
     if sim.winner_id:
         return (WIN if sim.winner_id == sim.players[me_idx].id else -WIN), None
     ctx = Ctx(sim, me_idx, prof.model, memo)
@@ -369,7 +369,7 @@ def _choose_step(state: GameState, me_idx: int, prof: Profile, deadline: float, 
                     if value > entry[0]:
                         entry[0] = value
 
-    # Solo le azioni che migliorano davvero la posizione: l'imprecisione dei
+    # Solo le azioni che fanno salire davvero il valore dello stato: l'imprecisione dei
     # livelli facili sceglie male TRA le mosse utili, non fa passare il turno.
     useful = [e for e in first if e[0] > stop_value + 1e-9]
     if not useful:

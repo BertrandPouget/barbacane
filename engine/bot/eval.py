@@ -1,7 +1,7 @@
 """
-Valutazione delle posizioni per i Bot (play.py).
+Valutazione degli stati di gioco per i Bot (play.py).
 
-Il Bot non usa regole scritte a mano per decidere quanto vale una posizione:
+Il Bot non usa regole scritte a mano per decidere quanto vale uno stato:
 la stima con un modello appreso giocando decine di migliaia di partite contro
 se stesso (bot_factory/train.py). Il modello legge un vettore di caratteristiche del
 tavolo a FINE TURNO del Bot, prima della pesca, e ne ricava la probabilità di
@@ -23,7 +23,7 @@ I modelli sono due, addestrati sugli stessi dati:
   per ogni azione provata, non per ogni disposizione;
 - una piccola RETE (uno strato nascosto), che coglie ciò che il lineare non
   vede (quanto pesa un Bastione scoperto dipende dalle Vite rimaste, da chi
-  sta vincendo la corsa ai Danni...). Dà il giudizio finale sulla posizione,
+  sta vincendo la corsa ai Danni...). Dà il giudizio finale sullo stato,
   scegliendo tra i pochi Schieramenti proposti dal lineare (Ctx.judge).
 """
 
@@ -133,8 +133,8 @@ class Model:
         return self._add(self.mlp[2], self.mlp[0], static)
 
     def hidden_from(self, ref_hidden: List[float], ref_static: List[float], static: List[float]) -> List[float]:
-        """Come `hidden`, ma partendo da quello di una posizione vicina: tra
-        le posizioni provate in una ricerca cambiano poche caratteristiche,
+        """Come `hidden`, ma partendo da quello di uno stato vicino: tra
+        gli stati provati in una ricerca cambiano poche caratteristiche,
         e aggiornare solo quelle costa una frazione."""
         rows = self.mlp[0]
         h = ref_hidden
@@ -146,7 +146,7 @@ class Model:
 
     def dyn_hidden(self, dyn: List[float], start: int = 0) -> List[float]:
         """Contributo allo strato nascosto delle caratteristiche DYN, o di
-        un loro tratto che comincia alla posizione `start`."""
+        un loro tratto che comincia all'indice `start`."""
         return self._add(self._zero, self.mlp[1][start:start + len(dyn)], dyn)
 
     @staticmethod
@@ -770,7 +770,7 @@ class Ctx:
         return (stats, fixed, hordes, frozenset(flags))
 
     def layout_key(self) -> tuple:
-        """Tutto ciò da cui dipende `layouts`: due posizioni con la stessa
+        """Tutto ciò da cui dipende `layouts`: due stati con la stessa
         chiave (es. diverse solo per la mano o per una Costruzione senza
         effetti in Battaglia) hanno lo stesso Schieramento migliore."""
         me = self.me
@@ -959,7 +959,7 @@ class Ctx:
 
     def judge(self, candidates: list, noise: Optional[Callable[[], float]] = None,
               style: Optional[Tuple[List[float], List[float]]] = None) -> Tuple[float, Plan]:
-        """Giudizio finale sulla posizione: tra gli Schieramenti candidati
+        """Giudizio finale sullo stato: tra gli Schieramenti candidati
         (da `layouts`) ritorna (valore, Plan) del migliore secondo la rete, o
         secondo il lineare se la rete non c'è. `noise`, se dato, sporca il
         valore di ogni candidato: è l'imprecisione dei livelli più facili.
@@ -969,7 +969,7 @@ class Ctx:
         taste = _dot(static, style[0]) if style else 0.0
         if model.mlp is not None:
             base = 0.0
-            # la prima posizione giudicata in una ricerca fa da riferimento alle altre
+            # il primo stato giudicato in una ricerca fa da riferimento agli altri
             ref = self.memo.get("ref") if self.memo is not None else None
             if ref is None:
                 hidden = model.hidden(static)

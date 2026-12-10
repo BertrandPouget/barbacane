@@ -108,10 +108,10 @@ def _selfplay_chunk(args):
     xs, ys = [], []
     for _ in range(games):
         n = random.choices((2, 3, 4), weights=(70, 15, 15))[0]
-        # Quasi tutti i posti giocano bene: il valore di una posizione va
+        # Quasi tutti i posti giocano bene: il valore di uno stato va
         # imparato contro avversari che puniscono gli errori, altrimenti il
         # modello sottovaluta la difesa. Un po' di rumore e qualche avversario
-        # debole servono a vedere posizioni varie, come quelle degli umani.
+        # debole servono a vedere stati vari, come quelli degli umani.
         seats = []
         for _ in range(n):
             r = random.random()
@@ -150,7 +150,7 @@ def cmd_selfplay(a) -> None:
             xs.append(x)
             ys.append(y)
             if k % 50 == 0 or k == len(jobs):
-                print(f"  {k * chunk} partite, {sum(len(v) for v in ys)} posizioni, {time.time() - t0:.0f}s", flush=True)
+                print(f"  {k * chunk} partite, {sum(len(v) for v in ys)} stati, {time.time() - t0:.0f}s", flush=True)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     np.savez_compressed(a.out, x=np.concatenate(xs), y=np.concatenate(ys))
 
@@ -176,7 +176,7 @@ def _fit_linear(np, xt, yt, xv, yv, l2: float):
 
 def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-3, batch: int = 512):
     """Rete a uno strato nascosto (ReLU), Adam, in numpy. Tiene i pesi
-    dell'epoca con la log-loss migliore sulle posizioni di controllo."""
+    dell'epoca con la log-loss migliore sugli stati di controllo."""
     rng = np.random.default_rng(0)
     n, k = xt.shape
     base = float(np.mean(yt))
@@ -217,7 +217,7 @@ def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-3, bat
     return best_params, best
 
 
-BLOCK = 900  # posizioni consecutive (una ventina di partite) che vanno insieme nel fit o nel controllo
+BLOCK = 900  # stati consecutivi (una ventina di partite) che vanno insieme nel fit o nel controllo
 
 
 def cmd_fit(a) -> None:
@@ -227,8 +227,8 @@ def cmd_fit(a) -> None:
         d = np.load(path)
         xs.append(d["x"])
         ys.append(d["y"])
-        # Il controllo si fa su partite intere mai viste: le posizioni di una stessa
-        # partita si somigliano e hanno lo stesso esito, quindi sparse tra i due insiemi
+        # Il controllo si fa su partite intere mai viste: gli stati di una stessa
+        # partita si somigliano e hanno lo stesso esito, quindi sparsi tra i due insiemi
         # premierebbero la rete che impara le partite a memoria. I dati sono in ordine
         # di partita: bastano blocchi contigui.
         blocks = np.arange(len(ys[-1])) // BLOCK
@@ -243,7 +243,7 @@ def cmd_fit(a) -> None:
     w, linear_loss = _fit_linear(np, xt.astype(np.float64), yt.astype(np.float64),
                                  xv.astype(np.float64), yv.astype(np.float64), a.l2)
     out = {"weights": {name: round(float(v), 4) for name, v in zip(FEATURES, w)}}
-    report = f"{n} posizioni, {k} caratteristiche; log-loss di controllo: lineare {linear_loss:.4f}"
+    report = f"{n} stati, {k} caratteristiche; log-loss di controllo: lineare {linear_loss:.4f}"
     if a.hidden > 0:
         (w1, b1, w2, b2), mlp_loss = _fit_mlp(np, xt, yt, xv, yv, a.hidden, a.epochs)
         out["mlp"] = {
