@@ -40,6 +40,9 @@ ROOT = Path(__file__).resolve().parent
 INPUT_DIR = ROOT / "input"
 IMAGES_DIR = ROOT / "images"
 
+# La console di Windows (cp1252) non sa stampare caratteri come «→»
+sys.stdout.reconfigure(encoding="utf-8")
+
 
 def process_pdf(name: str) -> None:
     pdf_path = INPUT_DIR / f"{name}.pdf"
