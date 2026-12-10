@@ -2181,7 +2181,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   width: min(400px, calc(62vh * 744 / 1040), 90vw);
   z-index: 220;  /* sopra le modali (200), sotto il dettaglio della carta (250) */
   height: auto;
-  border-radius: 14px;
+  border-radius: 4.3% / 3.08%;  /* smussatura delle carte */
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
   pointer-events: none;
   animation: hand-preview-in 0.14s ease-out;
@@ -2189,7 +2189,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 /* Carte collegate (Recluta ↔ Eroe, Cardo ↔ Decumano…): accanto, più piccole */
 .hand-preview-related {
   width: min(220px, calc(62vh * 744 / 1040 * 0.55), 45vw);
-  border-radius: 8px;
+  border-radius: 4.3% / 3.08%;
 }
 @keyframes hand-preview-in {
   from { opacity: 0; transform: scale(0.94); }
@@ -2795,8 +2795,8 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   max-height: 74vh;
   max-width: 100%;
   object-fit: contain;
-  border-radius: 18px;
-  border: 2px solid var(--border-gold);
+  /* Smussatura in percentuale, allineata a quella disegnata sulla carta */
+  border-radius: 4.3% / 3.08%;
   display: block;
 }
 
@@ -2819,8 +2819,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   height: 100%;
   object-fit: fill;
   transform: rotateY(180deg);
-  border-radius: 18px;
-  border: 2px solid var(--border-gold);
+  border-radius: 4.3% / 3.08%;
 }
 .card-flip-hint {
   color: var(--text-dim);
@@ -3105,8 +3104,8 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 .catalog-card {
   aspect-ratio: 744 / 1040;
   /* In percentuale (non in px) così la smussatura resta allineata a quella
-     disegnata sulla carta (18px su 744x1040) a qualsiasi dimensione di griglia */
-  border-radius: 2.7% / 1.95%;
+     disegnata sulla carta (30px su 744x1039 in card.html; qui 32px, per coprire l'alone) a qualsiasi dimensione di griglia */
+  border-radius: 4.3% / 3.08%;
   overflow: hidden;
   cursor: pointer;
   background: var(--card-ink);

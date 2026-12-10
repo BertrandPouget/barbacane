@@ -395,9 +395,13 @@ def remove_edge_halo(rgba: np.ndarray,
     brightness = rgba[:, :, :3].astype(np.int32).mean(axis=2)
     candidate = grayish & (brightness >= brightness_floor)
 
+    # Crescita a 4 vicini, non a 8: in diagonale la frangia passerebbe attraverso un
+    # contorno nero sottile (1 px, a scalini) e scaverebbe nei riempimenti grigi
+    # che ci sono dietro (bug osservato sull'amo di Agilpesca).
+    cross = ndimage.generate_binary_structure(2, 1)
     grown = seed.copy()
     for _ in range(max_iterations):
-        border = ndimage.binary_dilation(grown, structure=np.ones((3, 3))) & ~grown
+        border = ndimage.binary_dilation(grown, structure=cross) & ~grown
         newly_transparent = border & candidate
         if not newly_transparent.any():
             break
