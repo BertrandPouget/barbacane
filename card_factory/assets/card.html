@@ -12,40 +12,64 @@
   :root{
     --brown:#4a2c15; --brown2:#3a2110; --ink:#2e1a0c;
     --gold:#b98a3e; --cream:#f4dea0; --border:#560D0D; --sub:#5c3a1e;
+    --window:#5a3e2a;                                 /* fondo della finestra dell'illustrazione: marrone pieno */
+    /* Grana della cornice, fine come lo statico della TV e scarsa: granelli scuri e chiari sparsi */
+    --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 1.1 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23k)'/%3E%3C/svg%3E");
+    --grain-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 1.1 0 0 -0.68'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)'/%3E%3C/svg%3E");
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:#171009;}
   #stage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;}
 
-  .card{position:relative;width:744px;height:1039px;border-radius:18px;padding:20px;
-        background:var(--border);font-family:'Caudex',Georgia,serif;flex:0 0 auto;}
-  .inner{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;
-          background:linear-gradient(rgba(60,35,15,.06),rgba(60,35,15,.14)),url(sfondo.png) center/cover;}
+  /* Cornice da quadro, disegnata da buildFrame(): quattro lati inclinati, ognuno una faccia a tinta
+     piena, che si incontrano su una diagonale dall'angolo interno (vivo) a quello esterno
+     (arrotondato). Lo sfondo della carta (colore del tipo --frame + grana) si vede sotto le facce. */
+  .card{--frame:#7a0000;position:relative;width:744px;height:1039px;border-radius:30px;padding:28px;overflow:hidden;
+        background:var(--grain-dark) 0 0/320px, var(--grain-light) 0 0/320px, var(--frame);
+        font-family:'Caudex',Georgia,serif;flex:0 0 auto;}
+  .frame{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:5;}
+  .inner{position:relative;width:100%;height:100%;overflow:hidden;}
+  /* Muro del corpo su uno strato a sé, per desaturarlo senza toccare i contenuti */
+  .inner::before{content:'';position:absolute;inset:0;
+          background:linear-gradient(rgba(60,35,15,.1),rgba(60,35,15,.1)),url(sfondo.png) center/cover;
+          filter:saturate(.8) brightness(.9);}
 
-  .banner{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:490px;}
-  .rib{background:var(--brown);border:3px solid var(--gold);
-       clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);padding:8px 34px;text-align:center;}
-  .name{text-align:center;font-family:'Caudex',serif;font-weight:700;text-transform:uppercase;font-size:33px;
-        line-height:1.18;letter-spacing:1.5px;color:var(--cream);white-space:nowrap;}
+  .banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:560px;}
+  .rib{padding:8px 0;text-align:center;}   /* senza stendardo: il nome scritto sul muro, tra gemma e punta */
+  .name{text-align:center;font-family:'Caudex',serif;font-weight:700;text-transform:uppercase;font-size:42px;
+        line-height:1.18;letter-spacing:1.5px;color:var(--ink);white-space:nowrap;
+        -webkit-text-stroke:1.2px var(--ink);}   /* più pieno del 700, il peso massimo di Caudex */
   .name .ini{font-size:1.36em;}
   .type{position:absolute;top:97px;left:50%;transform:translateX(-50%);font-family:'Caudex',serif;font-variant:small-caps;
-        font-weight:600;font-size:34px;letter-spacing:2px;color:var(--sub);white-space:nowrap;}
+        font-weight:800;font-size:36px;letter-spacing:1px;color:var(--ink);white-space:nowrap;
+        -webkit-text-stroke:1px var(--ink);}   /* come le etichette Specie/Scuola/Evolve (.info .k) */
 
-  .cost{position:absolute;top:20px;right:24px;width:74px;height:74px;}
-  .cost .brd{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:82px;height:82px;display:block;}
-  .cost img{position:absolute;top:0;left:0;width:100%;height:100%;display:block;}
+  /* Gemma del costo nell'angolo in alto a sinistra, sopra la cornice (figlia di .card, non di
+     .inner; z-index sopra l'SVG della cornice). Contorno = lo stesso filo scuro della cornice. */
+  .cost{position:absolute;z-index:6;top:14px;left:14px;width:92px;height:92px;}
+  .cost img{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .cost svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;}
   .cost span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-             font-weight:900;font-size:44px;color:#5a2d06;}
-  .cost.star{width:82px;height:82px;top:16px;right:20px;}
-  .cost.star .brd{width:90px;height:90px;}
+             font-weight:900;font-size:52px;color:#5a2d06;}
+  .cost.star{width:100px;height:100px;top:10px;left:10px;}
   .cost.star span{inset:0 0 6% 0;}
 
-  .body{position:absolute;top:148px;left:40px;right:40px;bottom:28px;
+  .body{position:absolute;top:148px;left:28px;right:28px;bottom:24px;
         display:flex;flex-direction:column;align-items:center;gap:8px;}
 
-  .illus{position:relative;width:579px;flex:0 0 auto;border:5px solid var(--brown);border-radius:4px;
-         overflow:hidden;background:linear-gradient(rgba(52,30,13,.22),rgba(52,30,13,.34)),url(sfondo.png) center/cover;font-size:0;line-height:0;margin:0 auto;}
-  .illus img{display:block;width:100%;height:auto;}
+  /* Finestra dell'illustrazione con gli angoli a punta dei pannelli dei menu (cornice a bastione):
+     il bordo e le punte li disegna spikeWindow() in un SVG sopra il fondo e sotto l'illustrazione */
+  .illus{--crop:16px;position:relative;width:547px;flex:0 0 auto;padding:5px;
+         /* Luce radiale: più chiaro al centro, più scuro verso i bordi; agli angoli scurisce di
+            --win-edge, lo stesso tono con cui spikeWindow riempie le punte */
+         --win-center:16%; --win-edge:38%;
+         background:radial-gradient(farthest-corner at 50% 50%,rgb(255 236 205 / var(--win-center)) 0%,rgb(0 0 0 / 0) 40%,rgb(0 0 0 / var(--win-edge)) 100%),
+                    var(--grain-dark) 0 0/320px, var(--grain-light) 90px 50px/320px, var(--window);font-size:0;line-height:0;margin:0 auto;}
+  .illus svg.spikes{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+  /* La finestra è più stretta dell'illustrazione: questa resta alla misura di prima
+     (larga --crop in più per lato) e se ne taglia ai lati quel poco che esce */
+  .illus img{position:relative;display:block;width:calc(100% + 2 * var(--crop));height:auto;
+             margin-left:calc(-1 * var(--crop));clip-path:inset(0 var(--crop));}
   .illus.empty{height:372px;background:transparent;}
 
   .stats{display:flex;justify-content:center;gap:44px;position:relative;z-index:3;margin-top:-18px;}
@@ -53,7 +77,7 @@
   .dia{width:60px;height:60px;transform:rotate(45deg);background:var(--brown);border:3px solid var(--gold);
        border-radius:3px;display:flex;align-items:center;justify-content:center;}
   .dia b{transform:rotate(-45deg);font-weight:800;font-size:42px;color:var(--cream);}
-  .stat .lb{font-family:'Caudex',serif;font-variant:small-caps;font-weight:700;font-size:23px;letter-spacing:2px;color:var(--brown);}
+  .stat .lb{font-family:'Caudex',serif;font-variant:small-caps;font-weight:700;font-size:23px;letter-spacing:2px;color:var(--ink);}
 
   /* Zona occupabile dalle sottoaree (verde specie/scuola/evo, blu+azzurro effetto):
      parte da sotto le statistiche (guerrieri) o da sotto l'illustrazione (magie/costruzioni)
@@ -63,30 +87,39 @@
   .stats + .zone{margin-top:-8px;}
   .illus + .zone{margin-top:6px;}  /* magie/costruzioni: un po' di respiro tra illustrazione e prima sottoarea */
 
-  .panel{width:598px;}
-  .info{width:579px;padding:0 24px;flex:0 0 auto;
+  /* I testi iniziano e finiscono dove i lati dritti della finestra: --win-w è la sua larghezza,
+     aggiornata da run() se fitIllus la restringe */
+  .panel{width:var(--win-w,547px);}
+  .info{width:var(--win-w,547px);padding:0;flex:0 0 auto;
         display:flex;flex-direction:column;justify-content:center;}
-  .info .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 2px;
+  .info .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;
              border-bottom:1px solid rgba(74,44,21,.28);flex:0 0 auto;}
   .info .row:last-child{border-bottom:none;}
-  .info .k{font-family:'Caudex',serif;font-variant:small-caps;font-weight:800;font-size:34px;letter-spacing:1px;color:var(--brown2);}
+  .info .k{font-family:'Caudex',serif;font-variant:small-caps;font-weight:800;font-size:34px;letter-spacing:1px;color:var(--ink);
+           -webkit-text-stroke:1px var(--ink);}   /* più pieno del 700, come il nome */
   .info .v{font-style:italic;font-weight:700;font-size:33px;color:var(--ink);}
 
-  .effect{width:100%;flex:1 1 auto;min-height:0;
+  .effect{width:var(--win-w,547px);flex:1 1 auto;min-height:0;
           display:flex;flex-direction:column;text-align:center;}
   .effect .bt{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;}
-  .divider{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;flex:0 0 auto;}
+  .divider{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;flex:0 0 auto;
+           --sym:67px;    /* simboli delle sezioni (spade, stella, torre, gemma): tutti in scala con questa */
+           --gem-rim:5px;}  /* bordo della gemma piccola: px interi, così bordo e gemma cadono sugli stessi
+                               mezzi pixel (i pannelli sono a .5) e il bordo resta uguale sui due lati */
   .divider .ln{height:2px;flex:1;max-width:150px;}
   .divider .lnL{background:linear-gradient(90deg,transparent,var(--brown));}
   .divider .lnR{background:linear-gradient(270deg,transparent,var(--brown));}
-  .divider img{height:58px;display:block;}
+  .divider img{height:var(--sym);display:block;}
+  .divider svg{width:var(--sym);height:var(--sym);display:block;flex:0 0 auto;}
   .etext{margin:0;font-style:italic;font-weight:600;line-height:1.3;color:var(--ink);}
 
-  .cgem{position:relative;width:58px;height:58px;flex:0 0 auto;}
+  .cgem{position:relative;width:var(--sym);height:var(--sym);flex:0 0 auto;}
   .cgem img{position:absolute;top:0;left:0;width:100%;height:100%;display:block;}
-  .cgem .brd{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:66px;height:66px;display:block;}
+  .cgem .brd{position:absolute;top:calc(-1*var(--gem-rim));left:calc(-1*var(--gem-rim));   /* niente transform: si aggancia
+             ai pixel come la gemma */
+             width:calc(var(--sym) + 2*var(--gem-rim));height:calc(var(--sym) + 2*var(--gem-rim));display:block;}
   .cgem span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-             font-weight:900;font-size:32px;color:#5a2d06;}
+             font-weight:900;font-size:calc(var(--sym)*32/58);color:#5a2d06;}
 
   /* Debug: bordi dei contenitori, attivabili con --debug-borders (2_generate_cards.py).
      Arancione = zona occupabile dalle sottoaree; rosa = ogni singola sottoarea
@@ -110,6 +143,8 @@ const TYPE_MAP={warrior:'Guerriero',mage:'Mago',rogue:'Ladro',cleric:'Chierico',
 const SUB_MAP={recruit:'Recluta',hero:'Eroe',veteran:'Veterano',elite:'Elite',champion:'Campione',
                master:'Maestro',anatema:'Anatema',sortilegio:'Sortilegio',incantesimo:'Incantesimo'};
 
+// Scuola delle Maghe, al plurale (la Magia resta al singolare: SUB_MAP, nella riga del tipo)
+const MAGE_SCHOOLS={anatema:'Anatemi',sortilegio:'Sortilegi',incantesimo:'Incantesimi'};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const titleize=s=>s?String(s).split(/[_\s-]+/).map(cap).join(' '):'';
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -119,16 +154,28 @@ const nameHTML=c=>[...String(c.name)].map(ch=>isUpper(ch)?'<span class="ini">'+e
 let NAMES={};                                   // id -> nome (per evoluzioni), iniettato dal generatore
 const nameOf=id=>id?(NAMES[id]||titleize(id)):'';
 
-const STAR_EMPTY='<svg width="58" height="58" viewBox="0 0 24 24" style="display:block;flex:0 0 auto"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.8 5.7 21.2l1.7-7L2 9.5l7.1-.6z" fill="none" stroke="#4a2c15" stroke-width="1.5" stroke-linejoin="round"></path></svg>';
-const STAR_FILLED='<svg width="58" height="58" viewBox="0 0 24 24" style="display:block;flex:0 0 auto"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.8 5.7 21.2l1.7-7L2 9.5l7.1-.6z" fill="#4a2c15"></path></svg>';
+// Simboli che aprono le sezioni: misura in --sym (.divider), nel CSS
+const symSvg=inner=>`<svg viewBox="0 0 24 24">${inner}</svg>`;
+const STAR_EMPTY=symSvg('<path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.8 5.7 21.2l1.7-7L2 9.5l7.1-.6z" fill="none" stroke="#4a2c15" stroke-width="1.5" stroke-linejoin="round"></path>');
+const STAR_FILLED=symSvg('<path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.8 5.7 21.2l1.7-7L2 9.5l7.1-.6z" fill="#4a2c15"></path>');
 const TOWER_PATH='M5 7 L5 4 L7 4 L7 6 L9 6 L9 4 L11 4 L11 6 L13 6 L13 4 L15 4 L15 6 L17 6 L17 4 L19 4 L19 7 L16.8 9 L16.3 14.5 L18.5 16.5 L19.5 20.5 L4.5 20.5 L5.5 16.5 L7.7 14.5 L7.2 9 Z';
-const TOWER_EMPTY='<svg width="58" height="58" viewBox="0 0 24 24" style="display:block;flex:0 0 auto"><path d="'+TOWER_PATH+'" fill="none" stroke="#4a2c15" stroke-width="1.6" stroke-linejoin="round"></path></svg>';
+const TOWER_EMPTY=symSvg('<path d="'+TOWER_PATH+'" fill="none" stroke="#4a2c15" stroke-width="1.6" stroke-linejoin="round"></path>');
 
+// Sagome delle gemme (in unità del loro riquadro, ricavate da esagono.png e stella.png)
+const K=1/(2+Math.SQRT2);
+const GEM_SHAPES={
+  octagon:[[K,0],[1-K,0],[1,K],[1,1-K],[1-K,1],[K,1],[0,1-K],[0,K]],
+  star:[[.5,0],[.69,.248],[1,.351],[.82,.6375],[.833,1],[.5,.89],[.167,1],[.18,.6375],[0,.351],[.31,.248]],
+};
+// Gemma con il contorno della cornice: la sua sagoma ripassata con lo stesso filo scuro
+function gemWithOutline(shape,size){
+  const P=GEM_SHAPES[shape].map(([x,y])=>(x*size).toFixed(1)+','+(y*size).toFixed(1)).join(' ');
+  return `<img src="${shape==='star'?'stella.png':'esagono.png'}" alt="">
+    <svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><polygon points="${P}" fill="none" stroke="${FRAME_LINE}" stroke-width="3" stroke-linejoin="${shape==='star'?'round':'miter'}"/></svg>`;
+}
 function costGem(card){
-  if(card.type==='spell'){
-    return `<div class="cost star"><img class="brd" src="stella_border.png" alt=""><img src="stella.png" alt=""><span>${esc(card.cost)}</span></div>`;
-  }
-  return `<div class="cost"><img class="brd" src="esagono_border.png" alt=""><img src="esagono.png" alt=""><span>${esc(card.cost)}</span></div>`;
+  if(card.type==='spell') return `<div class="cost star">${gemWithOutline('star',100)}<span>${esc(card.cost)}</span></div>`;
+  return `<div class="cost">${gemWithOutline('octagon',92)}<span>${esc(card.cost)}</span></div>`;
 }
 function head(card){
   const tipo=TYPE_MAP[card.type]||titleize(card.type);
@@ -137,7 +184,7 @@ function head(card){
   return `
     <div class="banner"><div class="rib"><div class="name">${nameHTML(card)}</div></div></div>
     <div class="type">${dtype}</div>
-    ${card.cost!=null?costGem(card):''}`;
+`;
 }
 const ILLUS_FALLBACK='../images/patrizio.png';
 function onIllusError(img){
@@ -157,7 +204,7 @@ function diamonds(card){
 function infoRows(card){
   const rows=[];
   if(card.species) rows.push(['Specie',titleize(card.species)]);
-  if(card.school)  rows.push(['Scuola',cap(card.school)]);
+  if(card.school)  rows.push(['Scuola',MAGE_SCHOOLS[card.school]||cap(card.school)]);
   if(card.evolves_into)      rows.push(['Evolve in',nameOf(card.evolves_into)]);
   else if(card.evolves_from) rows.push(['Evolve da',nameOf(card.evolves_from)]);
   return `<div class="panel info">${rows.map(([k,v])=>
@@ -237,16 +284,133 @@ function distributeZone(zoneEl){
   });
 }
 
+// ── Cornice ────────────────────────────────────────────────────────────────────────────────
+// Ogni lato è una faccia inclinata verso l'esterno: più chiara quanto più guarda la luce
+// (in alto a sinistra), a tinta piena. Lungo il bordo interno un filo scuro.
+// width = padding di .card. base/tip: punte interne (vedi innerSpike). lw: moltiplica lo spessore
+// dei fili; e: quanto le punte entrano nella cornice (oltre il filo scuro del bordo interno).
+const FRAME={width:28, radius:30, base:56, tip:80, lw:1, e:6};
+// Dorso delle minicarte (back con mini: true, poi ridotto a 280×400 da lib/mini.py): cornice, punte,
+// raggio e fili come la minicarta disegnata dal client (cardart.js → FRAME_SVG, cornice 16 su 280).
+const FRAME_MINI={width:43, radius:42, base:80, tip:106, lw:2, e:12};
+const FRAME_LINE='#4a2c15';                       // fili di contorno di cornice e gemma: marrone, come nastro e finestra
+const LIGHT=(()=>{ const x=-.55,y=-.83,l=Math.hypot(x,y); return [x/l,y/l]; })();
+
+// Tinta di una faccia inclinata con normale `out` (verso l'esterno): velo chiaro se guarda la luce,
+// scuro se le volta le spalle; sopra il colore della cornice.
+function frameFacet(out){
+  const lit=out[0]*LIGHT[0]+out[1]*LIGHT[1];                 // -1 … +1
+  return lit>=0?`rgba(255,226,186,${(.03+.17*lit).toFixed(3)})`:`rgba(14,4,0,${(.06+.26*-lit).toFixed(3)})`;
+}
+
+// Punte della cornice verso l'interno, agli angoli del corpo: la cornice che si ripiega. Il dorso
+// (angolo → punta) prosegue la giunzione diagonale; ognuna delle due facce ha la tinta del lato
+// della cornice da cui nasce (quella sul lato orizzontale come lui, l'altra come il verticale).
+// f.base/f.tip: distanze dal bordo esterno della carta (non dal corpo), così la forma delle punte non
+// cambia se cambia lo spessore della cornice: base fino a .base px su ciascun lato, punta a .tip px.
+function innerSpike(cx,cy,dx,dy,id,f){
+  // K: angolo del corpo; le facce partono f.e px dentro la cornice (K6), così coprono il filo
+  // scuro del bordo interno alla base della punta: la cornice prosegue senza giunture
+  const e=f.e, K6=[cx-dx*e,cy-dy*e], l=f.lw;
+  const base=f.base-f.width, tip=f.tip-f.width;
+  const A=[cx+dx*base,cy-dy*l], B=[cx-dx*l,cy+dy*base], P=[cx+dx*tip,cy+dy*tip];
+  const As=[A[0],K6[1]], Bs=[K6[0],B[1]];
+  const pts=P_=>P_.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const shape=pts([K6,As,A,P,B,Bs]), xs=[K6[0],P[0]], ys=[K6[1],P[1]];
+  const bx=Math.min(...xs)-2, by=Math.min(...ys)-2, bw=Math.abs(P[0]-K6[0])+4, bh=Math.abs(P[1]-K6[1])+4;
+  // fondo come il piano della cornice: colore del tipo + la stessa grana (filtro #fgrain)
+  return `<clipPath id="${id}"><polygon points="${shape}"/></clipPath>
+    <polygon points="${shape}" style="fill:var(--frame)"/>
+    <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" filter="url(#fgrain)" clip-path="url(#${id})"/>
+    <polygon points="${pts([K6,As,A,P])}" fill="${frameFacet([0,-dy])}"/>
+    <polygon points="${pts([K6,P,B,Bs])}" fill="${frameFacet([-dx,0])}"/>
+    <polyline points="${pts([K6,P])}" fill="none" stroke="${FRAME_LINE}" stroke-opacity=".75" stroke-width="${1.5*l}"/>
+    <polyline points="${pts([A,P,B])}" fill="none" stroke="${FRAME_LINE}" stroke-width="${3*l}" stroke-linejoin="miter" stroke-miterlimit="4"/>`;
+}
+
+function buildFrame(cardEl, f=FRAME){
+  const W=cardEl.offsetWidth, H=cardEl.offsetHeight, T=f.width, l=f.lw;
+  const side=(P,out)=>{
+    const fill=frameFacet(out);
+    return `<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${fill}"/>`;
+  };
+  const line=FRAME_LINE;
+  // Grana del piano della cornice (come --grain-dark + --grain-light), per le punte interne
+  const grainFilter=`<filter id="fgrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="1" seed="4" result="n1"/>
+      <feColorMatrix in="n1" values="0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 1.1 0 0 0 -0.62" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="1" seed="9" result="n2"/>
+      <feColorMatrix in="n2" values="0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 1.1 0 0 -0.68" result="l"/>
+      <feMerge><feMergeNode in="d"/><feMergeNode in="l"/></feMerge></filter>`;
+  const svg=`<svg class="frame" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${grainFilter}</defs>
+    <g stroke="${line}" stroke-opacity=".5" stroke-width="${1.5*l}">
+      ${side([[0,0],[W,0],[W-T,T],[T,T]],[0,-1])}
+      ${side([[W,0],[W,H],[W-T,H-T],[W-T,T]],[1,0])}
+      ${side([[W,H],[0,H],[T,H-T],[W-T,H-T]],[0,1])}
+      ${side([[0,H],[0,0],[T,T],[T,H-T]],[-1,0])}
+    </g>
+    <rect x="${T-l}" y="${T-l}" width="${W-2*T+2*l}" height="${H-2*T+2*l}" fill="none" stroke="${line}" stroke-width="${3*l}"/>
+    <rect x="${1.5*l}" y="${1.5*l}" width="${W-3*l}" height="${H-3*l}" rx="${f.radius-1.5*l}" fill="none" stroke="${line}" stroke-width="${3*l}"/>
+    ${innerSpike(T,T,1,1,'sp-tl',f)}${innerSpike(T,H-T,1,-1,'sp-bl',f)}${innerSpike(W-T,H-T,-1,-1,'sp-br',f)}${innerSpike(W-T,T,-1,1,'sp-tr',f)}
+  </svg>`;
+  cardEl.insertAdjacentHTML('beforeend',svg);
+}
+
+// Se il contenuto esce dal corpo (Eroi con illustrazione alta e tre righe di informazioni),
+// rimpicciolisce l'illustrazione quanto basta, senza deformarla. Ritorna true se l'ha fatto.
+function fitIllus(stage){
+  const body=stage.querySelector('.body'), ill=stage.querySelector('.illus'), img=ill&&ill.querySelector('img');
+  if(!body||!img||!img.naturalWidth) return false;
+  let low=0;
+  body.querySelectorAll('.zone > *, .stats, .illus').forEach(e=>{ low=Math.max(low,e.getBoundingClientRect().bottom); });
+  const over=low-body.getBoundingClientRect().bottom;
+  if(over<=0) return false;
+  const w=ill.getBoundingClientRect().width, ratio=img.naturalHeight/img.naturalWidth;
+  ill.style.width=Math.floor(w-(over+4)/ratio)+'px';
+  return true;
+}
+
+// Bordo della finestra con le punte agli angoli, come la cornice a bastione dei menu
+// (assets/images/frames/bastione.svg): ogni angolo diventa una punta che esce in diagonale
+// di SPIKE px, con la base lunga SPIKE px su ciascun lato.
+const SPIKE=16, WIN_BORDER=5;
+function spikeWindow(stage){
+  const ill=stage.querySelector('.illus');
+  if(!ill||ill.classList.contains('empty')) return;
+  const old=ill.querySelector('svg.spikes'); if(old) old.remove();
+  const w=ill.offsetWidth, h=ill.offsetHeight, b=WIN_BORDER/2, s=SPIKE, t=SPIKE;
+  const L=b, T=b, R=w-b, B=h-b;
+  const outline=[[L+s,T],[R-s,T],[R+t,T-t],[R,T+s],[R,B-s],[R+t,B+t],[R-s,B],[L+s,B],[L-t,B+t],[L,B-s],[L,T+s],[L-t,T-t]];
+  const pts=outline.map(p=>p.join(',')).join(' ');
+  const tips=[[[L+s,T],[L-t,T-t],[L,T+s],[L,T]],[[R-s,T],[R+t,T-t],[R,T+s],[R,T]],
+              [[R,B-s],[R+t,B+t],[R-s,B],[R,B]],[[L+s,B],[L-t,B+t],[L,B-s],[L,B]]]
+    .map(P=>`<polygon points="${P.map(p=>p.join(',')).join(' ')}" style="fill:color-mix(in srgb,var(--window),#000 var(--win-edge))"/>`).join('');
+  ill.insertAdjacentHTML('afterbegin',`<svg class="spikes" viewBox="0 0 ${w} ${h}" aria-hidden="true">${tips}
+    <polygon points="${pts}" fill="none" stroke="#4a2c15" stroke-width="${WIN_BORDER}" stroke-linejoin="miter" stroke-miterlimit="4"/></svg>`);
+}
+
 function renderCard(card, names){
   if(names) NAMES=names;
   const stage=document.getElementById('stage');
   if(card.type==='back'){
-    stage.innerHTML=`<div class="card" id="card" style="background:#62370a"><div class="inner" style="background:url(logo.png) 50% 44% / 77% no-repeat, url(sfondo.png) center/cover"></div></div>`;
+    // mini: dorso delle minicarte, con le proporzioni 280×400 e la loro cornice (FRAME_MINI)
+    const f=card.mini?FRAME_MINI:FRAME;
+    const size=card.mini?`height:1063px;padding:${f.width}px;border-radius:${f.radius}px;`:'';
+    stage.innerHTML=`<div class="card" id="card" style="--frame:#76391f;${size}"><div class="inner"><div style="position:absolute;inset:0;background:url(logo.png) 50% 44% / 77% no-repeat"></div></div></div>`;
+    buildFrame(stage.querySelector('#card'), f);
     return stage.querySelector('#card');
   }
   const frame = card.type==='spell' ? '#123a52' : (card.type==='building' ? '#245e33' : '#7a0000');
-  stage.innerHTML=`<div class="card" id="card" style="background:${frame}"><div class="inner">${head(card)}<div class="body">${bodyFor(card)}</div></div></div>`;
-  const run=()=>{ stage.querySelectorAll('.zone').forEach(distributeZone); stage.querySelectorAll('.fit').forEach(fit); };
+  stage.innerHTML=`<div class="card" id="card" style="--frame:${frame}"><div class="inner">${head(card)}<div class="body">${bodyFor(card)}</div></div>${card.cost!=null?costGem(card):''}</div>`;
+  buildFrame(stage.querySelector('#card'));  // punte in tutti gli angoli: la gemma copre la sua
+  const layout=()=>{ stage.querySelectorAll('.zone').forEach(distributeZone); stage.querySelectorAll('.fit').forEach(fit); };
+  const body=stage.querySelector('.body');
+  const run=()=>{
+    const ill=stage.querySelector('.illus'); if(ill) ill.style.width='';
+    body.style.removeProperty('--win-w'); layout();
+    if(fitIllus(stage)){ body.style.setProperty('--win-w',ill.offsetWidth+'px'); layout(); }
+    spikeWindow(stage);
+  };
   const img=stage.querySelector('.illus img');
   if(img) img.addEventListener('load', run);
   if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(run); } else { run(); }

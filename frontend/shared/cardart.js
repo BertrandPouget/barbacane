@@ -21,7 +21,9 @@ const CardArt = (() => {
   // ogni ridisegno.
   const loaded = new Set();
 
+  // Scuola al singolare per le Magie, al plurale per le Maghe (come sulle carte stampate)
   const SCHOOLS = { anatema: 'Anatema', sortilegio: 'Sortilegio', incantesimo: 'Incantesimo' };
+  const MAGE_SCHOOLS = { anatema: 'Anatemi', sortilegio: 'Sortilegi', incantesimo: 'Incantesimi' };
   const _cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
 
   function previewUrl(baseId) {
@@ -139,10 +141,62 @@ const CardArt = (() => {
     }
     if (def.school) {
       if (line.firstChild) line.appendChild(_el('span', 'mc-sep', '·'));
-      line.appendChild(_el('span', '', SCHOOLS[def.school] || _cap(def.school)));
+      const names = def.type === 'warrior' ? MAGE_SCHOOLS : SCHOOLS;
+      line.appendChild(_el('span', '', names[def.school] || _cap(def.school)));
     }
     return line;
   }
+
+  /*
+   * Cornice della minicarta, come quella della carta stampata (card.html → buildFrame,
+   * innerSpike, spikeWindow) riportata al progetto 280×400 dei CSS (.mc-*), con la cornice
+   * più spessa (16) perché in piccolo resti piena: quattro facce giunte in diagonale, più
+   * chiare verso la luce in alto a sinistra; punte verso l'interno nei quattro angoli (il
+   * badge del costo copre la sua); bordo a bastione della finestra. Il colore
+   * del tipo viene da --mc-frame, lo spessore dei fili dal CSS (.mc-frame), così restano
+   * visibili a ogni dimensione. Il testo è sempre lo stesso: costruito una volta sola.
+   */
+  const FRAME_SVG = (() => {
+    const W = 280, H = 400, T = 16;
+    const lx = -0.55, ly = -0.83, ln = Math.hypot(lx, ly);
+    const facet = ([ox, oy]) => {
+      const lit = (ox * lx + oy * ly) / ln;
+      return lit >= 0 ? `rgba(255,226,186,${(0.03 + 0.17 * lit).toFixed(3)})`
+                      : `rgba(14,4,0,${(0.06 + 0.26 * -lit).toFixed(3)})`;
+    };
+    const pts = P => P.map(p => p.map(v => +v.toFixed(2)).join(',')).join(' ');
+    const sides = [
+      [[[0, 0], [W, 0], [W - T, T], [T, T]], [0, -1]],
+      [[[W, 0], [W, H], [W - T, H - T], [W - T, T]], [1, 0]],
+      [[[W, H], [0, H], [T, H - T], [W - T, H - T]], [0, 1]],
+      [[[0, H], [0, 0], [T, T], [T, H - T]], [-1, 0]],
+    ].map(([P, out]) => `<polygon points="${pts(P)}" fill="${facet(out)}"/>`).join('');
+    // Punta all'angolo (cx,cy) del corpo, verso (dx,dy): base 14 e punta 24 dall'angolo
+    const spike = (cx, cy, dx, dy) => {
+      const K = [cx - dx * 3.5, cy - dy * 3.5];
+      const A = [cx + dx * 14, cy - dy * 0.6], B = [cx - dx * 0.6, cy + dy * 14], P = [cx + dx * 24, cy + dy * 24];
+      const As = [A[0], K[1]], Bs = [K[0], B[1]];
+      return `<polygon points="${pts([K, As, A, P, B, Bs])}" style="fill:var(--mc-frame)"/>
+        <polygon points="${pts([K, As, A, P])}" fill="${facet([0, -dy])}"/>
+        <polygon points="${pts([K, P, B, Bs])}" fill="${facet([-dx, 0])}"/>
+        <polyline class="mt" points="${pts([K, P])}" stroke-opacity=".75"/>
+        <polyline class="ln" points="${pts([A, P, B])}"/>`;
+    };
+    // Finestra (.mc-illus: 12% dai lati, dal 24% al 60% dell'altezza) con le punte
+    // agli angoli, di 6 come i 16 px della carta intera
+    const L = 34, R = 246, Tw = 96, Bw = 240, s = 6;
+    const win = [[L + s, Tw], [R - s, Tw], [R + s, Tw - s], [R, Tw + s], [R, Bw - s], [R + s, Bw + s],
+                 [R - s, Bw], [L + s, Bw], [L - s, Bw + s], [L, Bw - s], [L, Tw + s], [L - s, Tw - s]];
+    const tips = [[[L + s, Tw], [L - s, Tw - s], [L, Tw + s], [L, Tw]], [[R - s, Tw], [R + s, Tw - s], [R, Tw + s], [R, Tw]],
+                  [[R, Bw - s], [R + s, Bw + s], [R - s, Bw], [R, Bw]], [[L + s, Bw], [L - s, Bw + s], [L, Bw - s], [L, Bw]]]
+      .map(P => `<polygon points="${pts(P)}" fill="#38261a"/>`).join('');
+    return `<svg class="mc-frame" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <g class="mt" stroke-opacity=".5">${sides}</g>
+      <rect class="ln" x="${T - 0.4}" y="${T - 0.4}" width="${W - 2 * T + 0.8}" height="${H - 2 * T + 0.8}"/>
+      ${spike(T, T, 1, 1)}${spike(T, H - T, 1, -1)}${spike(W - T, H - T, -1, -1)}${spike(W - T, T, -1, 1)}
+      ${tips}<polygon class="wn" points="${pts(win)}"/>
+    </svg>`;
+  })();
 
   // Parte fissa della minicarta: cornice, nome, specie/Scuola, illustrazione
   function _mini(def) {
@@ -165,6 +219,7 @@ const CardArt = (() => {
     img.src = url;
     illus.appendChild(img);
     root.appendChild(illus);
+    root.insertAdjacentHTML('beforeend', FRAME_SVG);
     return root;
   }
 

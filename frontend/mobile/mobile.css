@@ -1783,11 +1783,11 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   background: transparent;
   container-type: inline-size;  /* testi e simboli si misurano sulla larghezza della carta */
 }
-/* A riposo un bordino oro spento, per staccare la carta dal tavolo (oro pieno se evidenziata) */
+/* A riposo nessun bordo (basta la cornice della minicarta), oro pieno se evidenziata */
 /* Sulla minicarta nessun bordo spesso dei tipi (es. Costruzione completata):
    tutte le carte hanno la stessa misura */
 .card.has-art[data-type] { border-width: 1px; }
-.card.has-art:not(:active):not(.selected):not(.peeked) { border-color: rgba(214, 170, 60, 0.35); }
+.card.has-art:not(:active):not(.selected):not(.peeked) { border-color: transparent; }
 .card.has-art > :not(.card-art):not(.card-cost-badge):not(.card-keep):not(.mc-under):not(.mc-back) { display: none; }
 /* La minicarta (.mc), disegnata in HTML: posizioni in % della carta (la
    minicarta è progettata a 280×400 con cornice di 13), testi in cqw (larghezza
@@ -1797,72 +1797,76 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   position: absolute;
   inset: 0;
   border-radius: 5.7cqw;
-  background: var(--mc-frame, #7a0000);
+  background: var(--mc-frame);
+  box-shadow: inset 0 0 0 max(1px, 0.45cqw) #4a2c15;  /* filo esterno della cornice */
   font-family: 'Caudex', Georgia, serif;
   overflow: hidden;
   pointer-events: none;
 }
+.mc          { --mc-frame: #7a0000; }
 .mc-spell    { --mc-frame: #123a52; }
 .mc-building { --mc-frame: #245e33; }
-/* Pergamena dentro la cornice colorata */
+/* Muro dentro la cornice colorata, spento come sulla carta stampata */
 .mc::before {
   content: '';
   position: absolute;
-  left: 4.64%; right: 4.64%; top: 3.25%; bottom: 3.25%;
-  border-radius: 2.9cqw;
-  background: linear-gradient(rgba(60,35,15,.06), rgba(60,35,15,.14)),
+  left: 5.71%; right: 5.71%; top: 4%; bottom: 4%;  /* cornice di 16 su 280×400 */
+  background: linear-gradient(rgba(60,35,15,.1), rgba(60,35,15,.1)),
               url('/card_images/mini/sfondo.webp') center / cover;
+  filter: saturate(.8) brightness(.9);
 }
+/* Cornice a facce, punte e bordo della finestra (cardart.js → FRAME_SVG): sopra tutto */
+.mc > svg.mc-frame { inset: 0; width: 100%; height: 100%; }
+.mc-frame * { vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+.mc-frame .mt { stroke: #4a2c15; stroke-width: max(0.5px, 0.25cqw); }
+.mc-frame .ln { fill: none; stroke: #4a2c15; stroke-width: max(1px, 0.45cqw); }
+.mc-frame .wn { fill: none; stroke: #4a2c15; stroke-width: max(1px, 0.7cqw); }
 .mc > * { position: absolute; }
-/* Stendardo del nome, come sulla carta intera: stesso corpo per tutte le carte,
-   tarato sul nome più lungo («KAISER JOSEPH»; i nomi troppo lunghi hanno una
-   versione abbreviata, mini_name in cards.json) */
+/* Nome, come sulla carta intera: stesso corpo per tutte le carte, tarato sul
+   nome più lungo («KAISER JOSEPH»; i nomi troppo lunghi hanno una versione
+   abbreviata, mini_name in cards.json) */
 .mc-name {
-  left: 5.36%; right: 5.36%; top: 5.5%; height: 11%;
+  left: 5.71%; right: 5.71%; top: 6.5%; height: 9%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--card-brown);
-  border: max(1px, 1cqw) solid var(--card-gold);
-  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
 }
 .mc-name > span {
   font-weight: 700;
-  font-size: 8cqw;
+  font-size: 7cqw;
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  color: var(--card-cream);
+  color: #2e1a0c;
+  -webkit-text-stroke: 0.3cqw #2e1a0c;  /* più pieno del 700, il peso massimo di Caudex */
 }
 .mc-name .ini { font-size: 1.36em; }
 /* Sotto il nome: bollino della specie (Guerrieri) e Scuola (Magie e Maghe),
    separati da un punto. Lo spazio resta anche quando è vuoto (Costruzioni),
    così le illustrazioni stanno tutte alla stessa altezza. */
 .mc-school {
-  left: 5%; right: 5%; top: 18%; height: 7.5%;
+  left: 5.71%; right: 5.71%; top: 16%; height: 6.5%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-style: italic;
   font-weight: 700;
-  font-size: 8.6cqw;
+  font-size: 7.4cqw;
   line-height: 1;
   white-space: nowrap;
   color: #2e1a0c;
   gap: 2cqw;
 }
-.mc-sep { font-style: normal; color: var(--card-brown); }
-/* Illustrazione nel suo riquadro con fondo e bordo, come sulla carta intera:
-   quelle rettangolari lo riempiono, quelle (quasi quadrate) degli Eroi ci
-   stanno intere, ingrandite un po' */
+.mc-sep { font-style: normal; color: #2e1a0c; }
+/* Illustrazione nella finestra marrone, più chiara al centro, come sulla carta
+   intera (il bordo a punte è in FRAME_SVG): quelle rettangolari la riempiono,
+   quelle (quasi quadrate) degli Eroi ci stanno intere, ingrandite un po' */
 .mc-illus {
-  left: 7.5%; right: 7.5%; top: 27.5%; height: 36%;
-  border: max(1px, 1cqw) solid var(--card-brown);
-  border-radius: 1cqw;
+  left: 12%; right: 12%; top: 24%; height: 36%;
   overflow: hidden;
-  background: linear-gradient(rgba(52,30,13,.22), rgba(52,30,13,.34)),
-              url('/card_images/mini/sfondo.webp') center / cover;
+  background: radial-gradient(farthest-corner at 50% 50%, rgb(255 236 205 / 16%) 0%, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 38%) 100%),
+              #5a3e2a;
 }
 .mc-illus img {
   display: block;
@@ -1891,8 +1895,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .card.has-art > .card-keep { display: flex; }
 .mc-band {
   position: absolute;
-  left: 5%; right: 5%;
-  top: 66%; bottom: 5%;
+  left: 5.71%; right: 5.71%;
+  top: 62%; bottom: 7%;
   align-items: center;
   justify-content: center;
   gap: 2cqw;
@@ -1905,13 +1909,13 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .mc-dia {
   position: relative;
   isolation: isolate;
-  width: 27cqw;
-  height: 27cqw;
+  width: 24cqw;
+  height: 24cqw;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 15.5cqw;
+  font-size: 13.5cqw;
   line-height: 1;
   color: var(--card-cream);
 }
@@ -1932,8 +1936,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 /* Torre della Costruzione (piena = completata) e stella della Magia (piena =
    Prodigio attivo), disegnate come sulla carta stampata */
 .mc-sym {
-  width: 30cqw;
-  height: 30cqw;
+  width: 27cqw;
+  height: 27cqw;
   color: var(--card-brown);
 }
 .mc-sym svg { display: block; width: 100%; height: 100%; }
@@ -1942,8 +1946,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .mc-gem {
   position: relative;
   isolation: isolate;
-  width: 26cqw;
-  height: 26cqw;
+  width: 23cqw;
+  height: 23cqw;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1951,7 +1955,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   background: var(--hex-border);
   color: var(--hex-ink);
   font-weight: 800;
-  font-size: 16cqw;
+  font-size: 14cqw;
   line-height: 1;
   padding-top: 1cqw;  /* le cifre di Caudex stanno alte: così cadono al centro della gemma */
 }

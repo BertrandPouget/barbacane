@@ -186,17 +186,17 @@ class TutorialDef:
 # in percentuale della carta: [x, y, larghezza, altezza]. Misurati sul layout
 # di card_factory/assets/card.html (carta 744x1039px) con un piccolo margine
 # attorno a ogni sezione: se card.html cambia layout vanno rimisurati.
-_RECT_NAME_TYPE = [16.3, 2.9, 67.5, 13.2]      # nastro del nome + riga del tipo
-_RECT_COST = [82.5, 2.7, 13.2, 9.4]            # gemma (Mana) / stella (Maghe)
-_RECT_RECRUIT_STATS = [30.9, 46.8, 38.2, 11.4]
-_RECT_RECRUIT_SPECIES = [10.6, 59.5, 78.9, 6.3]  # righe Specie, Scuola, Evolve in (Recluta Maga)
-_RECT_RECRUIT_SCHOOL = [10.6, 65.8, 78.9, 6.0]
-_RECT_RECRUIT_EVOLVE = [10.6, 71.8, 78.9, 6.0]
-_RECT_RECRUIT_HORDE = [7.8, 79.0, 84.4, 16.6]
-_RECT_HERO_STATS = [30.9, 66.4, 38.2, 12.4]
-_RECT_HERO_INFO = [10.6, 79.3, 78.9, 17.2]     # Specie (+ Scuola) + Evolve da
-_RECT_EFFECT_TOP = [7.8, 49.7, 84.4, 23.1]     # Base (Magie e Costruzioni)
-_RECT_EFFECT_BOTTOM = [7.8, 72.4, 84.4, 23.1]  # Prodigio / Completo
+_RECT_NAME_TYPE = [25.6, 3.5, 48.9, 13.9]      # nome + riga del tipo
+_RECT_COST = [0.3, 0.2, 15.6, 11.2]            # gemma (Mana) / stella (Maghe), in alto a sinistra
+_RECT_RECRUIT_STATS = [30.9, 48.1, 38.2, 10.2]
+_RECT_RECRUIT_SPECIES = [12.2, 59.0, 75.7, 6.4]  # righe Specie, Scuola, Evolve in (Recluta Maga)
+_RECT_RECRUIT_SCHOOL = [12.2, 65.4, 75.7, 6.4]
+_RECT_RECRUIT_EVOLVE = [12.2, 71.9, 75.7, 6.4]
+_RECT_RECRUIT_HORDE = [12.2, 79.0, 75.7, 16.0]
+_RECT_HERO_STATS = [30.9, 65.3, 38.2, 10.2]     # The Pyric (illustrazione rimpicciolita da card.html)
+_RECT_HERO_INFO = [14.9, 75.3, 70.3, 19.7]     # Specie (+ Scuola) + Evolve da
+_RECT_EFFECT_TOP = [12.2, 50.7, 75.7, 22.2]    # Base (Magie e Costruzioni)
+_RECT_EFFECT_BOTTOM = [12.2, 72.8, 75.7, 22.2]  # Prodigio / Completo
 
 
 def _sections(*items: tuple) -> List[Dict[str, Any]]:
