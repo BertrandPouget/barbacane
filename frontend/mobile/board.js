@@ -307,10 +307,12 @@ const Board = (() => {
   const title = (x, y, text) => `<span class="ov ov-title" style="${pos(x, y)}">${text}</span>`;
   const tower = (x, y, n, done) =>
     `<span class="ov ov-tower${done ? ' done' : ''}${n ? '' : ' zero'}" style="${pos(x, y)}">${TOWER_SVG}<b>${n}</b></span>`;
-  // Pallini delle Specie, in riga o in colonna (vert)
-  function dots(x, y, species, max = 5, vert = false) {
+  // Pallini delle Specie, in riga o in colonna (vert); cerchiato chi ha un Trono
+  function dots(x, y, d, max = 5, vert = false) {
+    const species = d.species || [], throne = d.throne || [];
     if (!species.length) return '';
-    const shown = species.slice(0, max).map(s => `<i class="sp-${s || 'umano'}"></i>`).join('');
+    const shown = species.slice(0, max)
+      .map((s, i) => `<i class="sp-${s || 'umano'}${throne[i] ? ' throne' : ''}"></i>`).join('');
     const more = species.length > max ? `<em>+${species.length - max}</em>` : '';
     return `<span class="ov ov-dots${vert ? ' vert' : ''}" style="${pos(x, y)}">${shown}${more}</span>`;
   }
@@ -348,22 +350,22 @@ const Board = (() => {
             tower(x, t + 28, d.incomplete, false) + tower(x, t + 55, d.complete, true);
         }
         if (s.region === 'vanguard') {
-          return dots(x, t + 7, d.species) + dia(x - 14, t + 23, d.att) + dia(x + 14, t + 23, d.git) +
+          return dots(x, t + 7, d) + dia(x - 14, t + 23, d.att) + dia(x + 14, t + 23, d.git) +
             lbl(x - 14, t + 40, 'ATT') + lbl(x + 14, t + 40, 'GIT');
         }
-        return dots(x, t + 7, d.species) + dia(x - 14, t + 23, d.dif) + dia(x + 14, t + 23, d.git) +
+        return dots(x, t + 7, d) + dia(x - 14, t + 23, d.dif) + dia(x + 14, t + 23, d.git) +
           lbl(x - 14, t + 40, 'DIF') + lbl(x + 14, t + 40, 'GIT') + wall(x, t + 55, d.walls);
       }
       const b = ys[2];  // lato dritto in basso
       if (s.seat === 't') return tower(x, b - 42, d.incomplete, false) + tower(x, b - 17, d.complete, true);
       if (s.region === 'vanguard') {
         return dia(x - 20, b - 48, d.att) + dia(x + 20, b - 48, d.git) +
-          lbl(x - 20, b - 30, 'ATT') + lbl(x + 20, b - 30, 'GIT') + dots(x, b - 20, d.species) +
+          lbl(x - 20, b - 30, 'ATT') + lbl(x + 20, b - 30, 'GIT') + dots(x, b - 20, d) +
           title(x, b - 10, 'Avanscoperta');
       }
       return wall(x, b - 71, d.walls) +
         dia(x - 20, b - 48, d.dif) + dia(x + 20, b - 48, d.git) +
-        lbl(x - 20, b - 30, 'DIF') + lbl(x + 20, b - 30, 'GIT') + dots(x, b - 20, d.species) +
+        lbl(x - 20, b - 30, 'DIF') + lbl(x + 20, b - 30, 'GIT') + dots(x, b - 20, d) +
         title(x, b - 10, s.region === 'bastion_left' ? 'Bastione SX' : 'Bastione DX');
     }
     const flatLeft = xs[1] - xs[0] < 1;
@@ -374,7 +376,7 @@ const Board = (() => {
     if (s.region === 'village') return tower(cx, cy - 15, d.incomplete, false) + tower(cx, cy + 15, d.complete, true);
     const [n1, n2] = s.region === 'vanguard' ? ['ATT', 'GIT'] : ['DIF', 'GIT'];
     const col = dia(cx, cy - 26, s.region === 'vanguard' ? d.att : d.dif) + lbl(cx, cy - 9, n1) +
-      dia(cx, cy + 10, d.git) + lbl(cx, cy + 27, n2) + dots(flat + k * 7, cy - 8, d.species, 5, true);
+      dia(cx, cy + 10, d.git) + lbl(cx, cy + 27, n2) + dots(flat + k * 7, cy - 8, d, 5, true);
     if (s.region === 'vanguard') return col;
     // Il Muro verso la punta, alla stessa altezza del punto tra i due rombi
     const tip = p.find(q => Math.abs(q[0] - flat) > 1);
@@ -407,7 +409,7 @@ const Board = (() => {
   /**
    * Aggiorna numeri, Muri ed evidenziazioni.
    * slots: { slot: { ownerId, data } | null } — data dipende dalla Regione:
-   *   vanguard { att, git, species[] }, bastion { walls, dif, git, species[] },
+   *   vanguard { att, git, species[], throne[] }, bastion { walls, dif, git, species[], throne[] },
    *   village { incomplete, complete }
    * flags: { hot: Set di slot (Guerrieri da riposizionare), target: Set di slot
    *   (Bastioni attaccabili ora), quiet: Set di slot che non si illuminano se

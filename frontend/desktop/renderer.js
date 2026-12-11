@@ -352,7 +352,9 @@ const Renderer = (() => {
   function _speciesDots(warriors, max = 8) {
     const wrap = el('span', { className: 'ov-dots' });
     (warriors || []).slice(0, max).forEach(w => {
-      wrap.appendChild(el('i', { className: `sp-${w.species || 'umano'}` }));
+      // Cerchiato chi ha un Trono assegnato
+      const throne = (w.assigned_cards || []).some(ac => ac.base_card_id === 'trono');
+      wrap.appendChild(el('i', { className: `sp-${w.species || 'umano'}${throne ? ' throne' : ''}` }));
     });
     if ((warriors || []).length > max) {
       wrap.appendChild(el('em', {}, [`+${warriors.length - max}`]));

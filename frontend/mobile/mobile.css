@@ -49,8 +49,8 @@
   /* Specie e Scuole (per pallini e testi colorati) */
   --elfo:  #7aaa55;
   --nano:  #b85a3a;
-  --maga:  #9966cc;
-  --umano: #5599cc;
+  --maga:  #5599cc;
+  --umano: #9966cc;
   --anatema:     #e04040;
   --sortilegio:  #4a7aaa;
   --incantesimo: #88bbcc;
@@ -1197,6 +1197,13 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   background: radial-gradient(circle closest-side, var(--sp) calc(100% - 1.4px),
     rgba(20, 10, 2, 0.35) calc(100% - 1px), rgba(20, 10, 2, 0.35) calc(100% - 0.4px), transparent 100%);
 }
+/* Guerriero con un Trono assegnato: pallino cerchiato di verde scuro */
+.ov-dots i.throne {
+  width: calc(max(6px, 2cqw) + 5px);
+  height: calc(max(6px, 2cqw) + 5px);
+  background: radial-gradient(circle closest-side, var(--sp) calc(100% - 3px),
+    #1c5228 calc(100% - 2.6px), #1c5228 calc(100% - 0.4px), transparent 100%);
+}
 .ov-dots em { font-style: normal; font-size: max(8px, 2.4cqw); margin-left: 0.2em; }
 /* I numeri degli altri giocatori più piccoli dei miei (board.js ne tiene conto
    nel disporli: cambiando le misure vanno ricontrollate) */
@@ -1694,8 +1701,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 /* Specie colori (come desktop) */
 .species-elfo   { color: #7aaa55; }
 .species-nano   { color: #b85a3a; }
-.species-maga   { color: #9966cc; }
-.species-umano  { color: #5599cc; }
+.species-maga   { color: #5599cc; }
+.species-umano  { color: #9966cc; }
 
 /* Scuola colori (come desktop) */
 .school-anatema    { color: var(--red-light); }

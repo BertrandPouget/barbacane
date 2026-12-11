@@ -689,6 +689,36 @@ const Mob = (() => {
     { type: 'building', label: 'Costruzioni' },
   ];
 
+  // Ordine del catalogo. Guerrieri: per Specie (elfi, nani, maghe, umani), ogni
+  // Recluta seguita dal suo Eroe. Magie: Anatemi, Sortilegi, Incantesimi, ognuna
+  // per costo crescente. Costruzioni: per costo crescente. A pari merito vale
+  // l'ordine di cards.json (sort stabile).
+  const CATALOG_SPECIES = ['elfo', 'nano', 'maga', 'umano'];
+  const CATALOG_SCHOOLS = ['anatema', 'sortilegio', 'incantesimo'];
+  const _rank = (list, v) => { const i = list.indexOf(v); return i < 0 ? list.length : i; };
+
+  function catalogDefs(type) {
+    const defs = Object.values(cardDefs).filter(c => c.type === type);
+    if (type === 'warrior') {
+      const byId = Object.fromEntries(defs.map(d => [d.id, d]));
+      const recruits = defs.filter(d => d.subtype !== 'hero')
+        .sort((a, b) => _rank(CATALOG_SPECIES, a.species) - _rank(CATALOG_SPECIES, b.species));
+      const out = [];
+      recruits.forEach(r => {
+        out.push(r);
+        if (r.evolves_into && byId[r.evolves_into]) out.push(byId[r.evolves_into]);
+      });
+      // Eroi senza Recluta in catalogo (non dovrebbero esserci): in coda
+      defs.forEach(d => { if (!out.includes(d)) out.push(d); });
+      return out;
+    }
+    if (type === 'spell') {
+      return defs.sort((a, b) => (_rank(CATALOG_SCHOOLS, a.school) - _rank(CATALOG_SCHOOLS, b.school))
+        || ((a.cost || 0) - (b.cost || 0)));
+    }
+    return defs.sort((a, b) => (a.cost || 0) - (b.cost || 0));
+  }
+
   function openCatalog(fromGame = false) {
     haptic();
     catalogFromGame = fromGame;
@@ -711,7 +741,7 @@ const Mob = (() => {
     catalogList = [];
 
     CATALOG_SECTIONS.forEach(section => {
-      const defs = Object.values(cardDefs).filter(c => c.type === section.type);
+      const defs = catalogDefs(section.type);
       if (!defs.length) return;
 
       const box = el('div', { className: 'cat-section' });

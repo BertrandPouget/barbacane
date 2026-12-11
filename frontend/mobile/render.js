@@ -166,13 +166,16 @@ const Render = (() => {
     return Math.max(...warriors.map(w => w[key] || 0));
   }
 
+  // Guerriero con un Trono assegnato: il suo pallino di Specie è cerchiato
+  const _hasThrone = w => (w.assigned_cards || []).some(ac => ac.base_card_id === 'trono');
+
   // Numeri di una Regione per board.js (le Costruzioni assegnate a un
   // Guerriero, es. Trono, si vedono sul Guerriero e non contano nel Villaggio)
   function regionSlot(p, region) {
     const f = p.field;
     if (region === 'vanguard') {
       const ws = f.vanguard || [];
-      return { ownerId: p.id, data: { att: _maxStat(ws, 'att'), git: _maxStat(ws, 'git'), species: ws.map(w => w.species) } };
+      return { ownerId: p.id, data: { att: _maxStat(ws, 'att'), git: _maxStat(ws, 'git'), species: ws.map(w => w.species), throne: ws.map(_hasThrone) } };
     }
     if (region === 'village') {
       const bs = ((f.village && f.village.buildings) || []).filter(b => !b.assigned_warrior);
@@ -186,6 +189,7 @@ const Render = (() => {
       data: {
         walls: b.wall_count ?? (b.walls || []).length,
         dif: _maxStat(ws, 'dif'), git: _maxStat(ws, 'git'), species: ws.map(w => w.species),
+        throne: ws.map(_hasThrone),
       },
     };
   }

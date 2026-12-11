@@ -32,8 +32,8 @@
   /* Colori delle specie (come i bollini del client mobile) */
   --elfo:  #7aaa55;
   --nano:  #b85a3a;
-  --maga:  #9966cc;
-  --umano: #5599cc;
+  --maga:  #5599cc;
+  --umano: #9966cc;
   /* Gemma del costo (un ottagono), come sulle carte stampate (card_factory/assets/esagono.png) */
   --hex-mana:   radial-gradient(closest-side, #fe8c16 0%, #fe9c1c 55%, #fed222 86%, #fee822 100%);
   --hex-maga:   radial-gradient(closest-side, #8fcde4 0%, #a3d7ed 60%, #d4eef8 100%);
@@ -1158,6 +1158,13 @@ input:focus {
 .ov-dots i.sp-nano  { --sp: var(--nano); }
 .ov-dots i.sp-maga  { --sp: var(--maga); }
 .ov-dots i.sp-umano { --sp: var(--umano); }
+/* Guerriero con un Trono assegnato: pallino cerchiato di verde scuro */
+.ov-dots i.throne {
+  width: 13px;
+  height: 13px;
+  background: radial-gradient(circle closest-side, var(--sp) calc(100% - 3px),
+    #1c5228 calc(100% - 2.6px), #1c5228 calc(100% - 0.4px), transparent 100%);
+}
 .ov-dots em { font-style: normal; font-size: 0.68rem; color: var(--text); margin-left: 0.2em; }
 
 /* Campo di un avversario carta per carta (Renderer.showOpponentField) */
@@ -2657,8 +2664,8 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 /* Specie colori */
 .species-elfo   { color: #7aaa55; }
 .species-nano   { color: #b85a3a; }
-.species-maga   { color: #9966cc; }
-.species-umano  { color: #5599cc; }
+.species-maga   { color: #5599cc; }
+.species-umano  { color: #9966cc; }
 
 /* Scuola colori */
 .school-anatema    { color: var(--red-light); }
