@@ -358,5 +358,17 @@ const CardArt = (() => {
     idle(next);
   }
 
+  /**
+   * Voci della home disegnate come carte (.home-card.mc negli index.html):
+   * ricevono la stessa cornice delle minicarte. Una volta sola, al caricamento.
+   */
+  function decorateHome() {
+    document.querySelectorAll('.home-card').forEach(card => {
+      if (!card.querySelector(':scope > .mc-frame')) card.insertAdjacentHTML('beforeend', FRAME_SVG);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorateHome);
+  else decorateHome();
+
   return { miniUrl, setPreview, showFull, attach, attachAssigned, flipWall, update, handInfo, preload };
 })();

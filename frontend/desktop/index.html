@@ -69,25 +69,35 @@
       <div class="game-title" id="lobby-title">BARBACANE</div>
     </div>
 
-    <!-- Le tre voci della home: banner orizzontali, titolo a sinistra e personaggio a destra -->
-    <div class="home-modes">
+    <!-- Le voci della home: carte del gioco aperte a ventaglio come una mano.
+         Minicarta (.mc-*) con la cornice di cardart.js (CardArt.decorateHome),
+         la descrizione al posto della fascia delle Caratteristiche -->
+    <div id="home-modes" class="home-modes">
       <!-- Partita in corso salvata nel browser (session.js): compare solo se è ancora
-           in gioco, come prima voce del menu (Gioca passa allora da alto a centro) -->
-      <button id="btn-resume" class="home-mode home-resume menu-frame menu-frame-alto hidden">
-        <span class="home-mode-text"><span class="home-mode-title">Riprendi</span><span id="btn-resume-sub" class="home-mode-desc"></span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/orfeo.png" alt="" class="art-orfeo" /></span>
+           in gioco, come prima carta della mano -->
+      <button id="btn-resume" class="home-card mc home-resume hidden">
+        <span class="mc-name"><span><span class="ini">R</span>iprendi</span></span>
+        <span class="mc-school">Partita in corso</span>
+        <span class="mc-illus"><img src="/card_images/mini/orfeo.webp" alt="" draggable="false" /></span>
+        <span id="btn-resume-sub" class="hc-text"></span>
       </button>
-      <button id="btn-mode-play" class="home-mode menu-frame menu-frame-alto">
-        <span class="home-mode-text"><span class="home-mode-title">Gioca</span><span class="home-mode-desc">Crea una partita o unisciti a quella di un amico, anche contro i Bot.</span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/patrizio.png" alt="" class="art-patrizio" /></span>
+      <button id="btn-mode-play" class="home-card mc">
+        <span class="mc-name"><span><span class="ini">G</span>ioca</span></span>
+        <span class="mc-school">Lobby · Bot</span>
+        <span class="mc-illus"><img src="/card_images/mini/patrizio.webp" alt="" draggable="false" /></span>
+        <span class="hc-text">Crea una partita o unisciti a quella di un amico, anche contro i Bot.</span>
       </button>
-      <button id="btn-tutorial" class="home-mode menu-frame menu-frame-centro">
-        <span class="home-mode-text"><span class="home-mode-title">Tutorial</span><span class="home-mode-desc">Una breve partita guidata per imparare le regole giocando.</span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/evelyn.png" alt="" class="art-evelyn" /></span>
+      <button id="btn-tutorial" class="home-card mc mc-spell">
+        <span class="mc-name"><span><span class="ini">T</span>utorial</span></span>
+        <span class="mc-school">Partita guidata</span>
+        <span class="mc-illus"><img src="/card_images/mini/evelyn.webp" alt="" draggable="false" /></span>
+        <span class="hc-text">Una breve partita guidata per imparare le regole giocando.</span>
       </button>
-      <button id="btn-catalog" class="home-mode menu-frame menu-frame-basso">
-        <span class="home-mode-text"><span class="home-mode-title">Catalogo</span><span class="home-mode-desc">Tutte le carte del gioco, da sfogliare con calma.</span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/faust.png" alt="" class="art-faust" /></span>
+      <button id="btn-catalog" class="home-card mc mc-building">
+        <span class="mc-name"><span><span class="ini">C</span>atalogo</span></span>
+        <span class="mc-school">Tutte le carte</span>
+        <span class="mc-illus"><img src="/card_images/mini/faust.webp" alt="" draggable="false" /></span>
+        <span class="hc-text">Tutte le carte del gioco, da sfogliare con calma.</span>
       </button>
     </div>
   </div>
@@ -264,7 +274,7 @@
           <div id="my-village"       class="region village"                   data-label="Villaggio"></div>
         </div>
         <!-- Barra azioni: sotto il Villaggio, sopra la mano -->
-        <div id="action-panel" class="menu-frame">
+        <div id="action-panel">
           <button id="panel-toggle" aria-label="Apri/chiudi pannello azioni">
             <span id="panel-toggle-label">▴ Azioni</span>
           </button>
@@ -361,7 +371,6 @@
         <img id="card-detail-back" class="card-flip-face card-flip-back" alt="Retro carta" draggable="false" src="/card_images/full/retro.webp" />
       </div>
     </div>
-    <div class="card-flip-hint">clicca la carta per girarla</div>
     <div id="card-img-note" class="card-img-note hidden"></div>
     <div id="card-image-footer">
       <button id="card-img-prev"    class="btn btn-secondary card-nav-btn" style="visibility:hidden">‹</button>
@@ -376,7 +385,7 @@
   </div>
 
   <!-- Modalità testo (flashcard) -->
-  <div id="card-detail-box" class="menu-frame frame-solid hidden">
+  <div id="card-detail-box" class="hidden">
     <div class="card-detail-header">
       <div id="card-detail-title" class="card-detail-title"></div>
     </div>

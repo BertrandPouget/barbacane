@@ -58,26 +58,35 @@
       <div class="lobby-title">BARBACANE</div>
     </div>
 
-    <!-- Le tre voci della home: banner orizzontali uno sotto l'altro, titolo a
-         sinistra e personaggio a destra -->
+    <!-- Le voci della home: carte del gioco aperte a ventaglio come una mano.
+         Minicarta (.mc-*) con la cornice di cardart.js (CardArt.decorateHome),
+         la descrizione al posto della fascia delle Caratteristiche -->
     <div id="home-modes" class="home-modes">
       <!-- Partita in corso salvata nel browser (session.js): compare solo se è ancora
-           in gioco, come prima voce del menu (Gioca passa allora da alto a centro) -->
-      <button id="btn-resume" class="home-mode home-resume menu-frame menu-frame-alto" hidden>
-        <span class="home-mode-text"><span class="home-mode-title">Riprendi</span><span id="btn-resume-sub" class="home-mode-desc"></span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/orfeo.png" alt="" class="art-orfeo" /></span>
+           in gioco, come prima carta della mano -->
+      <button id="btn-resume" class="home-card mc home-resume" hidden>
+        <span class="mc-name"><span><span class="ini">R</span>iprendi</span></span>
+        <span class="mc-school">Partita in corso</span>
+        <span class="mc-illus"><img src="/card_images/mini/orfeo.webp" alt="" draggable="false" /></span>
+        <span id="btn-resume-sub" class="hc-text"></span>
       </button>
-      <button id="btn-mode-play" class="home-mode menu-frame menu-frame-alto">
-        <span class="home-mode-text"><span class="home-mode-title">Gioca</span><span class="home-mode-desc">Crea una partita o unisciti a quella di un amico, anche contro i Bot.</span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/patrizio.png" alt="" class="art-patrizio" /></span>
+      <button id="btn-mode-play" class="home-card mc">
+        <span class="mc-name"><span><span class="ini">G</span>ioca</span></span>
+        <span class="mc-school">Lobby · Bot</span>
+        <span class="mc-illus"><img src="/card_images/mini/patrizio.webp" alt="" draggable="false" /></span>
+        <span class="hc-text">Crea una partita o unisciti a quella di un amico, anche contro i Bot.</span>
       </button>
-      <button id="btn-tutorial" class="home-mode menu-frame menu-frame-centro">
-        <span class="home-mode-text"><span class="home-mode-title">Tutorial</span><span class="home-mode-desc">Una breve partita guidata per imparare le regole giocando.</span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/evelyn.png" alt="" class="art-evelyn" /></span>
+      <button id="btn-tutorial" class="home-card mc mc-spell">
+        <span class="mc-name"><span><span class="ini">T</span>utorial</span></span>
+        <span class="mc-school">Partita guidata</span>
+        <span class="mc-illus"><img src="/card_images/mini/evelyn.webp" alt="" draggable="false" /></span>
+        <span class="hc-text">Una breve partita guidata per imparare le regole giocando.</span>
       </button>
-      <button id="btn-catalog" class="home-mode menu-frame menu-frame-basso">
-        <span class="home-mode-text"><span class="home-mode-title">Catalogo</span><span class="home-mode-desc">Tutte le carte del gioco, da sfogliare con calma.</span></span>
-        <span class="home-mode-art"><img src="/assets/images/home/faust.png" alt="" class="art-faust" /></span>
+      <button id="btn-catalog" class="home-card mc mc-building">
+        <span class="mc-name"><span><span class="ini">C</span>atalogo</span></span>
+        <span class="mc-school">Tutte le carte</span>
+        <span class="mc-illus"><img src="/card_images/mini/faust.webp" alt="" draggable="false" /></span>
+        <span class="hc-text">Tutte le carte del gioco, da sfogliare con calma.</span>
       </button>
     </div>
   </div>
@@ -146,15 +155,15 @@
       <span class="bot-count-hint">Partita da 2 giocatori</span>
     </div>
     <button class="menu-frame difficulty-card difficulty-easy" data-difficulty="easy">
-      <div class="difficulty-card-title">🟢 Facile</div>
+      <div class="difficulty-card-title">Facile</div>
       <div class="difficulty-card-desc">Ragiona su un'Azione alla volta, conosce solo le Magie più semplici e giudica le posizioni con molta approssimazione. Ottimo per i primi passi dopo il tutorial.</div>
     </button>
     <button class="menu-frame difficulty-card difficulty-normal" data-difficulty="normal">
-      <div class="difficulty-card-title">🟡 Normale</div>
+      <div class="difficulty-card-title">Normale</div>
       <div class="difficulty-card-desc">Pianifica insieme le Azioni del turno e usa tutte le carte, con qualche imprecisione di giudizio.</div>
     </button>
     <button class="menu-frame difficulty-card difficulty-hard" data-difficulty="hard">
-      <div class="difficulty-card-title">🔴 Difficile</div>
+      <div class="difficulty-card-title">Difficile</div>
       <div class="difficulty-card-desc">Ha imparato giocando migliaia di partite contro se stesso: esplora ogni turno più a fondo e non concede nulla.</div>
     </button>
   </div>
@@ -208,7 +217,7 @@
 
   <!-- Intestazione: turno, mazzo, fasi, effetti attivi ed Esci; sotto l'ultima
        voce della cronaca -->
-  <header id="topbar" class="menu-frame menu-frame-basso">
+  <header id="topbar">
     <div class="tb-row">
       <span id="tb-turn" class="tb-pill">T1</span>
       <span id="tb-deck" class="tb-pill" aria-label="Carte nel mazzo"><i class="tb-deck-ico"></i><span id="tb-deck-n">—</span></span>
@@ -263,7 +272,7 @@
 
   <!-- Riga delle risorse in quattro sezioni: Vite, Azioni, Mana e il passo
        successivo del turno (Schieramento, Battaglia, Fine turno) -->
-  <div id="statusbar" class="menu-frame">
+  <div id="statusbar">
     <button id="st-lives" class="st-item" type="button" aria-label="Le tue Vite"><span class="st-heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6C12 6.1 13.6 5 15.6 5 19 5 21.1 8.4 19.6 11.8 17.5 16.4 12 21 12 21z"/></svg><b id="st-lives-n">0</b></span><span class="st-lbl">Vite</span></button>
     <div id="st-actions" class="st-item" role="img" aria-label="Azioni"><span class="st-gem st-gem-act"><b id="st-actions-n">0</b></span><span class="st-lbl">Azioni</span></div>
     <div id="st-mana" class="st-item" role="img" aria-label="Mana"><span class="st-gem"><b id="st-mana-n">0</b></span><span class="st-lbl">Mana</span></div>

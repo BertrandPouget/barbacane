@@ -215,15 +215,54 @@ const Mob = (() => {
     return true;
   }
 
+  // Carte della home: tenendo premuto e scorrendo il dito, si alza la carta che
+  // sta sotto (classe .pressed); lasciandola dopo averlo spostato su un'altra
+  // carta, si sceglie quella. Un tocco veloce resta un clic normale, senza
+  // alzare la carta (si alzerebbe e riabbasserebbe di colpo): si alza solo
+  // tenendo premuto un attimo o scorrendo.
+  function bindHomeSlide() {
+    const wrap = $('home-modes');
+    let pressed = null, moved = false, holdTimer = null;
+    const cardAt = t => {
+      const hit = document.elementFromPoint(t.clientX, t.clientY);
+      return hit ? hit.closest('#home-modes .home-card') : null;
+    };
+    const press = card => {
+      if (card === pressed) return;
+      if (pressed) pressed.classList.remove('pressed');
+      pressed = card;
+      if (card) card.classList.add('pressed');
+    };
+    wrap.addEventListener('touchstart', e => {
+      moved = false;
+      const card = cardAt(e.touches[0]);
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => press(card), 120);
+    }, { passive: true });
+    wrap.addEventListener('touchmove', e => {
+      const card = cardAt(e.touches[0]);
+      clearTimeout(holdTimer);
+      if (card === pressed) return;
+      moved = true;
+      press(card);
+      if (card) haptic(4);
+    }, { passive: true });
+    wrap.addEventListener('touchend', e => {
+      clearTimeout(holdTimer);
+      const card = pressed;
+      press(null);
+      // Il clic sintetico andrebbe alla carta di partenza: si sceglie quella sotto il dito
+      if (moved && card) { e.preventDefault(); card.click(); }
+    });
+    wrap.addEventListener('touchcancel', () => { clearTimeout(holdTimer); press(null); });
+  }
+
   /** Mostra in home il pulsante "Riprendi la partita" se ce n'è una in corso (tutorial esclusi). */
   async function refreshResumeButton() {
     const btn = $('btn-resume');
     const saved = SavedGame.load(true);
     const state = saved && saved.mode !== 'tutorial' ? await SavedGame.check(saved) : null;
     btn.hidden = !state || !!state.tutorial;
-    // Con Riprendi in cima al menu, Gioca perde le punte in alto
-    $('btn-mode-play').classList.toggle('menu-frame-alto', btn.hidden);
-    $('btn-mode-play').classList.toggle('menu-frame-centro', !btn.hidden);
     if (btn.hidden) return;
     const others = state.players.filter(p => p.hand === null || p.hand === undefined).map(p => p.name);
     const kind = state.mode === 'practice' ? 'Giocatore singolo · ' : '';
@@ -363,6 +402,8 @@ const Mob = (() => {
       }
       sendAction('tutorial_next', {});
     });
+
+    bindHomeSlide();
 
     // Sfida un Bot
     $('btn-mode-play').addEventListener('click', () => { haptic(); Screens.show('multi'); });
@@ -1164,7 +1205,7 @@ const Mob = (() => {
       if (result.life_lost > 0 && result.defender_id) {
         Render.flashOpponent(result.defender_id);
         if (result.defender_id === myPlayerId) {
-          Toast.show('💔 Hai perso una Vita!', 'error');
+          Toast.show('Hai perso una Vita!', 'error');
           haptic(80);
         }
       }
@@ -1277,7 +1318,7 @@ const Mob = (() => {
       } else {
         Render.timer(timerSecondsLeft);
         if (timerSecondsLeft === 15 && currentState && currentState.current_player_id === myPlayerId) {
-          Toast.show('⏱️ 15 secondi!', 'error');
+          Toast.show('Restano 15 secondi!', 'error');
           haptic(60);
         }
       }
@@ -1512,7 +1553,7 @@ const Mob = (() => {
     if (myAnswerPending()) {
       // Interazioni pendenti che mi riguardano → un solo pulsante che riapre lo sheet
       items.push(hint('Devi rispondere prima di continuare.'),
-        mkBtn('❗ Rispondi', 'dk-gold dk-pulse', () => _openPendingSheets(currentState)));
+        mkBtn('Rispondi', 'dk-gold dk-pulse', () => _openPendingSheets(currentState)));
     } else if (!mine) {
       items.push(wait(`Turno di ${playerName(currentState.current_player_id)}`));
     } else if (blocking) {
@@ -1524,9 +1565,10 @@ const Mob = (() => {
       if (acts > 0 || slots > 0) {
         // Le carte si giocano trascinandole (girate col doppio tocco per i Muri)
         // e le Costruzioni si completano dal Villaggio
-        items.push(hint(slots > 0 ? `Ancora ${slots} Mur${slots === 1 ? 'o' : 'i'} in quest'Azione`
+        // I Muri ancora posabili hanno lo stesso corpo degli altri suggerimenti
+        items.push(hint(slots > 0 ? `Ancora ${slots} Mur${slots === 1 ? 'o' : 'i'} in quest'Azione.`
           : !hasCards ? 'Nessuna carta in mano'
-          : 'Trascina per giocare, doppio tocco per un Muro', slots > 0 || hasCards ? 'dock-hint-sm' : ''));
+          : 'Trascina per giocare, doppio tocco per un Muro', slots === 0 && hasCards ? 'dock-hint-sm' : ''));
       } else {
         // Azioni finite: restano le giocate che non consumano Azioni (Orde, eterea,
         // Decumano); le carte non giocabili gratis si spengono
@@ -1904,11 +1946,11 @@ const Mob = (() => {
         return true;
       }
       const effText = prodigy && def.prodigy_effect
-        ? (def.prodigy_is_additive ? `${def.base_effect}<br><b style="color:var(--gold-light)">✨ Prodigio:</b> ${def.prodigy_effect}` : `<b style="color:var(--gold-light)">✨ Prodigio:</b> ${def.prodigy_effect}`)
+        ? (def.prodigy_is_additive ? `${def.base_effect}<br><b style="color:var(--gold-light)">Prodigio:</b> ${def.prodigy_effect}` : `<b style="color:var(--gold-light)">Prodigio:</b> ${def.prodigy_effect}`)
         : (def.base_effect || '');
       Sheet.confirm(`Lancia ${def.name}`, `Costo: <b>${def.cost} Maghe</b><br>${effText}`,
         () => sendAction('play_spell', { instance_id: iid }),
-        { yesLabel: '✨ Lancia' });
+        { yesLabel: 'Lancia' });
       return;
     }
 
@@ -2265,7 +2307,7 @@ const Mob = (() => {
     }
 
     Sheet.open({
-      title: `🧱 Bastione ${sideName}`,
+      title: `Bastione ${sideName}`,
       subtitle: `${walls.length} Muri · ${warriors.length} Guerrieri`,
       body,
       footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
@@ -2278,7 +2320,7 @@ const Mob = (() => {
     const def = getCardDef(iid);
     preloadCardImages([walls[idx - 1], walls[idx + 1]]);
     showCardNavSheet({
-      title: `🧱 ${def ? def.name : iid}`,
+      title: `${def ? def.name : iid}`,
       subtitle: 'Questa carta è un Muro: assorbe 1 Danno in Battaglia.',
       def,
       pos: { idx, total: walls.length },
@@ -2396,7 +2438,7 @@ const Mob = (() => {
     }
 
     Sheet.open({
-      title: '⚔️ Avanscoperta',
+      title: 'Avanscoperta',
       subtitle: `${warriors.length} Guerrieri` +
         (canMove && warriors.length > 0 ? ' · tocca un Guerriero per riposizionarlo' : ''),
       body,
@@ -2432,7 +2474,7 @@ const Mob = (() => {
     }
 
     Sheet.open({
-      title: '🏰 Villaggio',
+      title: 'Villaggio',
       subtitle: `${buildings.length} Costruzioni`,
       body,
       footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
@@ -2454,7 +2496,7 @@ const Mob = (() => {
 
     if (def && def.id === 'arena') {
       footer.push({
-        label: '⚔️ Attiva Arena',
+        label: 'Attiva Arena',
         className: 'mbtn-warn',
         disabled: !canActivateArena(iid),
         onClick: () => { Sheet.close(true); showArenaFlow(iid); },
@@ -2486,9 +2528,9 @@ const Mob = (() => {
   // Guerrieri, Bastioni, Costruzioni e carte passano di qui, così hanno lo stesso
   // aspetto. Parità con Renderer.showPicker & co. del client desktop.
 
-  // Simboli monocromi di Regione, come sul desktop (⚔ e 🛡). Sono SVG e non
+  // Simboli monocromi di Regione, come sul desktop (spade e scudo). Sono SVG e non
   // caratteri perché sui telefoni ︎ non basta: senza un glifo testuale nei
-  // font di sistema (🛡 su iOS) il carattere torna un'emoji a colori.
+  // font di sistema (lo scudo su iOS) il carattere torna un'emoji a colori.
   // Usano currentColor, quindi prendono il colore del testo che li contiene.
   const REGION_SVG = {
     vanguard: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -2947,7 +2989,7 @@ const Mob = (() => {
     }
 
     // Avanscoperta
-    body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' }, ['⚔️ Avanscoperta']));
+    body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' }, ['Avanscoperta']));
     if ((p.field.vanguard || []).length === 0) {
       body.push(el('div', { className: 'sheet-note' }, ['Vuota — non può attaccare.']));
     } else {
@@ -2965,7 +3007,7 @@ const Mob = (() => {
       const bastion = side === 'left' ? p.field.bastion_left : p.field.bastion_right;
       const tag = attackable.has(side) ? ' (Possibile Bersaglio)' : '';
       body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' },
-        [`🧱 Bastione ${name}${tag}`]));
+        [`Bastione ${name}${tag}`]));
       const row = el('div', { className: 'sheet-cards' });
       row.appendChild(Render.deckNode('wall', bastion.wall_count ?? 0));
       (bastion.warriors || []).forEach(w => {
@@ -2978,7 +3020,7 @@ const Mob = (() => {
 
     // Villaggio
     const buildings = ((p.field.village && p.field.village.buildings) || []).filter(b => !b.assigned_warrior);
-    body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' }, ['🏰 Villaggio']));
+    body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' }, ['Villaggio']));
     const villageRow = el('div', { className: 'sheet-cards' });
     buildings.forEach(b => {
       const row = Render.buildingMini(b);
@@ -2993,7 +3035,7 @@ const Mob = (() => {
 
     Sheet.open({
       title: p.name,
-      subtitle: `❤︎ ${p.lives} Vite` +
+      subtitle: `${p.lives} Vite` +
         (p.id === currentState.current_player_id ? ' · sta giocando' : ''),
       body,
       footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
@@ -3031,7 +3073,7 @@ const Mob = (() => {
 
     if (region === 'vanguard') {
       const ws = p.field.vanguard || [];
-      title = `⚔️ Avanscoperta di ${p.name}`;
+      title = `Avanscoperta di ${p.name}`;
       subtitle = ws.length ? `${plural(ws.length, 'Guerriero', 'Guerrieri')} · ATT ${maxOf(ws, 'att')} · GIT ${maxOf(ws, 'git')}` : '';
       body.push(ws.length ? el('div', { className: 'sheet-cards' }, ws.map(warriorNode))
         : el('div', { className: 'sheet-note' }, ['Nessun Guerriero in Avanscoperta: non può attaccare.']));
@@ -3039,7 +3081,7 @@ const Mob = (() => {
     } else if (region === 'village') {
       const bs = ((p.field.village && p.field.village.buildings) || []).filter(b => !b.assigned_warrior);
       const done = bs.filter(b => b.completed).length;
-      title = `🏰 Villaggio di ${p.name}`;
+      title = `Villaggio di ${p.name}`;
       subtitle = bs.length ? `${plural(bs.length, 'Costruzione', 'Costruzioni')} · ${done} complet${done === 1 ? 'a' : 'e'}` : '';
       body.push(bs.length ? el('div', { className: 'sheet-cards' }, bs.map(b => {
         const mini = Render.buildingMini(b);
@@ -3055,7 +3097,7 @@ const Mob = (() => {
       const b = bastionOf(p, side);
       const ws = b.warriors || [];
       const walls = b.wall_count ?? 0;
-      title = `🧱 Bastione ${side === 'left' ? 'Sinistro' : 'Destro'} di ${p.name}`;
+      title = `Bastione ${side === 'left' ? 'Sinistro' : 'Destro'} di ${p.name}`;
       subtitle = `${plural(walls, 'Muro', 'Muri')} · DIF ${maxOf(ws, 'dif')} · GIT ${maxOf(ws, 'git')}`;
       body.push(el('div', { className: 'sheet-cards' }, [Render.deckNode('wall', walls), ...ws.map(warriorNode)]));
       // In Battaglia, nel mio turno: si attacca toccandolo
@@ -3183,7 +3225,7 @@ const Mob = (() => {
       assignedCards[idx + 1] && assignedCards[idx + 1].instance_id,
     ]);
     showCardNavSheet({
-      title: `📌 ${def ? def.name : ac.instance_id}`,
+      title: `${def ? def.name : ac.instance_id}`,
       subtitle: `Assegnata a ${warrior.name || warrior.base_card_id}` +
         (ac.completed !== undefined ? (ac.completed ? ' · ✓ Completata' : ' · Incompleta') : ''),
       def,
@@ -3252,7 +3294,7 @@ const Mob = (() => {
     const def = getCardDef(iid);
     preloadCardImages([cards[idx - 1], cards[idx + 1]]);
     showCardNavSheet({
-      title: `❤︎ Vita ${idx + 1} di ${cards.length}`,
+      title: `Vita ${idx + 1} di ${cards.length}`,
       subtitle: 'Solo tu puoi vedere le tue carte-Vita.',
       def,
       ctx: { instanceId: iid },
@@ -3487,7 +3529,7 @@ const Mob = (() => {
     const baseId = pending.base_card_id;
     const def = cardDefs[baseId];
     Sheet.open({
-      title: '✨ Orda di Evelyn',
+      title: 'Orda di Evelyn',
       subtitle: `${def ? def.name : baseId} viene giocata una seconda volta: scegli i nuovi bersagli.`,
       body: def ? Render.cardViewNode(def, {}) : [],
       footer: [
@@ -3500,7 +3542,7 @@ const Mob = (() => {
           },
         },
         {
-          label: '✨ Rigioca',
+          label: 'Rigioca',
           className: 'mbtn-gold',
           onClick: () => {
             Sheet.close(true);
@@ -3527,7 +3569,7 @@ const Mob = (() => {
     const spellDef = getCardDef(pending.spell_iid);
     const spellName = spellDef ? spellDef.name : 'una Magia';
     Sheet.open({
-      title: '🛡️ Magiscudo — reagisci!',
+      title: 'Magiscudo — reagisci!',
       subtitle: `${caster} ha lanciato ${spellName} contro di te.`,
       body: spellDef ? Render.cardViewNode(spellDef, {}) : [],
       footer: [
@@ -3536,7 +3578,7 @@ const Mob = (() => {
           onClick: () => { Sheet.close(true); sendAction('resolve_magiscudo_counter', { accept: false }); },
         },
         {
-          label: '🛡️ Usa Magiscudo',
+          label: 'Usa Magiscudo',
           className: 'mbtn-gold',
           onClick: () => { Sheet.close(true); sendAction('resolve_magiscudo_counter', { accept: true }); },
         },

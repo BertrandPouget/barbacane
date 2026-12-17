@@ -107,10 +107,6 @@ const App = (() => {
     const saved = SavedGame.load(true);
     const state = saved ? await SavedGame.check(saved) : null;
     btn.classList.toggle('hidden', !state);
-    // Con Riprendi in cima al menu, Gioca perde le punte in alto
-    const play = document.getElementById('btn-mode-play');
-    play.classList.toggle('menu-frame-alto', !state);
-    play.classList.toggle('menu-frame-centro', !!state);
     if (!state) return;
     const others = state.players.filter(p => p.id !== saved.playerId).map(p => p.name);
     const kind = state.mode === 'practice' ? 'Giocatore singolo · ' : '';
@@ -496,7 +492,7 @@ const App = (() => {
     '#top-opponents', '#left-strip', '#right-strip', '#battle-log > *',
     ['#phase-bar', 5], ['#game-header .btn', 5],
     ['#my-field .card', 3], ['#hand-cards .card', 3], '#my-life-deck',
-    ['#banner-turn-label', 20], ['#my-stats', 20], ['#action-panel .ap-right .btn', 20],
+    ['#my-stats', 20], ['#action-panel .ap-right .btn', 20],
   ];
 
   // Fine tutorial: stesso pannello, centrato a schermo spento, con un solo
@@ -1651,21 +1647,12 @@ const App = (() => {
   }
 
   function _showBanner(player) {
-    const maxActions = (player.name === 'Test' || player.name === 'Test2') ? 5 : 2;
-    const actNum = maxActions - player.actions_remaining + 1;
-    // Azioni finite: restano solo le giocate che non consumano Azioni (Orde, eterea, Decumano)
-    const noActions = player.actions_remaining <= 0;
-    const rem = player.actions_remaining;
-    // Muri posati da poco: i successivi (fino a 3) rientrano nella stessa Azione
+    // Il conto delle Azioni lo dà già #my-stats: nel suggerimento del pannello
+    // resta solo la scritta dei Muri posati da poco (i successivi, fino a 3,
+    // rientrano nella stessa Azione)
     const slots = player.wall_slots || 0;
-    document.getElementById('banner-turn-label').textContent = slots > 0
-      ? `Ancora ${slots} Mur${slots === 1 ? 'o' : 'i'} in quest'Azione · ${rem} Azion${rem === 1 ? 'e' : 'i'} rimast${rem === 1 ? 'a' : 'e'}`
-      : noActions
-      ? `Azioni esaurite · ${_freeActionsLabel(player)}`
-      : `Azione ${actNum} · ${rem} rimast${rem === 1 ? 'a' : 'e'}`;
-
-    document.getElementById('action-banner').classList.remove('hidden');
-    document.getElementById('action-hint').textContent = '';
+    document.getElementById('action-hint').textContent =
+      slots > 0 ? `Ancora ${slots} Mur${slots === 1 ? 'o' : 'i'} in quest'Azione.` : '';
     _updatePlayableMarkings(player);
   }
 
@@ -2379,13 +2366,6 @@ const App = (() => {
 
   function _hasFreeActions(player) {
     return _hasFreePlays(player) || _hasFreeCompletes(player);
-  }
-
-  function _freeActionsLabel(player) {
-    const parts = [];
-    if (_hasFreePlays(player)) parts.push('gioca le carte accese');
-    if (_hasFreeCompletes(player)) parts.push('completa Costruzioni');
-    return parts.length ? `puoi ancora: ${parts.join(', ')}` : 'nessuna giocata gratuita';
   }
 
   // Orda di Reinhold: Costruzioni giocate e completate costano meno

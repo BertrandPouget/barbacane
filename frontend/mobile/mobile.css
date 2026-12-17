@@ -67,12 +67,56 @@
   --card-h: 108px;
   --card-w-sm: 66px;
   --card-h-sm: 98px;
-  --card-w-hand: 90px;
-  --card-h-hand: 138px;
+  --card-w-hand: 100px;
+  --card-h-hand: 154px;
   /* Altezza della mano: si vede il 90% della carta (fascia con stella,
      Caratteristiche e costo di completamento compresa), il resto esce in basso */
   --hand-h: calc(12px + var(--card-h-hand) * 0.9 + var(--sab));
 
+  /* Grana delle carte (la stessa del desktop, di card_factory/assets/card.html):
+     granelli scuri e chiari sparsi su una tinta piena. Sul mobile è un'immagine
+     (assets/images/ui/grain*.png, resa a 768px) e non il filtro SVG: Safari su
+     iPhone disegna i filtri SVG a bassa risoluzione e li ingrandisce, e i
+     granelli diventavano macchie dal disegno ripetuto. 768px mostrati su 384:
+     due pixel dell'immagine per pixel CSS.
+     --grain è pronta: background: var(--grain), <colore>; */
+  --grain-img: url('/assets/images/ui/grain.png');
+  --grain-soft-img: url('/assets/images/ui/grain-soft.png');
+  --grain: var(--grain-img) 0 0 / 384px;
+  --grain-soft: var(--grain-soft-img) 0 0 / 384px;
+  /* Fondo del tavolo: marrone scuro pieno, appena più chiaro in alto al centro */
+  --bg-table: #25170d;   /* un marrone solo, uguale ovunque: con la sfumatura dall'alto il fondo dietro la mano era più scuro */
+  /* Facce della cornice delle carte (frameFacet di card.html): veli sopra il colore della
+     cornice, chiari verso la luce (in alto a sinistra), scuri dall'altra parte */
+  --facet-top:    rgba(255, 226, 186, 0.171);
+  --facet-left:   rgba(255, 226, 186, 0.124);
+  --facet-right:  rgba(14, 4, 0, 0.203);
+  --facet-bottom: rgba(14, 4, 0, 0.276);
+  --facet-join:   rgba(74, 44, 21, 0.55);
+  --frame-line:   #4a2c15;   /* FRAME_LINE delle carte: fili di contorno */
+  /* Colori delle cornici: quelli delle carte (dorso, Guerrieri, Costruzioni) e l'oro
+     dello stato acceso */
+  --fr-back:  #76391f;
+  --fr-red:   #7a0000;
+  --fr-green: #245e33;
+  --fr-gold:  #a8741f;
+  /* Interno delle cornici: la finestra delle illustrazioni delle carte */
+  --in-window: #4b3121;
+  /* Lastre dei pulsanti: smusso chiaro in alto, scuro in basso */
+  --plate-shade: inset 0 2px 0 var(--facet-top), inset 0 -3px 0 var(--facet-bottom);
+  --plate-gold: #dfaa1c;   /* oro delle lastre: un po' più spento di --gold */
+  /* Cornice di pagina (body::before): come la cornice delle carte, con le punte ripiegate
+     agli angoli interni (innerSpike di card.html); SVG a 9 parti, angolo 30, spessore 10 */
+  --page-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0' y='8.9' width='100%25' height='2.2' fill='%234a2c15'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-11.1' width='100%25' height='2.2' fill='%234a2c15'/%3E%3C/svg%3E%3Crect x='0' y='0' width='10' height='100%25' fill='%23612e19'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-10' y='0' width='10' height='100%25' fill='%23874e32'/%3E%3C/svg%3E%3Crect x='0' y='0' width='100%25' height='10' fill='%23592a16'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-10' width='100%25' height='10' fill='%238d563a'/%3E%3C/svg%3E%3Crect x='8.9' y='0' width='2.2' height='100%25' fill='%234a2c15'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-11.1' y='0' width='2.2' height='100%25' fill='%234a2c15'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 20,0 20,-10 10,-10' fill='%238d563a'/%3E%3Cpolygon points='0,0 10,-10 10,-20 0,-20' fill='%23612e19'/%3E%3Cpolygon points='10,-10 20,-10 28.6,-28.6' fill='%238d563a'/%3E%3Cpolygon points='10,-10 28.6,-28.6 10,-20' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -20,0 -20,-10 -10,-10' fill='%238d563a'/%3E%3Cpolygon points='0,0 -10,-10 -10,-20 0,-20' fill='%23874e32'/%3E%3Cpolygon points='-10,-10 -20,-10 -28.6,-28.6' fill='%238d563a'/%3E%3Cpolygon points='-10,-10 -28.6,-28.6 -10,-20' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cpolygon points='0,0 20,0 20,10 10,10' fill='%23592a16'/%3E%3Cpolygon points='0,0 10,10 10,20 0,20' fill='%23612e19'/%3E%3Cpolygon points='10,10 20,10 28.6,28.6' fill='%23592a16'/%3E%3Cpolygon points='10,10 28.6,28.6 10,20' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cpolygon points='0,0 -20,0 -20,10 -10,10' fill='%23592a16'/%3E%3Cpolygon points='0,0 -10,10 -10,20 0,20' fill='%23874e32'/%3E%3Cpolygon points='-10,10 -20,10 -28.6,28.6' fill='%23592a16'/%3E%3Cpolygon points='-10,10 -28.6,28.6 -10,20' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='10' y2='-10' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.5'/%3E%3Cline x1='10' y1='-10' x2='28.6' y2='-28.6' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.75'/%3E%3Cpolyline points='20,-10 28.6,-28.6 10,-20' fill='none' stroke='%234a2c15' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-10' y2='-10' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.5'/%3E%3Cline x1='-10' y1='-10' x2='-28.6' y2='-28.6' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.75'/%3E%3Cpolyline points='-20,-10 -28.6,-28.6 -10,-20' fill='none' stroke='%234a2c15' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='10' y2='10' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.5'/%3E%3Cline x1='10' y1='10' x2='28.6' y2='28.6' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.75'/%3E%3Cpolyline points='20,10 28.6,28.6 10,20' fill='none' stroke='%234a2c15' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-10' y2='10' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.5'/%3E%3Cline x1='-10' y1='10' x2='-28.6' y2='28.6' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.75'/%3E%3Cpolyline points='-20,10 -28.6,28.6 -10,20' fill='none' stroke='%234a2c15' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%234a2c15' stroke-width='2.2'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='2.2'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='2.2'/%3E%3Cline x1='0' y1='0' x2='100%25' y2='0' stroke='%234a2c15' stroke-width='2.2'/%3E%3C/svg%3E");
+  --page-frame-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-11.1' width='100%25' height='2.2' fill='%234a2c15'/%3E%3C/svg%3E%3Crect x='0' y='0' width='10' height='100%25' fill='%23612e19'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-10' y='0' width='10' height='100%25' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-10' width='100%25' height='10' fill='%238d563a'/%3E%3C/svg%3E%3Crect x='8.9' y='0' width='2.2' height='100%25' fill='%234a2c15'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-11.1' y='0' width='2.2' height='100%25' fill='%234a2c15'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 20,0 20,-10 10,-10' fill='%238d563a'/%3E%3Cpolygon points='0,0 10,-10 10,-20 0,-20' fill='%23612e19'/%3E%3Cpolygon points='10,-10 20,-10 28.6,-28.6' fill='%238d563a'/%3E%3Cpolygon points='10,-10 28.6,-28.6 10,-20' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -20,0 -20,-10 -10,-10' fill='%238d563a'/%3E%3Cpolygon points='0,0 -10,-10 -10,-20 0,-20' fill='%23874e32'/%3E%3Cpolygon points='-10,-10 -20,-10 -28.6,-28.6' fill='%238d563a'/%3E%3Cpolygon points='-10,-10 -28.6,-28.6 -10,-20' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='10' y2='-10' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.5'/%3E%3Cline x1='10' y1='-10' x2='28.6' y2='-28.6' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.75'/%3E%3Cpolyline points='20,-10 28.6,-28.6 10,-20' fill='none' stroke='%234a2c15' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-10' y2='-10' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.5'/%3E%3Cline x1='-10' y1='-10' x2='-28.6' y2='-28.6' stroke='%234a2c15' stroke-width='0.6' stroke-opacity='.75'/%3E%3Cpolyline points='-20,-10 -28.6,-28.6 -10,-20' fill='none' stroke='%234a2c15' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%234a2c15' stroke-width='2.2'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='2.2'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='2.2'/%3E%3C/svg%3E");
+  /* sagome della cornice in bianco: ritagliano la grana (immagine) sopra il disegno */
+  --page-frame-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0' y='8.9' width='100%25' height='2.2' fill='%23fff'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-11.1' width='100%25' height='2.2' fill='%23fff'/%3E%3C/svg%3E%3Crect x='0' y='0' width='10' height='100%25' fill='%23fff'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-10' y='0' width='10' height='100%25' fill='%23fff'/%3E%3C/svg%3E%3Crect x='0' y='0' width='100%25' height='10' fill='%23fff'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-10' width='100%25' height='10' fill='%23fff'/%3E%3C/svg%3E%3Crect x='8.9' y='0' width='2.2' height='100%25' fill='%23fff'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-11.1' y='0' width='2.2' height='100%25' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 20,0 20,-10 10,-10' fill='%23fff'/%3E%3Cpolygon points='0,0 10,-10 10,-20 0,-20' fill='%23fff'/%3E%3Cpolygon points='10,-10 20,-10 28.6,-28.6' fill='%23fff'/%3E%3Cpolygon points='10,-10 28.6,-28.6 10,-20' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -20,0 -20,-10 -10,-10' fill='%23fff'/%3E%3Cpolygon points='0,0 -10,-10 -10,-20 0,-20' fill='%23fff'/%3E%3Cpolygon points='-10,-10 -20,-10 -28.6,-28.6' fill='%23fff'/%3E%3Cpolygon points='-10,-10 -28.6,-28.6 -10,-20' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cpolygon points='0,0 20,0 20,10 10,10' fill='%23fff'/%3E%3Cpolygon points='0,0 10,10 10,20 0,20' fill='%23fff'/%3E%3Cpolygon points='10,10 20,10 28.6,28.6' fill='%23fff'/%3E%3Cpolygon points='10,10 28.6,28.6 10,20' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cpolygon points='0,0 -20,0 -20,10 -10,10' fill='%23fff'/%3E%3Cpolygon points='0,0 -10,10 -10,20 0,20' fill='%23fff'/%3E%3Cpolygon points='-10,10 -20,10 -28.6,28.6' fill='%23fff'/%3E%3Cpolygon points='-10,10 -28.6,28.6 -10,20' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='10' y2='-10' stroke='%23fff' stroke-width='0.6'/%3E%3Cline x1='10' y1='-10' x2='28.6' y2='-28.6' stroke='%23fff' stroke-width='0.6'/%3E%3Cpolyline points='20,-10 28.6,-28.6 10,-20' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-10' y2='-10' stroke='%23fff' stroke-width='0.6'/%3E%3Cline x1='-10' y1='-10' x2='-28.6' y2='-28.6' stroke='%23fff' stroke-width='0.6'/%3E%3Cpolyline points='-20,-10 -28.6,-28.6 -10,-20' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='10' y2='10' stroke='%23fff' stroke-width='0.6'/%3E%3Cline x1='10' y1='10' x2='28.6' y2='28.6' stroke='%23fff' stroke-width='0.6'/%3E%3Cpolyline points='20,10 28.6,28.6 10,20' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-10' y2='10' stroke='%23fff' stroke-width='0.6'/%3E%3Cline x1='-10' y1='10' x2='-28.6' y2='28.6' stroke='%23fff' stroke-width='0.6'/%3E%3Cpolyline points='-20,10 -28.6,28.6 -10,20' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%23fff' stroke-width='2.2'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%23fff' stroke-width='2.2'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%23fff' stroke-width='2.2'/%3E%3Cline x1='0' y1='0' x2='100%25' y2='0' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E");
+  --page-frame-open-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-11.1' width='100%25' height='2.2' fill='%23fff'/%3E%3C/svg%3E%3Crect x='0' y='0' width='10' height='100%25' fill='%23fff'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-10' y='0' width='10' height='100%25' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-10' width='100%25' height='10' fill='%23fff'/%3E%3C/svg%3E%3Crect x='8.9' y='0' width='2.2' height='100%25' fill='%23fff'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-11.1' y='0' width='2.2' height='100%25' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 20,0 20,-10 10,-10' fill='%23fff'/%3E%3Cpolygon points='0,0 10,-10 10,-20 0,-20' fill='%23fff'/%3E%3Cpolygon points='10,-10 20,-10 28.6,-28.6' fill='%23fff'/%3E%3Cpolygon points='10,-10 28.6,-28.6 10,-20' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -20,0 -20,-10 -10,-10' fill='%23fff'/%3E%3Cpolygon points='0,0 -10,-10 -10,-20 0,-20' fill='%23fff'/%3E%3Cpolygon points='-10,-10 -20,-10 -28.6,-28.6' fill='%23fff'/%3E%3Cpolygon points='-10,-10 -28.6,-28.6 -10,-20' fill='%23fff'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='10' y2='-10' stroke='%23fff' stroke-width='0.6'/%3E%3Cline x1='10' y1='-10' x2='28.6' y2='-28.6' stroke='%23fff' stroke-width='0.6'/%3E%3Cpolyline points='20,-10 28.6,-28.6 10,-20' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-10' y2='-10' stroke='%23fff' stroke-width='0.6'/%3E%3Cline x1='-10' y1='-10' x2='-28.6' y2='-28.6' stroke='%23fff' stroke-width='0.6'/%3E%3Cpolyline points='-20,-10 -28.6,-28.6 -10,-20' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%23fff' stroke-width='2.2'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%23fff' stroke-width='2.2'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E");
+  --page-fw: 10px;   /* spessore della cornice di pagina */
+  --page-head: 52px;   /* altezza delle barre d'intestazione dei menu (lato alto della cornice) */
+  /* Veli e fili della cornice dei pannelli (.menu-frame::before, border-image):
+     facce chiare verso la luce, scure dall'altra parte, giunture, contorno */
+  --frame-facets: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42' viewBox='0 0 42 42'%3E%3Cpolygon points='0,0 42,0 22,20 20,20' fill='%230e0400' fill-opacity='0.276'/%3E%3Cpolygon points='42,0 42,42 22,22 22,20' fill='%23ffe2ba' fill-opacity='0.124'/%3E%3Cpolygon points='42,42 0,42 20,22 22,22' fill='%23ffe2ba' fill-opacity='0.171'/%3E%3Cpolygon points='0,42 0,0 20,20 20,22' fill='%230e0400' fill-opacity='0.203'/%3E%3Cg stroke='%234a2c15' stroke-opacity='.55' stroke-width='1'%3E%3Cline x1='0' y1='0' x2='20' y2='20'/%3E%3Cline x1='42' y1='0' x2='22' y2='20'/%3E%3Cline x1='42' y1='42' x2='22' y2='22'/%3E%3Cline x1='0' y1='42' x2='20' y2='22'/%3E%3C/g%3E%3Cpolygon points='20,10 22,10 42,0 32,20 32,22 42,42 22,32 20,32 0,42 10,22 10,20 0,0' fill='none' stroke='%234a2c15' stroke-width='2.6' stroke-linejoin='miter' stroke-miterlimit='6'/%3E%3Crect x='20' y='20' width='2' height='2' fill='none' stroke='%234a2c15' stroke-width='2.6'/%3E%3C/svg%3E");
   --r-lg: 8px;
   --r-md: 6px;
   --r-sm: 4px;
@@ -111,7 +155,7 @@ html, body {
    quindi non serve "fixed" per tenere lo sfondo fermo: un background normale
    sull'html copre l'intero schermo, safe area incluse, senza sfocature. */
 html {
-  background: var(--bg-dark) url('/assets/images/background.jpg') center center / cover no-repeat;
+  background: var(--grain-soft), var(--bg-table);
 }
 
 body {
@@ -159,36 +203,54 @@ input {
 
 /* ═══════════════════════ MUSICA ═══════════════════════ */
 
+/* Ottagono regolare a lastra piena, uguale ovunque (pagina, barre,
+   cronaca): grana, smusso chiaro sopra e scuro sotto. Il filo scuro è il fondo
+   del pulsante, la lastra (::before) sta 2px più dentro con la stessa sagoma.
+   Cambia solo la misura (--h), alta come i pulsanti accanto. */
 .music-toggle {
+  --h: 38px;
+  --c: calc(var(--h) * 0.29);
   position: fixed;
-  top: calc(var(--sat) + 10px);
-  right: 10px;
+  top: calc(var(--sat) + var(--page-fw) * 3);   /* fuori dalle punte della cornice di pagina */
+  right: calc(var(--page-fw) * 3);
   z-index: 400;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--border-gold);
-  background: var(--bg-medium);
+  isolation: isolate;
+  width: var(--h);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--frame-line);
   color: var(--gold-light);
   font-size: 1.1rem;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.85;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)),
+                     calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.music-toggle::before {
+  --d: calc(var(--c) - 0.83px);
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--grain), #5b3f2b;
+  box-shadow: var(--plate-shade);
+  clip-path: polygon(var(--d) 0, calc(100% - var(--d)) 0, 100% var(--d), 100% calc(100% - var(--d)),
+                     calc(100% - var(--d)) 100%, var(--d) 100%, 0 calc(100% - var(--d)), 0 var(--d));
 }
 .music-toggle.muted { color: var(--brown-light); }
 .music-toggle[hidden] { display: none; }
 
 /* In partita si inserisce nell'intestazione, accanto a "Esci" */
 .music-toggle.in-header {
-  position: static;
+  position: relative;
+  inset: auto;
   z-index: auto;
-  width: 30px;
-  height: 30px;
-  font-size: 0.9rem;
-  background: #1a0d03;
-  opacity: 1;
+  --h: 27px;
+  font-size: 0.85rem;
 }
 
 /* Nel catalogo si inserisce nell'header del titolo, speculare a "←" */
@@ -199,8 +261,7 @@ input {
   left: auto;
   transform: translateY(-50%);
   z-index: auto;
-  width: 30px;
-  height: 30px;
+  --h: 30px;
   font-size: 0.9rem;
 }
 .music-toggle.in-catalog-header:active { transform: translateY(calc(-50% + 1px)); }
@@ -214,6 +275,40 @@ input {
   height: 100%;
 }
 .scr.active { display: flex; flex-direction: column; animation: scr-in 0.35s var(--ease-out); }
+
+/* Cornice di pagina: le schermate sono chiuse in una cornice come quella delle
+   carte (colore del dorso, grana, facce, fili, punte ripiegate agli angoli),
+   con la luce invertita: facce scure in alto e a sinistra. Un solo SVG a tutto
+   schermo (--page-frame, misure in px: se cambia --page-fw va rigenerato).
+   Nelle schermate con la barra in alto e in partita senza lato alto
+   (--page-frame-open): nei menu parte da sotto la barra, che ne è il lato
+   alto; in partita la barra di gioco la copre all'inizio. Lì le punte sono
+   solo in basso. Le schermate tengono un margine
+   trasparente --page-fw per non finire sotto la cornice. */
+#scr-splash.active, #scr-lobby.active { border: var(--page-fw) solid transparent; }
+#scr-multi.active, #scr-catalog.active, #scr-bot-difficulty.active, #scr-wait.active { border: 0 solid transparent; border-bottom-width: var(--page-fw); }
+body:has(#scr-splash.active, #scr-lobby.active)::before,
+body:has(#scr-multi.active, #scr-catalog.active, #scr-bot-difficulty.active, #scr-wait.active)::before {
+  content: '';
+  position: fixed;
+  inset: var(--sat) 0 var(--sab);
+  z-index: 45;
+  pointer-events: none;
+  /* un unico SVG a tutto schermo (sfondo 100% × 100%, misure in px): angoli
+     e lati non sono pezzi separati, quindi non si sfasano a nessuna densità
+     di schermo; niente clip-path, che alcune schede video ridisegnano male.
+     La grana è l'immagine di --grain sopra il disegno, ritagliata dalla
+     maschera con la sagoma della cornice (niente filtri SVG: vedi --grain) */
+  background: var(--grain-img) 0 0 / 384px, var(--page-frame) 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--page-frame-mask) 0 0 / 100% 100% no-repeat;
+  mask: var(--page-frame-mask) 0 0 / 100% 100% no-repeat;
+}
+body:has(#scr-multi.active, #scr-catalog.active, #scr-bot-difficulty.active, #scr-wait.active)::before {
+  top: calc(var(--sat) + var(--page-head));   /* la cornice parte da sotto la barra, senza lato alto */
+  background-image: var(--grain-img), var(--page-frame-open);
+  -webkit-mask-image: var(--page-frame-open-mask);
+  mask-image: var(--page-frame-open-mask);
+}
 
 @keyframes scr-in {
   from { opacity: 0; transform: translateY(8px); }
@@ -289,7 +384,9 @@ input {
   max-height: 100%;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: calc(var(--sat) + 28px) 22px calc(var(--sab) + 26px);
+  /* il bordo della cornice di pagina (--page-fw) esce dai margini di sopra e di
+     sotto, così la home ha lo stesso spazio di prima e non scorre */
+  padding: calc(var(--sat) + 28px - var(--page-fw)) 22px calc(var(--sab) + 26px - var(--page-fw));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -299,7 +396,7 @@ input {
 
 .lobby-hero { text-align: center; padding: 8px 0 4px; }
 .lobby-logo {
-  width: 200px; height: auto;
+  width: min(200px, 22dvh); height: auto;   /* si rimpicciolisce sugli schermi bassi */
 }
 .lobby-title {
   font-size: clamp(1.4rem, 7.4vw, 2.1rem);
@@ -332,16 +429,19 @@ input {
 
 .fld { display: flex; flex-direction: column; gap: 7px; }
 .fld span { font-size: 0.8rem; color: var(--text-dim); }
-.fld input {
-  background: var(--bg-dark);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+.fld input:not(.switch) {
+  /* Pozzetto: incassato nel pannello (ombra in alto, luce in basso), pieno e
+     con la grana, angoli smussati come le lastre (vedi ANGOLI SMUSSATI in fondo) */
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   padding: 12px 14px;
   font-size: 1rem;
   outline: none;
   transition: border-color 0.2s;
 }
-.fld input:focus { border-color: var(--gold); }
+.fld input:not(.switch):focus { border-color: var(--border-gold); }
 /* Timer del turno (creazione lobby): un riquadro come i campi di testo, con
    l'interruttore a sinistra; spento dice «Nessun limite», acceso mostra i secondi */
 .timer-box {
@@ -350,9 +450,12 @@ input {
   gap: 0.75rem;
   min-height: 48px;
   padding: 0 14px;
-  background: var(--bg-dark);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  /* Pozzetto: incassato nel pannello (ombra in alto, luce in basso), pieno e
+     con la grana, angoli smussati come le lastre (vedi ANGOLI SMUSSATI in fondo) */
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   transition: border-color 0.2s;
 }
 .timer-box.on { border-color: var(--border-gold); }
@@ -430,23 +533,25 @@ input {
 .fld input.switch:checked::after { transform: translateX(18px); background: var(--bg-dark); }
 #in-join-code { text-transform: uppercase; letter-spacing: 0.14em; }
 
+/* Lastra piena: grana sul colore (--bt), filo scuro, smusso chiaro sopra e
+   scuro sotto, angoli smussati (vedi ANGOLI SMUSSATI in fondo). Le varianti
+   cambiano solo --bt e --bt-ink. */
 .cta {
-  border-radius: var(--r-sm);
+  --bt: #5b3f2b;
+  --bt-ink: var(--card-cream);
+  border-radius: 9px;
   padding: 14px;
   font-size: 1.02rem;
   font-weight: 700;
-  background: var(--bg-light);
-  color: var(--text);
-  border: 1px solid var(--border);
-  transition: border-color 0.2s, filter 0.15s;
+  background: var(--grain), var(--bt);
+  color: var(--bt-ink);
+  border: 2px solid var(--frame-line);
+  box-shadow: var(--plate-shade);
+  transition: filter 0.15s;
 }
 .cta:active { filter: brightness(1.15); }
-.cta-gold {
-  background: var(--gold);
-  color: var(--bg-dark);
-  border: none;
-}
-.cta:disabled { opacity: 0.45; }
+.cta-gold { --bt: var(--plate-gold); --bt-ink: #2a1604; }
+.cta:disabled { --bt: #3a281c; --bt-ink: var(--text-dim); filter: none; }   /* spento: pieno, non trasparente */
 
 /* Pagine che scorrono di lato, una alla volta (scroll-snap), con sotto i
    pallini: quello acceso segue lo scorrimento (setupPager). Usate in
@@ -455,6 +560,10 @@ input {
 
 .pager {
   display: flex;
+  /* margine e spazio tra le pagine: il contenitore che scorre taglia ciò che
+     sporge, e le punte delle cornici escono di qualche pixel dal pannello */
+  gap: 16px;
+  padding: 8px;
   /* si scorre solo di lato: niente movimento verticale (le figure sporgono di
      qualche pixel sotto il banner) né rimbalzo ai bordi */
   overflow-x: auto;
@@ -481,83 +590,83 @@ input {
   box-shadow: 0 0 6px rgba(251, 196, 2, 0.55);
 }
 
-/* Le tre voci della home: banner orizzontali uno sotto l'altro (insieme
-   occupano più o meno un quadrato), titolo a sinistra e personaggio a destra */
-.home-modes { display: flex; flex-direction: column; }
+/* ═══════════════════════ HOME ═══════════════════════ */
 
-.home-mode {
-  height: 134px;
-  display: flex;
-  align-items: stretch;
-  padding: 0;
-  font-family: inherit;
-  --frame-size: 24px;
-}
-
-.home-mode-text {
-  flex: 1;
-  align-self: center;
+/* Le voci della home sono carte del gioco: minicarte (.mc-*, le stesse delle
+   carte in mano: colore del tipo, nome, riga sotto il nome, illustrazione,
+   pergamena) con la cornice di cardart.js (CardArt.decorateHome) e la
+   descrizione (.hc-text) al posto della fascia delle Caratteristiche. Misure
+   in cqw della carta. Sul telefono stanno a zig-zag (sinistra, destra,
+   sinistra…), un po' storte e appena sovrapposte: la sovrapposizione di
+   fianco resta sul bordo (10% della larghezza), fuori dal testo. La
+   larghezza (--w) segue lo schermo, così la home non scorre. */
+.home-modes {
+  --w: min(44vw, 21dvh, 230px);
+  touch-action: none;   /* il dito sulle carte non fa scorrere la pagina (bindHomeSlide) */
+  --step: 0.62;   /* passo verticale, in altezze di carta */
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding-left: 20px;
-  text-align: left;
+  align-items: center;
+  margin: 0 -14px;
+  padding: 4px 0 calc(var(--w) * 0.08);
 }
-.home-mode-title {
-  color: var(--card-cream);
-  font-size: 1.12rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-}
-.home-mode-desc {
-  color: var(--text-dim);
-  font-size: 0.78rem;
-  line-height: 1.35;
-}
-
-/* Illustrazione: stesse proporzioni del desktop (vedi style.css). La scala è
-   quella del desktop (0.5) ridotta come lo spazio verticale utile del banner
-   (contenuto + margine sotto: 96px contro 128px), così le figure si fermano
-   allo stesso punto. Poggia sul bordo visibile della cornice (margine
-   negativo) e il translateX la centra sul busto. */
-.home-mode-art {
-  --art-scale: 0.375;
-  flex: 0 0 38%;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  margin-bottom: calc(var(--frame-size, 24px) * -14 / 30 + 1px);
+.home-modes:has(> .home-resume:not([hidden])) { --w: min(40vw, 17.5dvh, 200px); }
+.home-card {
+  --x: 0px;
+  position: relative;
+  flex: none;
+  width: var(--w);
+  aspect-ratio: 280 / 400;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--w) * 0.057);
+  background: var(--mc-frame);
+  box-shadow: inset 0 0 0 max(1px, calc(var(--w) * 0.0045)) #4a2c15, 0 12px 26px rgba(0, 0, 0, 0.55);
+  container-type: inline-size;
   overflow: hidden;
-  opacity: 0.85;
+  font-family: 'Caudex', Georgia, serif;
+  rotate: var(--rot, 0deg);
+  translate: var(--x) 0;
+  transition: translate 0.18s ease, rotate 0.18s ease, scale 0.18s ease, filter 0.18s ease;
 }
-
-.home-mode-art img { display: block; flex: 0 0 auto; }
-.art-patrizio { height: calc(269px * var(--art-scale)); transform: translate(-10.2%, 7.5px); }  /* abbassato: le orecchie toccherebbero il bordo superiore */
-.art-faust    { height: calc(230px * var(--art-scale)); transform: translateX(0.6%); }
-.art-orfeo    { height: calc(295px * var(--art-scale) * 0.9); transform: translateX(-13.1%); }
-/* Evelyn (Tutorial): capelli e vento escono dal riquadro dell'illustrazione
-   (overflow visibile, sotto il testo) per non essere tagliati. */
-#btn-tutorial .home-mode-art { overflow: visible; min-width: 0; }  /* min-width: senza, il riquadro si allargherebbe alla figura */
-#btn-tutorial .home-mode-text { position: relative; z-index: 1; }
-.art-evelyn { height: calc(219px * var(--art-scale)); transform: translateX(-0.4%); }
-/* Riprendi: la figura è eterea, tinta d'oro tenue e semitrasparente come il banner */
-.home-resume .home-mode-art img {
-  filter: grayscale(1) contrast(0.5) brightness(1.35) sepia(0.6) hue-rotate(12deg) saturate(1.6)
-          drop-shadow(0 0 6px rgba(251, 196, 2, 0.4));
-  opacity: 0.55;
+/* Ogni carta sale sulla precedente di (1 - --step) altezze, più o meno
+   (--dm): uno zig-zag non troppo preciso */
+.home-card + .home-card { margin-top: calc(var(--w) * 400 / 280 * (var(--step) - 1) + var(--dm, 0px)); }
+.home-resume[hidden] + .home-card { margin-top: 0; }
+/* Sotto il dito (app.js → bindHomeSlide, anche scorrendo da una carta
+   all'altra): si raddrizza, cresce appena e passa davanti */
+.home-card.pressed {
+  rotate: 0deg;
+  scale: 1.04;
+  filter: brightness(1.07);
 }
-
-/* Partita in corso salvata nel browser: prima voce del menu (.home-mode),
-   con cornice d'oro e fondo giallo trasparente. I selettori doppi scavalcano
-   le regole di .menu-frame, che stanno in fondo al file. */
-.home-resume[hidden] { display: none; }
-.home-resume.menu-frame {
-  --frame-img: var(--frame-hover);
-  --frame-fill: rgba(251, 196, 2, 0.12);
+.home-modes .home-card.pressed { z-index: 5; }
+/* Zig-zag: dispari a sinistra, pari a destra (0.9 larghezze tra i centri).
+   Quella in alto sta anche sopra le altre: Gioca (o Riprendi) in cima alla pila */
+#btn-resume    { --x: calc(var(--w) * -0.45); --rot: -3deg;   z-index: 4; }
+#btn-mode-play { --x: calc(var(--w) * -0.45); --rot: -3.5deg; z-index: 3; }
+#btn-tutorial  { --x: calc(var(--w) * 0.45);  --rot: 2.5deg;  z-index: 2; --dm: calc(var(--w) * -0.1); }
+#btn-catalog   { --x: calc(var(--w) * -0.2);  --rot: -1.5deg; z-index: 1; --dm: calc(var(--w) * 0.46); }   /* più centrale: scende quasi sotto Tutorial, che non gli copra il nome */
+.home-modes:has(> .home-resume:not([hidden])) #btn-mode-play { --x: calc(var(--w) * 0.45); --rot: 3deg; }
+.home-modes:has(> .home-resume:not([hidden])) #btn-tutorial  { --x: calc(var(--w) * -0.45); --rot: -2deg; --dm: 0px; }
+.home-modes:has(> .home-resume:not([hidden])) #btn-catalog   { --x: calc(var(--w) * 0.4); --rot: 2deg; --dm: 0px; }
+/* Nomi corti: più grandi di quelli delle carte (7cqw, tarati su KAISER JOSEPH) */
+.home-card .mc-name > span { font-size: 9cqw; }
+.home-card .mc-school { font-size: 6.4cqw; }
+.hc-text {
+  left: 9%; right: 9%; top: 63%; bottom: 7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 7cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #2e1a0c;
 }
-button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
-.home-resume .home-mode-title { color: var(--gold-light); }
+/* Riprendi: cornice d'oro, illustrazione seppia */
+.home-card.home-resume { --mc-frame: #a8741f; }   /* doppia classe: .mc, più in basso, lo coprirebbe */
+.home-resume .mc-illus img { filter: sepia(0.7) saturate(1.2) brightness(1.05); }
 
 /* ═══════════════════════ MULTIGIOCATORE ═══════════════════════ */
 
@@ -582,7 +691,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 16px calc(var(--sab) + 20px);
+  padding: 12px calc(var(--page-fw) + 16px) calc(var(--sab) + 20px);   /* + i lati della cornice di pagina */
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -609,12 +718,12 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 }
 /* Sotto l'intestazione la scheda resta centrata; se non ci sta, scorre */
 .wait-wrap {
-  width: min(430px, 100%);
+  width: min(calc(430px + 2 * var(--page-fw)), 100%);
   min-height: 0;
   margin: auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 20px 20px calc(var(--sab) + 20px);
+  padding: 20px calc(var(--page-fw) + 20px) calc(var(--sab) + 20px);   /* + i lati della cornice di pagina */
 }
 /* Scheda centrale (cornice a bastione: classe .menu-frame) */
 .wait-card {
@@ -661,10 +770,10 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   min-height: 50px;
   padding: 0 6px 0 9px;
   text-align: left;
-  background: rgba(26, 12, 0, 0.55);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--seat-color);
-  border-radius: var(--r-sm);
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
 }
 .wait-seat.seat-enter { animation: seat-in 0.35s var(--ease-out) both; }
 @keyframes seat-in {
@@ -726,35 +835,44 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 
 .seat-tools { display: flex; gap: 4px; flex: none; }
 .seat-btn {
-  width: 34px; height: 34px;
+  /* Solo il simbolo d'oro, senza lastra: come le frecce del timer del turno */
+  width: 34px;
+  height: 34px;
   flex: none;
-  border-radius: var(--r-sm);
-  background: rgba(26, 12, 0, 0.6);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.8rem;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color 0.15s;
 }
-.seat-btn:disabled { opacity: 0.3; }
+.seat-btn:hover:not(:disabled) { color: var(--gold-light); }
+.seat-btn:disabled { color: #5e4426; cursor: default; }   /* spento: più cupo, non trasparente */
 
 /* Posto libero: esagono vuoto e filetto sottile, senza barra colorata */
 .wait-seat.empty {
-  background: none;
-  border: 1px solid rgba(160, 104, 32, 0.35);
+  background: var(--grain-soft), #1c120a;
 }
-.wait-seat.empty .seat-hex { background: rgba(160, 104, 32, 0.6); color: rgba(209, 169, 74, 0.7); }
+.wait-seat.empty .seat-hex { background: #6e4a1c; color: #8f7240; }
 .wait-seat.empty .seat-hex::before { background: var(--bg-dark); }
 .wait-seat.empty .seat-name { color: var(--text-dim); font-style: italic; opacity: 0.7; }
 .seat-add {
   flex: none;
+  --bt: #5b3f2b;
+  --bt-ink: var(--gold-light);
   padding: 8px 14px;
-  background: transparent;
-  border: 1px solid var(--border-gold);
-  border-radius: var(--r-sm);
-  color: var(--gold-light);
+  background: var(--grain), var(--bt);
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: var(--plate-shade);
+  color: var(--bt-ink);
   font-size: 0.88rem;
   font-weight: 700;
 }
-.seat-add:active { background: rgba(251, 196, 2, 0.12); }
+.seat-add:active { filter: brightness(1.15); }
 
 /* Difficoltà dei Bot: etichetta e scelta centrate sotto i posti */
 .wait-botdiff { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
@@ -767,20 +885,24 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .wait-diff {
   display: flex;
   width: 100%;
-  border: 1px solid var(--border-gold);
-  border-radius: var(--r-md);
+  border-radius: 9px;
+  /* Pozzetto come i campi di testo (pieno, incassato, angoli smussati); il
+     livello scelto è una lastra d'oro dentro */
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   overflow: hidden;
 }
 .wait-diff-btn {
   flex: 1;
   padding: 9px 4px;
-  background: rgba(26, 12, 0, 0.5);
+  background: none;
   border: none;
   color: var(--text-dim);
   font-size: 0.88rem;
 }
-.wait-diff-btn + .wait-diff-btn { border-left: 1px solid var(--border); }
-.wait-diff-btn.on { background: var(--gold); color: var(--bg-dark); font-weight: 700; }
+.wait-diff-btn + .wait-diff-btn { border-left: 2px solid var(--frame-line); }
+.wait-diff-btn.on { background: var(--grain), var(--plate-gold); color: #2a1604; font-weight: 700; box-shadow: var(--plate-shade); }
 
 .wait-status { color: var(--text-dim); font-size: 0.85rem; min-height: 1.2em; }
 .wait-start { width: 100%; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -794,24 +916,37 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  padding: 0 var(--page-fw) var(--page-fw);
+}
+/* Cornice di pagina anche in partita, senza lato alto: la barra in alto la
+   copre all'inizio. Sta nella schermata (::before) e non su body: la schermata
+   è un contesto di sovrapposizione, e la barra deve poterle passare sopra. */
+#scr-game.active::before {
+  content: '';
+  position: fixed;
+  inset: var(--sat) 0 var(--sab);
+  z-index: 45;
+  pointer-events: none;
+  background: var(--grain-img) 0 0 / 384px, var(--page-frame-open) 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--page-frame-open-mask) 0 0 / 100% 100% no-repeat;
+  mask: var(--page-frame-open-mask) 0 0 / 100% 100% no-repeat;
 }
 
-/* ── Intestazione: cornice a bastione con le punte in basso; il lato di
-   sopra esce dallo schermo ── */
+/* ── Intestazione: stesso materiale della barra dei menu (faccia scura della
+   cornice su terracotta con la grana, filo scuro sotto), senza cornice ai lati ── */
 
 #topbar {
-  --frame-size: 20px;
-  --frame-fill: rgba(28, 15, 4, 0.95);
+  --lw: calc(var(--page-fw) * 0.11);
   position: relative;
-  z-index: 5;
+  z-index: 50;   /* sopra la cornice di pagina (#scr-game::before) */
   flex: 0 0 auto;
-  margin: calc(-1 * var(--frame-size)) 2px 0;
-  padding: calc(var(--sat) + 6px) 0 0;
+  margin: 0 calc(-1 * var(--page-fw));   /* a tutta larghezza */
+  padding: calc(var(--sat) + 6px) calc(10px + var(--page-fw)) 2px;
   display: flex;
   flex-direction: column;
-  pointer-events: none;  /* il bordo trasparente lascia toccare il campo sotto */
+  background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
+  box-shadow: inset 0 calc(-1 * var(--lw)) 0 var(--frame-line);
 }
-#topbar > * { pointer-events: auto; }
 .tb-row {
   display: flex;
   align-items: center;
@@ -820,7 +955,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 }
 #topbar > .tb-row:first-child {
   padding-bottom: 5px;
-  border-bottom: 1px solid rgba(185, 138, 62, 0.5);
+  border-bottom: 1px solid #4a2410;   /* filo scuro pieno tra i pulsanti e la cronaca */
 }
 .tb-pill {
   flex: 0 0 auto;
@@ -905,20 +1040,15 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 }
 
 /* Sotto il campo, in quattro sezioni: Vite, Azioni, Mana e il passo successivo.
-   Cornice a bastione con le punte in alto, specchio dell'intestazione e larga
-   come lei (stessa misura e stessi margini laterali) */
+   Senza fondo né divisori: ogni sezione si riconosce dal suo simbolo o pulsante */
 #statusbar {
-  --frame-size: 20px;
-  --frame-fill: rgba(28, 15, 4, 0.95);
   flex: 0 0 auto;
   position: relative;
   z-index: 2;
-  margin: 0 2px;
-  pointer-events: none;  /* il bordo trasparente lascia toccare il campo sotto */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2.4fr);
   align-items: center;
-  padding: 0;
+  padding: 5px 10px;
   text-shadow: 0 1px 3px rgba(10, 5, 0, 0.9);
 }
 #statusbar > * { pointer-events: auto; }
@@ -934,12 +1064,11 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   color: var(--text);
   white-space: nowrap;
 }
-.st-item + .st-item { border-left: 1px solid rgba(185, 138, 62, 0.45); }
 .st-lbl { font-size: 0.66rem; line-height: 1; color: var(--text-dim); }
 /* Passo successivo; in Battaglia affiancato da Attacca. Selettori doppi: le
    regole di .dk-btn stanno più in basso e li scavalcherebbero */
 .st-steps { min-width: 0; display: flex; gap: 4px; margin-left: 6px; }
-.st-steps > .st-next { flex: 1 1 0; min-width: 0; height: 34px; }
+#statusbar .st-next { flex: 1 1 0; min-width: 0; height: 34px; }
 .st-steps > .st-next[hidden] { display: none; }
 .st-steps > .st-next > span { padding: 0 4px; font-size: clamp(0.72rem, 3.3vw, 0.86rem); }
 .opp-hearts { display: inline-flex; align-items: center; gap: 3px; }
@@ -1000,6 +1129,74 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   background: #1a0d03;
   color: var(--gold-light);
 }
+/* Lastre: pulsanti e riquadri della barra di gioco, il passo successivo sotto
+   il campo e i pulsanti ‹ dei menu. Pieni (grana, smusso chiaro sopra e scuro
+   sotto) a ottagono, angoli smussati ma non tondi: niente fondi scuri velati.
+   Il filo scuro è il fondo dell'elemento; la lastra (::before) sta 2px più
+   dentro con la stessa sagoma (smusso ridotto di 2px × (√2 - 1)), così il
+   filo segue anche gli angoli. Il catalogo è un ottagono regolare alto come
+   gli altri; la musica ha la sua regola (MUSICA), uguale ovunque. */
+#topbar .tb-pill,
+#topbar .tb-leave,
+#statusbar .st-next,
+#multi-back,
+#bot-diff-back,
+#cat-back,
+#wait-back {
+  --h: 27px;
+  --c: 8px;   /* smusso: 0.29 dell'altezza, come un ottagono regolare */
+  --bt: #5b3f2b;
+  --bt-ink: var(--card-cream);
+  position: relative;
+  isolation: isolate;
+  height: var(--h);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: var(--frame-line);
+  box-shadow: none;
+  color: var(--bt-ink);
+  opacity: 1;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)),
+                     calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+#topbar .tb-pill::before,
+#topbar .tb-leave::before,
+#statusbar .st-next::before,
+#multi-back::before,
+#bot-diff-back::before,
+#cat-back::before,
+#wait-back::before {
+  --d: calc(var(--c) - 0.83px);
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--grain), var(--bt);
+  box-shadow: var(--plate-shade);
+  clip-path: polygon(var(--d) 0, calc(100% - var(--d)) 0, 100% var(--d), 100% calc(100% - var(--d)),
+                     calc(100% - var(--d)) 100%, var(--d) 100%, 0 calc(100% - var(--d)), 0 var(--d));
+}
+#topbar .tb-fx,
+#topbar .tb-leave { padding: 0 9px; }
+#topbar .tb-fx { --bt-ink: var(--gold-light); }
+#topbar .tb-leave { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+#topbar .tb-catalog { width: var(--h); padding: 0; --bt-ink: var(--gold-light); }
+/* Turno e mazzo: riquadri informativi, nel marrone dell'interno delle finestre */
+#topbar .tb-pill:not(.tb-fx):not(.tb-catalog) { --bt: var(--in-window); --bt-ink: var(--text); padding: 0 9px; }
+#cat-back { position: absolute; }
+/* Passo successivo (Schieramento ›, Battaglia ›, Fine, Attacca) */
+#statusbar .st-next { --h: 34px; --c: 10px; }
+#statusbar .st-next > span { color: var(--bt-ink); }
+#statusbar .st-next.dk-gold { --bt: var(--plate-gold); --bt-ink: #2a1604; }
+#statusbar .st-next.dk-danger { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+/* Spento: lastra piena più scura, non trasparente */
+#statusbar .st-next:disabled { opacity: 1; --bt: #3a281c; --bt-ink: var(--text-dim); }
+/* ‹ delle barre dei menu */
+#multi-back, #bot-diff-back, #cat-back, #wait-back { --h: 30px; --c: calc(var(--h) * 0.29); width: var(--h); padding: 0 0 3px; --bt-ink: var(--gold-light); }   /* ottagono regolare, gemello del ♪ */
+
 .tb-catalog svg {
   width: 16px;
   height: 16px;
@@ -1027,7 +1224,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   bottom: -7px;
   height: 3px;
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.4);
+  background: #1a0e06;
 }
 #timer-bar {
   position: absolute;
@@ -1095,12 +1292,13 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 #board-ov { z-index: 2; }
 #opp-rail { z-index: 3; }
 
-.ba-regions path { stroke: rgba(30, 14, 4, 0.55); stroke-width: 1.2; }
-/* Le Regioni del giocatore al centro: alone caldo attorno e bordo d'oro, tenui */
+/* Contorno seghettato scuro, uguale per tutte (spigoli vivi) */
+.ba-regions path { stroke: rgba(22, 10, 3, 0.9); stroke-width: 2; stroke-linejoin: miter; }
+/* Le Regioni del giocatore al centro: alone caldo attorno, tenue */
 .ba-glow { fill: rgba(255, 196, 96, 0.22); }
-.ba-regions path.mine { stroke: rgba(255, 214, 120, 0.5); stroke-width: 1.5; }
 /* Campo a quattro: posti senza giocatori vivi */
 .ba-regions path.vacant { opacity: 0.35; }
+.ba-grain { pointer-events: none; }
 
 /* Muri di pietra lungo il lato esposto di un Bastione che ne ha */
 .bl-row { display: none; }
@@ -1276,11 +1474,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   position: relative;
   display: block;
   width: 100%;
-  /* Occupa tutto lo spazio tra la riga di sopra e il tratto dorato della
-     cornice (a 9px dentro il bordo, cioè 11 dei 20px di --frame-size dal
-     fondo), con il testo al centro */
+  /* Riga della cronaca in fondo alla barra, con il testo al centro */
   height: 26px;
-  margin-bottom: -9px;
   padding: 0 4px;
   font-size: 0.78rem;  /* come «Esci» */
   line-height: 26px;
@@ -1385,33 +1580,23 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 
 /* Bottoni degli sheet: come i .banner-btn / .btn del desktop */
 .mbtn {
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-light);
-  color: var(--text);
+  --bt: #5b3f2b;
+  --bt-ink: var(--card-cream);
+  border-radius: 8px;
+  border: 2px solid var(--frame-line);
+  background: var(--grain), var(--bt);
+  color: var(--bt-ink);
+  box-shadow: var(--plate-shade);
   padding: 10px 13px;
   font-size: 0.84rem;
   white-space: nowrap;
-  transition: border-color 0.15s, background 0.15s, opacity 0.2s;
+  transition: filter 0.15s;
 }
-.mbtn:active { border-color: var(--gold); }
-.mbtn:disabled { opacity: 0.38; }
-.mbtn-gold {
-  background: var(--gold);
-  color: var(--bg-dark);
-  border: none;
-  font-weight: bold;
-}
-.mbtn-danger {
-  background: var(--red);
-  color: #fff;
-  border: none;
-}
-.mbtn-warn {
-  background: #8a5a20;
-  color: #fff;
-  border: none;
-}
+.mbtn:active { filter: brightness(1.15); }
+.mbtn:disabled { --bt: #3a281c; --bt-ink: var(--text-dim); filter: none; }   /* spento: pieno, non trasparente */
+.mbtn-gold { --bt: var(--plate-gold); --bt-ink: #2a1604; font-weight: bold; }
+.mbtn-danger { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+.mbtn-warn { --bt: #8a5a20; --bt-ink: #fff3dc; }
 .mbtn-pulse { animation: mbtn-pulse 1.8s ease-in-out infinite; }
 @keyframes mbtn-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(251, 196, 2, 0.5); }
@@ -2033,10 +2218,18 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   max-height: 86dvh;
   display: flex;
   flex-direction: column;
-  border-radius: 14px 14px 0 0;
-  background: var(--bg-medium);
-  border-top: 2px solid var(--border-gold);
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  /* Pieno con la grana; in cima una fascia come le barre (terracotta, faccia
+     scura, filo scuro sopra e sotto), angoli vivi */
+  --band: 10px;
+  border-radius: 0;
+  border: 0;
+  background:
+    linear-gradient(var(--frame-line), var(--frame-line)) 0 var(--band) / 100% 2px no-repeat,
+    linear-gradient(var(--facet-bottom), var(--facet-bottom)) 0 0 / 100% var(--band) no-repeat,
+    var(--grain-soft-img) 0 0 / 384px,
+    linear-gradient(var(--fr-back), var(--fr-back)) 0 0 / 100% var(--band) no-repeat,
+    #2e1d11;
+  box-shadow: inset 0 2px 0 var(--frame-line), 0 -10px 40px rgba(0, 0, 0, 0.6);
   transform: translateY(105%);
   transition: transform 0.32s var(--ease-out);
   touch-action: none;
@@ -2044,11 +2237,11 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .sheet.show { transform: translateY(0); }
 .sheet.dragging { transition: none; }
 
-.sheet-grab { padding: 10px 0 4px; display: flex; justify-content: center; }
+.sheet-grab { padding: 20px 0 4px; display: flex; justify-content: center; }   /* sotto la fascia */
 .sheet-grab span {
   width: 44px; height: 5px;
   border-radius: var(--r-sm);
-  background: var(--border-gold);
+  background: #6e4a2a;
 }
 /* Sheet bloccato (non si chiude trascinando, es. la lettura delle carte nel
    tutorial): niente lineetta, che inviterebbe a trascinarlo */
@@ -2089,17 +2282,20 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--bg-light);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  --bt: #4b3121;
+  --bt-ink: var(--text);
+  background: var(--grain), var(--bt);
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: var(--plate-shade);
+  color: var(--bt-ink);
   padding: 12px 14px;
   margin-bottom: 8px;
   text-align: left;
-  color: var(--text);
-  transition: border-color 0.15s, background 0.15s;
+  transition: filter 0.15s;
 }
-.opt-row:active { border-color: var(--gold); background: var(--bg-dark); }
-.opt-row:disabled { opacity: 0.4; }
+.opt-row:active { filter: brightness(1.18); }
+.opt-row:disabled { --bt: #2e1f15; --bt-ink: var(--text-faint); filter: none; }   /* spenta: piena, non trasparente */
 .opt-icon { font-size: 1.25rem; flex: 0 0 auto; }
 .opt-main { flex: 1; min-width: 0; }
 .opt-label { font-weight: 700; font-size: 0.9rem; line-height: 1.25; }
@@ -2145,18 +2341,21 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--bg-light);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  --bt: #4b3121;
+  --bt-ink: var(--text);
+  background: var(--grain), var(--bt);
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: var(--plate-shade);
+  color: var(--bt-ink);
   padding: 10px 12px;
   margin-bottom: 6px;
   text-align: left;
-  color: var(--text);
-  transition: border-color 0.15s, background 0.15s;
+  transition: filter 0.15s;
 }
-.wpick-row:active { border-color: var(--gold); background: var(--bg-dark); }
-.wpick-row.disabled { opacity: 0.45; }
-.wpick-row.disabled:active { border-color: var(--border); background: var(--bg-light); }
+.wpick-row:active { filter: brightness(1.18); }
+.wpick-row.disabled { --bt: #2e1f15; --bt-ink: var(--text-faint); }
+.wpick-row.disabled:active { filter: none; }
 .wpick-row-icon { flex: 0 0 auto; font-size: 1.1rem; color: var(--gold-light); display: inline-flex; }
 .region-svg { display: inline-flex; align-items: center; }
 .region-svg svg { display: block; }
@@ -2215,8 +2414,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .flip-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .flip-back {
   transform: rotateY(180deg);
-  background: var(--bg-medium);
-  border: 1px solid var(--border-gold);
+  background: var(--grain-soft), #2e1d11;
+  border: 2px solid var(--frame-line);
   padding: 13px 13px;
   overflow-y: auto;
   font-size: 0.72rem;
@@ -2228,14 +2427,14 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 .flip.flip-assigned .flip-back {
   border: 2px solid var(--orange);
 }
-.flip-hint { font-size: 0.7rem; color: var(--text-faint); font-style: italic; }
 
 /* Flashcard testuale (senza immagine) */
 .cardtext {
   width: 100%;
-  background: var(--bg-dark);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   padding: 14px 16px;
   font-size: 0.85rem;
 }
@@ -2251,8 +2450,8 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   margin-top: 9px;
   line-height: 1.45;
   font-size: 0.82rem;
-  background: var(--bg-medium);
-  border-left: 3px solid var(--border);
+  background: #3a2617;
+  border-left: 3px solid var(--frame-line);
   border-radius: var(--r-sm);
   padding: 8px 10px;
 }
@@ -2266,10 +2465,14 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   gap: 14px;
 }
 .card-nav .nav-btn {
+  --bt: #5b3f2b;
+  --bt-ink: var(--gold-light);
   width: 42px; height: 42px;
-  border-radius: 50%;
-  background: var(--bg-light);
-  border: 1px solid var(--border-gold);
+  background: var(--grain), var(--bt);
+  border: 2px solid var(--frame-line);
+  border-radius: 12px;   /* con bevel: un ottagono */
+  box-shadow: var(--plate-shade);
+  color: var(--bt-ink);
   font-size: 1.7rem;  /* ‹ › in Caudex sono piccole */
   line-height: 1;
   padding-bottom: 4px;
@@ -2304,20 +2507,22 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   align-items: center;
   gap: 10px;
   padding: 10px 13px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
+  border-radius: 8px;
+  border: 2px solid #3a2414;
   margin-bottom: 5px;
-  background: transparent;
+  background: none;
   font-size: 0.84rem;
   text-align: left;
-  color: var(--text-dim);
-  opacity: 0.5;
+  color: var(--text-faint);   /* spenta: colore più cupo, non trasparenza */
 }
 .deck-row.match {
-  color: var(--gold-light);
-  background: var(--bg-light);
-  border-color: var(--gold);
-  opacity: 1;
+  --bt: #5b3f2b;
+  --bt-ink: var(--gold-light);
+  background: var(--grain), var(--bt);
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: var(--plate-shade);
+  color: var(--bt-ink);
 }
 .deck-row .dr-name { flex: 1; font-weight: 600; }
 .deck-row .dr-type { font-size: 0.7rem; color: var(--text-dim); }
@@ -2366,9 +2571,10 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 }
 .toast {
   max-width: 86vw;
-  background: var(--bg-medium);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--r-md);
+  background: var(--grain), #3a2617;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: var(--plate-shade), 0 6px 18px rgba(0, 0, 0, 0.5);
   padding: 9px 17px;
   font-size: 0.82rem;
   animation: toast-in 0.3s var(--ease-out), toast-out 0.3s ease 2.9s forwards;
@@ -2393,22 +2599,32 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   justify-content: center;
   pointer-events: none;
 }
+/* Nastro dello stesso materiale delle barre (terracotta con la grana, faccia
+   scura, filo scuro sopra e sotto), con le estremità intagliate a coda di
+   rondine. Il proprio turno in oro e più grande; quello degli altri più
+   piccolo, nel marrone dell'interno delle finestre. L'ombra è sul contenitore
+   (drop-shadow), perché il clip-path taglierebbe quella del nastro. */
 #turn-banner span {
-  font-size: 1.3rem;
+  --notch: 18px;
+  font-size: 1.2rem;
   font-weight: bold;
-  padding: 15px 32px;
-  border-radius: var(--r-lg);
-  color: var(--bg-dark);
-  background: var(--gold);
-  border: 2px solid var(--border-gold);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 12px 40px;
+  color: var(--gold-light);
+  text-shadow: 0 2px 0 #2a1406;
+  background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 2px 0 var(--frame-line), inset 0 -2px 0 var(--frame-line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%, var(--notch) 50%);
   animation: banner-pop 1.9s var(--ease-out) forwards;
 }
+#turn-banner { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6)); }
 #turn-banner.subtle span {
-  font-size: 1rem;
-  color: var(--text);
-  background: var(--bg-medium);
-  border: 1px solid var(--border-gold);
+  font-size: 0.95rem;
+  color: var(--card-cream);
+  background: var(--grain), var(--in-window);
 }
 @keyframes banner-pop {
   0%   { opacity: 0; transform: scale(0.7) translateY(14px); }
@@ -2442,9 +2658,9 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   display: flex;
   flex-direction: column;
   text-align: left;
-  background: var(--bg-medium);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--r-lg);
+  background: var(--grain-soft), #2e1d11;
+  border: 2px solid var(--frame-line);
+  border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -2455,11 +2671,9 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   align-items: center;
   gap: 12px;
   padding: 11px 14px;
-  border-bottom: 1px solid rgba(106, 48, 16, 0.6);
+  border-bottom: 1px solid #3f2818;
 }
-.over-row.winner {
-  background: linear-gradient(90deg, rgba(251, 196, 2, 0.16), rgba(251, 196, 2, 0.03));
-}
+.over-row.winner { background: var(--grain), #4a3615; }
 /* Posto: tondo con bordo dorato, pieno per il vincitore */
 .over-place {
   flex: 0 0 auto;
@@ -2517,7 +2731,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   white-space: nowrap;
 }
 .over-table td { color: var(--text); font-variant-numeric: tabular-nums; }
-.over-table .winner { background: rgba(251, 196, 2, 0.08); }
+.over-table .winner { background: #3d2c12; }
 .over-table .ost-outcome td { color: var(--text-dim); font-size: 0.74rem; }
 .over-note { color: var(--gold-light); font-size: 0.9rem; }
 .over-note[hidden] { display: none; }
@@ -2569,15 +2783,15 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
     font-style: italic;
     text-align: center;
     color: var(--text);
-    background: var(--bg-dark) url('/assets/images/background.jpg') center center / cover no-repeat;
+    background: var(--grain-soft), var(--bg-table);
   }
 }
 
 @media (max-height: 700px) {
   /* schermi bassi: carte più compatte, ma non al punto da tagliare i nomi */
   :root {
-    --card-w-hand: 80px;
-    --card-h-hand: 120px;
+    --card-w-hand: 89px;
+    --card-h-hand: 134px;
     --card-w-sm: 56px;
     --card-h-sm: 86px;
   }
@@ -2623,18 +2837,15 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 12px calc(var(--sab) + 20px);
+  padding: 12px calc(var(--page-fw) + 12px) calc(var(--sab) + 20px);   /* + i lati della cornice di pagina */
 }
 
 /* Ogni sezione è un ripiano velato su cui le carte poggiano, col nome
    della sezione nella fascia ricavata in cima (come nel desktop) */
+/* Sezioni senza riquadro: solo il titolo e le carte */
 .cat-section {
-  background: rgba(40, 18, 0, 0.58);
-  border: 1px solid rgba(185, 138, 62, 0.35);
-  border-radius: var(--r-lg);
-  padding: 0 8px 8px;
+  padding: 0 0 8px;
   margin-top: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .cat-section:first-child { margin-top: 0; }
@@ -2712,7 +2923,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 12px calc(var(--sab) + 20px);
+  padding: 12px calc(var(--page-fw) + 12px) calc(var(--sab) + 20px);   /* + i lati della cornice di pagina */
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2734,21 +2945,23 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 }
 .bot-count-options {
   display: inline-flex;
-  border: 1px solid var(--border-gold);
-  border-radius: var(--r-md);
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   overflow: hidden;
 }
 .bot-count-btn {
   min-width: 44px;
   min-height: 40px;
-  background: var(--bg-medium);
+  background: none;
   color: var(--text);
-  border-right: 1px solid var(--border-gold);
+  border-right: 2px solid var(--frame-line);
   font-size: 1rem;
   font-weight: 700;
 }
 .bot-count-btn:last-child { border-right: none; }
-.bot-count-btn.selected { background: var(--gold); color: var(--bg-dark); }
+.bot-count-btn.selected { background: var(--grain), var(--plate-gold); color: #2a1604; box-shadow: var(--plate-shade); }
 .bot-count-hint { color: var(--text-dim); font-style: italic; font-size: 0.78rem; }
 
 .difficulty-card {
@@ -2825,7 +3038,7 @@ button.home-resume.menu-frame:active { --frame-fill: rgba(251, 196, 2, 0.2); }
 }
 /* Quasi pieno: sta sopra il tavolo; cornice un po' più grande della piccola
    dei menu, così il bordo è più spesso (più specifico di .menu-frame-small) */
-.tut-panel.menu-frame { --frame-fill: rgba(44, 24, 0, 0.96); --frame-size: 25px; }
+.tut-panel.menu-frame { --frame-size: 25px; }
 
 .tut-panel-progress {
   color: var(--text-faint);
@@ -2938,9 +3151,10 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 .bd-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bd-side {
   padding: 6px 8px;
-  border: 1px solid var(--border-gold);
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
 }
 .bd-title { color: var(--gold-light); font-weight: bold; font-size: 0.85rem; }
 .bd-sub { color: var(--text-faint); font-size: 0.7rem; line-height: 1.3; margin-bottom: 0.2rem; }
@@ -3130,78 +3344,76 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 }
 
 /* ═══════════════════════ CORNICE A BASTIONE ═══════════════════════ */
-/* Pannelli dei menu, come sul desktop: bordi dritti e angoli che sporgono a
-   punta. Il disegno è in assets/images/frames/ e si applica con border-image (lo
-   sfondo è il fill dell'SVG), così le punte restano della stessa misura a
-   ogni dimensione; --frame-size ne regola la scala. Il bordo visibile sta a
-   circa metà del bordo CSS: il padding va ridotto di conseguenza. Sta in
-   fondo al file per prevalere sugli stili dei pannelli. */
+/* Pannelli dei menu: una cornice da quadro come quella delle carte (facce
+   inclinate a tinta piena, grana, fili scuri) con agli angoli le punte del
+   bastione. Il bordo CSS (--frame-size, trasparente) tiene solo la misura.
+   Cornice e punte sono una sagoma sola, disegnata da ::before: clip-path
+   (rettangolo più punte), colore e grana sotto, veli delle facce e fili sopra
+   (--frame-facets, border-image: luce invertita come la cornice di pagina,
+   facce scure in alto e a sinistra), interno pieno nel padding. Colore della
+   cornice: --frame-color; interno: --frame-fill. Sta in fondo al file per
+   prevalere sugli stili dei pannelli. */
+:where(.menu-frame) {
+  --frame-color: var(--fr-back);
+  --frame-fill: var(--in-window);
+}
 .menu-frame {
-  --frame-normal: url('/assets/images/frames/bastione.svg');
-  --frame-hover:  url('/assets/images/frames/bastione-oro.svg');
-  --frame-img: var(--frame-normal);
-  --frame-fill: rgba(44, 24, 0, 0.8);
-  --u: calc(var(--frame-size, 24px) / 30);
+  --fw: calc(var(--frame-size, 24px) * 0.46);   /* spessore della cornice (= punta: vedi --frame-facets) */
+  --sp: calc(var(--frame-size, 24px) * 0.46);   /* punte: escono di --sp in diagonale */
+  --fd: calc(var(--frame-size, 24px) * 0.22);   /* rientro della cornice nel bordo */
   border: var(--frame-size, 24px) solid transparent;
-  border-image: var(--frame-img) 30 fill / var(--frame-size, 24px) stretch;
   border-radius: 0;
   background: none;
   box-shadow: none;
   position: relative;
   isolation: isolate;
-  transition: filter 0.15s;
 }
-/* Il marrone è un riempimento unico con la sagoma esatta della cornice
-   (rettangolo più punte, clip-path; --u = 1/30 del bordo, come le unità degli
-   SVG), steso fin quasi al centro del tratto dorato. Dentro l'immagine,
-   stirata a pezzi, la trasparenza lascerebbe righe più scure nei punti di
-   taglio; con più riempimenti affiancati (rettangolo + punte) resterebbe una
-   sottile giuntura chiara. */
+/* Spessori in pixel interi: con valori frazionari (24 × 0,46 = 11,04) gli
+   schermi ad alta densità arrotondano angoli e lati per conto loro e il
+   contorno si sfasa. Dove round() non c'è restano i valori esatti. */
+@supports (width: round(1.5px, 1px)) {
+  .menu-frame {
+    --fw: round(calc(var(--frame-size, 24px) * 0.46), 1px);
+    --sp: round(calc(var(--frame-size, 24px) * 0.46), 1px);
+    --fd: round(calc(var(--frame-size, 24px) * 0.22), 1px);
+  }
+}
 .menu-frame::before {
   content: '';
   position: absolute;
-  inset: calc(var(--frame-size, 24px) * -1);  /* tutto il box, bordo compreso */
   z-index: -1;
-  background: var(--frame-fill);
-  clip-path: var(--frame-clip);
   pointer-events: none;
-}
-.menu-frame-small {
-  --frame-size: 18px;
-  --frame-normal: url('/assets/images/frames/bastione-piccola.svg');
-  --frame-hover:  url('/assets/images/frames/bastione-piccola-oro.svg');
+  inset: calc(var(--fd) - var(--frame-size, 24px) - var(--sp));
+  border: calc(var(--sp) + var(--fw)) solid transparent;
+  border-image: var(--frame-facets) 20 / calc(var(--sp) + var(--fw)) stretch;
+  background:
+    var(--grain-soft-img) 0 0 / 384px padding-box,
+    linear-gradient(var(--frame-fill), var(--frame-fill)) padding-box,
+    var(--grain-img) 0 0 / 384px border-box,
+    linear-gradient(var(--frame-color), var(--frame-color)) border-box;
+  --s2: calc(var(--sp) * 2);
+  clip-path: polygon(var(--s2) var(--sp), calc(100% - var(--s2)) var(--sp), 100% 0,
+                     calc(100% - var(--sp)) var(--s2), calc(100% - var(--sp)) calc(100% - var(--s2)), 100% 100%,
+                     calc(100% - var(--s2)) calc(100% - var(--sp)), var(--s2) calc(100% - var(--sp)), 0 100%,
+                     var(--sp) calc(100% - var(--s2)), var(--sp) var(--s2), 0 0);
 }
 
-/* Sagoma del riempimento per ogni forma di cornice */
-.menu-frame { --frame-clip: polygon(calc(16.6 * var(--u)) calc(26 * var(--u)), calc(6 * var(--u)) calc(6 * var(--u)), calc(26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 6 * var(--u)) calc(6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(26 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 26 * var(--u)), calc(100% - 6 * var(--u)) calc(100% - 6 * var(--u)), calc(100% - 26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(6 * var(--u)) calc(100% - 6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 26 * var(--u))); }
-.menu-frame-small { --frame-clip: polygon(calc(16.6 * var(--u)) calc(24 * var(--u)), calc(12 * var(--u)) calc(12 * var(--u)), calc(24 * var(--u)) calc(16.6 * var(--u)), calc(100% - 24 * var(--u)) calc(16.6 * var(--u)), calc(100% - 12 * var(--u)) calc(12 * var(--u)), calc(100% - 16.6 * var(--u)) calc(24 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 24 * var(--u)), calc(100% - 12 * var(--u)) calc(100% - 12 * var(--u)), calc(100% - 24 * var(--u)) calc(100% - 16.6 * var(--u)), calc(24 * var(--u)) calc(100% - 16.6 * var(--u)), calc(12 * var(--u)) calc(100% - 12 * var(--u)), calc(16.6 * var(--u)) calc(100% - 24 * var(--u))); }
-.menu-frame-alto { --frame-clip: polygon(calc(16.6 * var(--u)) calc(26 * var(--u)), calc(6 * var(--u)) calc(6 * var(--u)), calc(26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 6 * var(--u)) calc(6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(26 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 16.6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 16.6 * var(--u))); }
-.menu-frame-basso { --frame-clip: polygon(calc(16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 26 * var(--u)), calc(100% - 6 * var(--u)) calc(100% - 6 * var(--u)), calc(100% - 26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(6 * var(--u)) calc(100% - 6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 26 * var(--u))); }
-.menu-frame-centro { --frame-clip: polygon(calc(16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 16.6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 16.6 * var(--u))); }
-.menu-frame-sinistra { --frame-clip: polygon(calc(16.6 * var(--u)) calc(26 * var(--u)), calc(6 * var(--u)) calc(6 * var(--u)), calc(26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 16.6 * var(--u)), calc(26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(6 * var(--u)) calc(100% - 6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 26 * var(--u))); }
-.menu-frame-destra { --frame-clip: polygon(calc(16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 6 * var(--u)) calc(6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(26 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 26 * var(--u)), calc(100% - 6 * var(--u)) calc(100% - 6 * var(--u)), calc(100% - 26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 16.6 * var(--u))); }
+.menu-frame-small { --frame-size: 18px; }
 
-/* Pannelli in pila (menu della home): le punte restano solo sui lati
-   liberi e i pannelli si avvicinano sovrapponendo i bordi trasparenti (il
-   tratto visibile sta a 16/30 del bordo CSS: 32/30 del bordo farebbero coincidere i
-   due tratti, +8px lasciano un po' di respiro tra un pannello e l'altro). */
-.menu-frame-alto   { --frame-normal: url('/assets/images/frames/bastione-alto.svg');   --frame-hover: url('/assets/images/frames/bastione-alto-oro.svg'); }
-.menu-frame-centro { --frame-normal: url('/assets/images/frames/bastione-centro.svg'); --frame-hover: url('/assets/images/frames/bastione-centro-oro.svg'); }
-.menu-frame-basso  { --frame-normal: url('/assets/images/frames/bastione-basso.svg');  --frame-hover: url('/assets/images/frames/bastione-basso-oro.svg'); }
+/* Pannelli in pila (home) o affiancati: si avvicinano sovrapponendo i bordi
+   trasparenti, finché tra una cornice e l'altra resta lo spazio di due punte */
 .menu-frame-centro,
-.menu-frame-basso  { margin-top: calc(var(--frame-size, 24px) * -1.0667 + 8px); }
+.menu-frame-basso  { margin-top: calc(var(--frame-size, 24px) * -0.44 + 28px); }
+.menu-frame-destra { margin-left: calc(var(--frame-size, 24px) * -0.44 + 28px); }
 
-/* Al tocco la cornice si fa d'oro */
+/* Pannelli cliccabili: al passaggio la cornice si fa d'oro */
+button.menu-frame,
+.menu-frame.clickable { cursor: pointer; }
 button.menu-frame:active,
-.menu-frame.menu-frame-gold {
-  --frame-img: var(--frame-hover);
-  --frame-fill: rgba(58, 34, 6, 0.8);
-}
-.difficulty-easy.menu-frame:active { --frame-img: url('/assets/images/frames/bastione-verde.svg'); }
-.difficulty-hard.menu-frame:active { --frame-img: url('/assets/images/frames/bastione-rosso.svg'); }
-button.menu-frame:active {
-  filter: drop-shadow(0 0 10px rgba(251, 196, 2, 0.35));
-}
+.menu-frame.clickable:active,
+.menu-frame.menu-frame-gold { --frame-color: var(--fr-gold); }
+.difficulty-easy.menu-frame:active { --frame-color: var(--fr-green); }
+.difficulty-hard.menu-frame:active { --frame-color: var(--fr-red); }
 
 /* Fregio sotto i titoli dei pannelli */
 .fregio::after {
@@ -3263,6 +3475,69 @@ body.dragging-card { user-select: none; -webkit-user-select: none; }
   background-color: rgba(251, 196, 2, 0.08);
 }
 
-/* Finestre di gioco con la cornice (dado): riempimento quasi pieno, stanno
-   sopra il tavolo */
-.menu-frame.frame-solid { --frame-fill: rgba(44, 24, 0, 0.96); }
+/* Barra d'intestazione delle schermate di menu = lato alto della cornice di pagina
+   (sotto di lei la cornice prosegue coi soli lati e le punte in basso:
+   --page-frame-open). A tutta larghezza; ai due capi le facce dei lati salgono
+   fino in cima e incontrano quella alta sulla diagonale angolo esterno →
+   angolo interno, come sulla carta. Fili con lo spessore di quelli della
+   cornice (--lw). Altezza fissa --page-head. */
+#multi-head,
+#bot-diff-head,
+#cat-head,
+#wait-head {
+  --lw: calc(var(--page-fw) * 0.11);
+  --cap: var(--page-fw) 100% no-repeat;
+  height: calc(var(--sat) + var(--page-head));
+  margin: 0;
+  padding: var(--sat) calc(var(--page-fw) + 9px) 0;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--facet-join) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) left top / var(--cap),
+    linear-gradient(to top left, transparent calc(50% - 0.5px), var(--facet-join) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) right top / var(--cap),
+    linear-gradient(to top right, var(--facet-right) 50%, var(--facet-bottom) 50%) left top / var(--cap),
+    linear-gradient(to top left, var(--facet-left) 50%, var(--facet-bottom) 50%) right top / var(--cap),
+    linear-gradient(var(--frame-line), var(--frame-line)) center bottom / calc(100% - 2 * var(--page-fw) + 2 * var(--lw)) var(--lw) no-repeat,
+    linear-gradient(var(--facet-bottom), var(--facet-bottom)) center / calc(100% - 2 * var(--page-fw)) 100% no-repeat,
+    var(--grain), var(--fr-back);
+  box-shadow: inset 0 var(--lw) 0 var(--frame-line), inset var(--lw) 0 0 var(--frame-line), inset calc(-1 * var(--lw)) 0 0 var(--frame-line);
+}
+#multi-head, #bot-diff-head, #cat-head, #wait-head { position: relative; }
+#cat-back { left: calc(var(--page-fw) + 9px); }
+.music-toggle.in-catalog-header { right: calc(var(--page-fw) + 9px); }
+/* Titolo al centro della pagina, non accanto al pulsante indietro */
+#multi-head .cat-title,
+#bot-diff-head .cat-title,
+#cat-head .cat-title,
+#wait-head .cat-title {
+  position: absolute;
+  left: 56px; right: 56px;
+  top: var(--sat);
+  height: var(--page-head);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ═══════════════════════ ANGOLI SMUSSATI ═══════════════════════ */
+/* Lastre e pozzetti con gli angoli smussati a ottagono, come sul desktop. Là
+   basta corner-shape: bevel, che Safari non ha (ripiega sugli angoli tondi):
+   qui la sagoma è un clip-path e il filo scuro un'immagine a ottagono in
+   border-image, che segue anche gli smussi. Smusso: --bc (8px se non detto).
+   Il colore del bordo (border-color) non conta più: il filo è nell'immagine. */
+.cta, .mbtn, .fld input:not(.switch), .timer-box, .wait-seat, .seat-add, .wait-diff,
+.opt-row, .wpick-row, .cardtext, .card-nav .nav-btn, .deck-row, .toast, #over-scores,
+.bot-count-options, .bd-side {
+  border-radius: 0;
+  clip-path: polygon(var(--bc, 8px) 0, calc(100% - var(--bc, 8px)) 0, 100% var(--bc, 8px),
+                     100% calc(100% - var(--bc, 8px)), calc(100% - var(--bc, 8px)) 100%,
+                     var(--bc, 8px) 100%, 0 calc(100% - var(--bc, 8px)), 0 var(--bc, 8px));
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='7,0 17,0 24,7 24,17 17,24 7,24 0,17 0,7' fill='none' stroke='%234a2c15' stroke-width='4'/%3E%3C/svg%3E") 7 / var(--bc, 8px);
+}
+.cta, .wait-diff { --bc: 9px; }
+#over-scores { --bc: 10px; }
+.card-nav .nav-btn { --bc: 12px; }   /* un ottagono */
+/* Campo di testo attivo: il filo d'oro dentro quello scuro */
+.fld input:not(.switch):focus { box-shadow: inset 0 0 0 2px var(--border-gold), inset 0 3px 0 var(--facet-bottom); }

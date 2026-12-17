@@ -53,7 +53,7 @@ const Board = (() => {
   SLOTS.forEach(k => { IDS[k] = IDS[k] || `q-${k.replace('_', '-')}`; });
 
   // Colori delle Regioni (centro e bordo della sfumatura): le mie più accese
-  // (e con alone e bordo d'oro), quelle degli altri più cupe
+  // (e con un alone caldo), quelle degli altri più cupe
   const PALETTE = {
     'vanguard':     ['#a33a22', '#742316'],
     'bastion':      ['#c3a279', '#937350'],
@@ -137,29 +137,47 @@ const Board = (() => {
 
   // Come roundedPath, ma con i lati frastagliati: punti ogni ~7 unità spostati a
   // caso (sempre gli stessi) di poco verso l'interno o l'esterno
+  // Sagoma dipinta: angoli appena smussati (raggio 4) e lati seghettati
+  // (jaggedEdge), come un bordo dipinto a mano. Stessa ricetta di _roughRect
+  // in desktop/renderer.js.
   function roughPath(pts, seed) {
     const rand = rng(seed);
+    // verso della sagoma: l'interno sta a sinistra o a destra dei lati
+    const area = pts.reduce((s, v, i) => { const q = pts[(i + 1) % pts.length]; return s + v[0] * q[1] - q[0] * v[1]; }, 0);
+    const inward = area > 0 ? 1 : -1;
     const corners = pts.map((v, i) => {
       const p = pts[(i + pts.length - 1) % pts.length], q = pts[(i + 1) % pts.length];
-      return [toward(v, p), v, toward(v, q)];
+      return [toward(v, p, 4), v, toward(v, q, 4)];
     });
     let d = '';
     corners.forEach(([a, v, b], i) => {
       d += `${i ? 'L' : 'M'}${f1(a[0])} ${f1(a[1])} Q${v[0]} ${v[1]} ${f1(b[0])} ${f1(b[1])} `;
-      const e = corners[(i + 1) % corners.length][0];
-      const dx = e[0] - b[0], dy = e[1] - b[1], len = Math.hypot(dx, dy);
-      const n = Math.max(1, Math.round(len / 7));
-      for (let j = 1; j < n; j++) {
-        const t = j / n, o = (rand() - 0.5) * 1.4;
-        d += `L${f1(b[0] + dx * t - dy / len * o)} ${f1(b[1] + dy * t + dx / len * o)} `;
-      }
+      d += jaggedEdge(b, corners[(i + 1) % corners.length][0], rand, inward);
     });
     return d + 'Z';
   }
 
-  function toward(v, p) {
+  // Lato seghettato da b a e: punti a passo irregolare (2,5–6,5), spostati di
+  // poco dal lato e ogni tanto scheggiati verso l'interno (inward: +1 o -1
+  // secondo il verso della sagoma), uniti da tratti dritti
+  function jaggedEdge(b, e, rand, inward) {
+    const dx = e[0] - b[0], dy = e[1] - b[1], len = Math.hypot(dx, dy);
+    const nx = -dy / len * inward, ny = dx / len * inward;
+    let d = '', t = 0;
+    for (;;) {
+      t += 2.5 + rand() * 4;
+      if (t > len - 2) break;
+      let o = (rand() - 0.5) * 1.8;
+      if (rand() < 0.07) o += 1.2 + rand() * 1.8;   // scheggiatura
+      const k = t / len;
+      d += `L${f1(b[0] + dx * k + nx * o)} ${f1(b[1] + dy * k + ny * o)} `;
+    }
+    return d;
+  }
+
+  function toward(v, p, r = R) {
     const dx = p[0] - v[0], dy = p[1] - v[1], len = Math.hypot(dx, dy);
-    const k = Math.min(R, len / 2) / len;
+    const k = Math.min(r, len / 2) / len;
     return [v[0] + dx * k, v[1] + dy * k];
   }
 
@@ -205,8 +223,13 @@ const Board = (() => {
     }).join('');
 
     const mine = k => k.startsWith('c_');
+    const paths = SLOTS.map((k, i) => roughPath(SHAPES[k].pts, 7000 + i));
     const regions = SLOTS.map((k, i) =>
-      `<path d="${roughPath(SHAPES[k].pts, 7000 + i)}" data-slot="${k}" fill="url(#ba-g-${k})"${mine(k) ? ' class="mine"' : ''}/>`).join('');
+      `<path d="${paths[i]}" data-slot="${k}" fill="url(#ba-g-${k})"${mine(k) ? ' class="mine"' : ''}/>`).join('');
+    // Grana delle carte sopra la pittura, ritagliata sulle Regioni: un'immagine
+    // (come --grain di mobile.css) e non un filtro, che Safari su iPhone
+    // disegnerebbe a bassa risoluzione
+    const clip = paths.map(d => `<path d="${d}"/>`).join('');
     const glow = SLOTS.filter(mine).map(k => `<path d="${roundedPath(SHAPES[k].pts)}"/>`).join('');
 
     return `<svg id="board-art" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
@@ -214,21 +237,20 @@ const Board = (() => {
         ${grads}
         <filter id="ba-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
         <filter id="ba-paint" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="11" result="noise"/>
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.04  0 0 0 0 0  0 0 0 0.8 -0.34" result="blots"/>
-          <feComposite in="blots" in2="SourceAlpha" operator="in" result="blotsIn"/>
-          <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="1" seed="5" result="grain"/>
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 0.92  0 0 0 0 0.78  0 0 0 0.16 -0.07" result="specks"/>
-          <feComposite in="specks" in2="SourceAlpha" operator="in" result="specksIn"/>
           <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="soft"/>
           <feComposite in="SourceAlpha" in2="soft" operator="out" result="rim"/>
           <feFlood flood-color="#1c0d03" flood-opacity="0.85"/>
           <feComposite in2="rim" operator="in" result="rimShade"/>
-          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="blotsIn"/><feMergeNode in="specksIn"/><feMergeNode in="rimShade"/></feMerge>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/></feMerge>
         </filter>
+        <pattern id="ba-grain" patternUnits="userSpaceOnUse" width="384" height="384">
+          <image href="/assets/images/ui/grain.png" width="384" height="384"/>
+        </pattern>
+        <clipPath id="ba-clip">${clip}</clipPath>
       </defs>
       <g class="ba-glow" filter="url(#ba-blur)">${glow}</g>
       <g class="ba-regions" filter="url(#ba-paint)">${regions}</g>
+      <rect class="ba-grain" width="${W}" height="${H}" fill="url(#ba-grain)" clip-path="url(#ba-clip)"/>
     </svg>`;
   }
 

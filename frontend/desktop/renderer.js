@@ -155,17 +155,16 @@ const Renderer = (() => {
   }
 
   // ---------------------------------------------------------------------------
-  // Regioni dipinte con i lati frastagliati, come le sagome del campo mobile
-  // (mobile/board.js → roughPath): sotto il contenuto di ogni Regione e tassello
-  // un livello (.rg-paint) con la pittura ritagliata su un rettangolo dagli
-  // angoli arrotondati, i cui lati ondeggiano di poco, e il suo contorno. Le
+  // Regioni dipinte con i lati seghettati, come le sagome del campo mobile
+  // (mobile/board.js → roughPath, stessa ricetta): sotto il contenuto di ogni
+  // Regione e tassello un livello (.rg-paint) con la pittura ritagliata su un
+  // rettangolo dagli angoli appena smussati e dai lati seghettati (passo
+  // irregolare, qualche scheggiatura verso l'interno), e il suo contorno. Le
   // Regioni si svuotano a ogni disegno: il livello si rimette dopo render() e
   // quando cambiano le misure (fitCards).
   // ---------------------------------------------------------------------------
 
-  const RG_RADIUS = 10;  // px, raggio degli angoli
-  const RG_STEP = 7;     // px tra due punti del lato
-  const RG_WOBBLE = 1.6; // px di oscillazione dei punti
+  const RG_RADIUS = 4;   // px, raggio degli angoli
   const RG_INSET = 1.4;  // px tra il bordo del riquadro e il lato medio
 
   function _roughRect(w, h, seed) {
@@ -181,15 +180,27 @@ const Renderer = (() => {
     let d = '';
     corners.forEach(([a, v, b], i) => {
       d += `${i ? 'L' : 'M'}${f1(a[0])} ${f1(a[1])} Q${v[0]} ${v[1]} ${f1(b[0])} ${f1(b[1])} `;
-      const e = corners[(i + 1) % 4][0];
-      const dx = e[0] - b[0], dy = e[1] - b[1], len = Math.hypot(dx, dy);
-      const n = Math.max(1, Math.round(len / RG_STEP));
-      for (let j = 1; j < n; j++) {
-        const t = j / n, o = (rand() - 0.5) * RG_WOBBLE;
-        d += `L${f1(b[0] + dx * t - dy / len * o)} ${f1(b[1] + dy * t + dx / len * o)} `;
-      }
+      d += _jaggedEdge(b, corners[(i + 1) % 4][0], rand, 1, f1);   // giro orario: l'interno sta a destra
     });
     return d + 'Z';
+  }
+
+  // Lato seghettato da b a e: punti a passo irregolare (2,5–6,5), spostati di
+  // poco dal lato e ogni tanto scheggiati verso l'interno (inward: +1 o -1
+  // secondo il verso della sagoma), uniti da tratti dritti
+  function _jaggedEdge(b, e, rand, inward, f1) {
+    const dx = e[0] - b[0], dy = e[1] - b[1], len = Math.hypot(dx, dy);
+    const nx = -dy / len * inward, ny = dx / len * inward;
+    let d = '', t = 0;
+    for (;;) {
+      t += 2.5 + rand() * 4;
+      if (t > len - 2) break;
+      let o = (rand() - 0.5) * 1.8;
+      if (rand() < 0.07) o += 1.2 + rand() * 1.8;   // scheggiatura
+      const k = t / len;
+      d += `L${f1(b[0] + dx * k + nx * o)} ${f1(b[1] + dy * k + ny * o)} `;
+    }
+    return d;
   }
 
   function paintRegions() {

@@ -42,6 +42,47 @@
   --hex-ink:    #5a2d06;
   --card-ink:   #171009;   /* fondo su cui sono renderizzati i PNG delle carte */
 
+  /* Grana delle carte (--grain-dark/--grain-light di card_factory/assets/card.html,
+     copiate identiche): granelli scuri e chiari sparsi su una tinta piena.
+     --grain è la coppia pronta: background: var(--grain), <colore>; */
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 1.1 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23k)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 1.1 0 0 -0.68'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)'/%3E%3C/svg%3E");
+  --grain: var(--grain-dark) 0 0 / 320px, var(--grain-light) 0 0 / 320px;
+  /* La stessa grana, a metà: per lo sfondo del tavolo e gli interni scuri */
+  --grain-dark-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 0.55 0 0 0 -0.3'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23k)'/%3E%3C/svg%3E");
+  --grain-light-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 0.45 0 0 -0.27'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)'/%3E%3C/svg%3E");
+  --grain-soft: var(--grain-dark-soft) 0 0 / 320px, var(--grain-light-soft) 0 0 / 320px;
+  /* Fondo del tavolo: marrone scuro pieno, appena più chiaro in alto al centro */
+  --bg-table: #25170d;   /* un marrone solo, uguale ovunque: con la sfumatura dall'alto il fondo dietro la mano era più scuro */
+  /* Facce della cornice delle carte (frameFacet di card.html): veli sopra il colore della
+     cornice, chiari verso la luce (in alto a sinistra), scuri dall'altra parte */
+  --facet-top:    rgba(255, 226, 186, 0.171);
+  --facet-left:   rgba(255, 226, 186, 0.124);
+  --facet-right:  rgba(14, 4, 0, 0.203);
+  --facet-bottom: rgba(14, 4, 0, 0.276);
+  --facet-join:   rgba(74, 44, 21, 0.55);
+  --frame-line:   #4a2c15;   /* FRAME_LINE delle carte: fili di contorno */
+  /* Colori delle cornici: quelli delle carte (dorso, Guerrieri, Costruzioni) e l'oro
+     dello stato acceso */
+  --fr-back:  #76391f;
+  --fr-red:   #7a0000;
+  --fr-green: #245e33;
+  --fr-gold:  #a8741f;
+  /* Interno delle cornici: la finestra delle illustrazioni delle carte */
+  --in-window: #4b3121;
+  /* Lastre dei pulsanti: smusso chiaro in alto, scuro in basso */
+  --plate-shade: inset 0 2px 0 var(--facet-top), inset 0 -3px 0 var(--facet-bottom);
+  --plate-gold: #dfaa1c;   /* oro delle lastre: un po' più spento di --gold */
+  /* Cornice di pagina (body::after): come la cornice delle carte, con le punte ripiegate
+     agli angoli interni (innerSpike di card.html); SVG a 9 parti, angolo 30, spessore 10 */
+  --page-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='4' result='n1'/%3E%3CfeColorMatrix in='n1' values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 1.1 0 0 0 -0.62'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='9' result='n2'/%3E%3CfeColorMatrix in='n2' values='0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 1.1 0 0 -0.68'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='l'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='d'/%3E%3CfeMergeNode in='l'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Crect x='0' y='14.24' width='100%25' height='3.52' fill='%234a2c15'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-17.76' width='100%25' height='3.52' fill='%234a2c15'/%3E%3C/svg%3E%3Crect x='0' y='0' width='16' height='100%25' fill='%23612e19'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-16' y='0' width='16' height='100%25' fill='%23874e32'/%3E%3C/svg%3E%3Crect x='0' y='0' width='100%25' height='16' fill='%23592a16'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-16' width='100%25' height='16' fill='%238d563a'/%3E%3C/svg%3E%3Crect x='14.24' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-17.76' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 32,0 32,-16 16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 16,-16 16,-32 0,-32' fill='%23612e19'/%3E%3Cpolygon points='16,-16 32,-16 45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='16,-16 45.76,-45.76 16,-32' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -32,0 -32,-16 -16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 -16,-16 -16,-32 0,-32' fill='%23874e32'/%3E%3Cpolygon points='-16,-16 -32,-16 -45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='-16,-16 -45.76,-45.76 -16,-32' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cpolygon points='0,0 32,0 32,16 16,16' fill='%23592a16'/%3E%3Cpolygon points='0,0 16,16 16,32 0,32' fill='%23612e19'/%3E%3Cpolygon points='16,16 32,16 45.76,45.76' fill='%23592a16'/%3E%3Cpolygon points='16,16 45.76,45.76 16,32' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cpolygon points='0,0 -32,0 -32,16 -16,16' fill='%23592a16'/%3E%3Cpolygon points='0,0 -16,16 -16,32 0,32' fill='%23874e32'/%3E%3Cpolygon points='-16,16 -32,16 -45.76,45.76' fill='%23592a16'/%3E%3Cpolygon points='-16,16 -45.76,45.76 -16,32' fill='%23874e32'/%3E%3C/svg%3E%3C/g%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='16' y1='-16' x2='45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='32,-16 45.76,-45.76 16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='-16' y1='-16' x2='-45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='-32,-16 -45.76,-45.76 -16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='16' y2='16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='16' y1='16' x2='45.76' y2='45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='32,16 45.76,45.76 16,32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-16' y2='16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='-16' y1='16' x2='-45.76' y2='45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='-32,16 -45.76,45.76 -16,32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='0' y1='0' x2='100%25' y2='0' stroke='%234a2c15' stroke-width='3.52'/%3E%3C/svg%3E");
+  --page-frame-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='4' result='n1'/%3E%3CfeColorMatrix in='n1' values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 1.1 0 0 0 -0.62'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='9' result='n2'/%3E%3CfeColorMatrix in='n2' values='0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 1.1 0 0 -0.68'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='l'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='d'/%3E%3CfeMergeNode in='l'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-17.76' width='100%25' height='3.52' fill='%234a2c15'/%3E%3C/svg%3E%3Crect x='0' y='0' width='16' height='100%25' fill='%23612e19'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-16' y='0' width='16' height='100%25' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-16' width='100%25' height='16' fill='%238d563a'/%3E%3C/svg%3E%3Crect x='14.24' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-17.76' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 32,0 32,-16 16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 16,-16 16,-32 0,-32' fill='%23612e19'/%3E%3Cpolygon points='16,-16 32,-16 45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='16,-16 45.76,-45.76 16,-32' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -32,0 -32,-16 -16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 -16,-16 -16,-32 0,-32' fill='%23874e32'/%3E%3Cpolygon points='-16,-16 -32,-16 -45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='-16,-16 -45.76,-45.76 -16,-32' fill='%23874e32'/%3E%3C/svg%3E%3C/g%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='16' y1='-16' x2='45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='32,-16 45.76,-45.76 16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='-16' y1='-16' x2='-45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='-32,-16 -45.76,-45.76 -16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3C/svg%3E");
+  --page-fw: 16px;   /* spessore della cornice di pagina */
+  --page-head: 60px;   /* altezza delle barre d'intestazione dei menu (lato alto della cornice) */
+  /* Veli e fili della cornice dei pannelli (.menu-frame::before, border-image):
+     facce chiare verso la luce, scure dall'altra parte, giunture, contorno */
+  --frame-facets: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42' viewBox='0 0 42 42'%3E%3Cpolygon points='0,0 42,0 22,20 20,20' fill='%230e0400' fill-opacity='0.276'/%3E%3Cpolygon points='42,0 42,42 22,22 22,20' fill='%23ffe2ba' fill-opacity='0.124'/%3E%3Cpolygon points='42,42 0,42 20,22 22,22' fill='%23ffe2ba' fill-opacity='0.171'/%3E%3Cpolygon points='0,42 0,0 20,20 20,22' fill='%230e0400' fill-opacity='0.203'/%3E%3Cg stroke='%234a2c15' stroke-opacity='.55' stroke-width='1'%3E%3Cline x1='0' y1='0' x2='20' y2='20'/%3E%3Cline x1='42' y1='0' x2='22' y2='20'/%3E%3Cline x1='42' y1='42' x2='22' y2='22'/%3E%3Cline x1='0' y1='42' x2='20' y2='22'/%3E%3C/g%3E%3Cpolygon points='20,10 22,10 42,0 32,20 32,22 42,42 22,32 20,32 0,42 10,22 10,20 0,0' fill='none' stroke='%234a2c15' stroke-width='2.6' stroke-linejoin='miter' stroke-miterlimit='6'/%3E%3Crect x='20' y='20' width='2' height='2' fill='none' stroke='%234a2c15' stroke-width='2.6'/%3E%3C/svg%3E");
+
   /* Regioni dipinte come il campo del client mobile (PALETTE in mobile/board.js):
      centro e bordo della sfumatura; le mie più accese, quelle degli avversari più cupe */
   --rg-vanguard:     #a33a22;  --rg-vanguard-edge:     #742316;
@@ -50,10 +91,7 @@
   --rg-opp-vanguard: #64221a;  --rg-opp-vanguard-edge: #451610;
   --rg-opp-bastion:  #6a5545;  --rg-opp-bastion-edge:  #4c3b2f;
   --rg-opp-village:  #2e442c;  --rg-opp-village-edge:  #1e2f1e;
-  /* La grana della pittura (filtro ba-paint di board.js), in due tessere:
-     macchie scure larghe e puntini chiari fitti, appena percettibili */
-  --rg-blots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.022' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0 0 0 0 0.8 -0.34'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23b)'/%3E%3C/svg%3E");
-  --rg-specks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.92 0 0 0 0 0.78 0 0 0 0.16 -0.07'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+
 
   /* Colori dei giocatori nella cronaca e nel riepilogo, per posto al tavolo */
   --seat-0: #fbc402;
@@ -83,19 +121,48 @@ body {
 }
 
 /* Sfondo su layer fisso: background-attachment:fixed non funziona su iOS Safari
-   e lascerebbe lo sfondo troncato in basso su schermi touch. */
+   e lascerebbe lo sfondo troncato in basso su schermi touch. Tinta unita con
+   la grana delle carte (niente foto: sgranava sugli schermi fitti). */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--bg-dark) url('/assets/images/background.jpg') center center / cover no-repeat;
+  background: var(--grain-soft), var(--bg-table);
 }
 
 /* ==================== SCHERMATE ==================== */
 
 .screen { display: none; }
 .screen.active { display: block; }
+
+/* Cornice di pagina: le schermate sono chiuse in una cornice come quella delle
+   carte (colore del dorso, grana, facce, fili, punte ripiegate agli angoli),
+   con la luce invertita: facce scure in alto e a sinistra. Un solo SVG a tutto
+   schermo (--page-frame, misure in px: se cambia --page-fw va rigenerato).
+   Nelle schermate con la barra in alto e in partita senza lato alto
+   (--page-frame-open): nei menu parte da sotto la barra, che ne è il lato
+   alto; in partita la barra di gioco la copre all'inizio. Lì le punte sono
+   solo in basso. Le schermate tengono un margine
+   trasparente --page-fw per non finire sotto la cornice. */
+#screen-splash.active, #screen-lobby.active { border: var(--page-fw) solid transparent; }
+#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficulty.active, #screen-waiting.active { border: 0 solid transparent; border-bottom-width: var(--page-fw); }
+body:has(#screen-splash.active, #screen-lobby.active)::after,
+body:has(#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficulty.active, #screen-waiting.active)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  /* un unico SVG a tutto schermo (sfondo 100% × 100%, misure in px): angoli
+     e lati non sono pezzi separati, quindi non si sfasano a nessuna densità
+     di schermo; niente clip-path, che alcune schede video ridisegnano male */
+  background: var(--page-frame) 0 0 / 100% 100% no-repeat;
+}
+body:has(#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficulty.active, #screen-waiting.active)::after {
+  top: var(--page-head);   /* la cornice parte da sotto la barra, senza lato alto */
+  background-image: var(--page-frame-open);
+}
 
 /* ==================== SCINTILLE DI FORGIA ==================== */
 
@@ -108,25 +175,43 @@ body::before {
 
 /* ==================== MUSICA ==================== */
 
+/* Ottagono regolare a lastra piena, uguale ovunque (pagina, barre,
+   cronaca): grana, smusso chiaro sopra e scuro sotto. Il filo scuro è il fondo
+   del pulsante, la lastra (::before) sta 2px più dentro con la stessa sagoma.
+   Cambia solo la misura (--h), alta come i pulsanti accanto. */
 .music-toggle {
+  --h: 38px;
+  --c: calc(var(--h) * 0.29);
   position: fixed;
-  top: 12px;
-  right: 12px;
+  top: calc(var(--page-fw) * 3);   /* fuori dalle punte della cornice di pagina */
+  right: calc(var(--page-fw) * 3);
   z-index: 400;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--border-gold);
-  background: var(--bg-medium);
+  isolation: isolate;
+  width: var(--h);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--frame-line);
   color: var(--gold-light);
   font-size: 1.1rem;
   line-height: 1;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.7;
-  transition: opacity 0.2s, transform 0.2s;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)),
+                     calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.music-toggle::before {
+  --d: calc(var(--c) - 0.83px);
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--grain), #5b3f2b;
+  box-shadow: var(--plate-shade);
+  clip-path: polygon(var(--d) 0, calc(100% - var(--d)) 0, 100% var(--d), 100% calc(100% - var(--d)),
+                     calc(100% - var(--d)) 100%, var(--d) 100%, 0 calc(100% - var(--d)), 0 var(--d));
 }
 .music-toggle:hover { opacity: 1; transform: scale(1.08); }
 .music-toggle.muted { color: var(--brown-light); }
@@ -134,12 +219,11 @@ body::before {
 
 /* In partita il pulsante si inserisce nella barra dell'header, a destra di "Abbandona" */
 .music-toggle.in-header {
-  position: static;
+  position: relative;
+  inset: auto;
   z-index: auto;
-  width: 28px;
-  height: 28px;
-  font-size: 0.85rem;
-  opacity: 0.85;
+  --h: 32px;
+  font-size: 0.9rem;
 }
 
 /* Nel catalogo si inserisce nella barra del titolo, speculare al pulsante "Indietro" */
@@ -150,21 +234,18 @@ body::before {
   left: auto;
   transform: translateY(-50%);
   z-index: auto;
-  width: 32px;
-  height: 32px;
+  --h: 32px;
   font-size: 0.9rem;
-  opacity: 0.85;
 }
 .music-toggle.in-catalog-header:hover { transform: translateY(-50%) scale(1.08); }
 
 /* Con la cronaca aperta si inserisce nella sua intestazione, accanto alla ✕ */
 .music-toggle.in-chronicle {
-  position: static;
+  position: relative;
+  inset: auto;
   z-index: auto;
-  width: 28px;
-  height: 28px;
+  --h: 30px;
   font-size: 0.85rem;
-  opacity: 0.85;
 }
 
 /* ==================== LOBBY ==================== */
@@ -179,7 +260,7 @@ body::before {
 .lobby-container {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  min-height: calc(100vh - 2 * var(--page-fw));   /* dentro il bordo della cornice di pagina: la home non scorre */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -196,7 +277,7 @@ body::before {
 #screen-splash { position: relative; overflow: hidden; }
 
 .splash-container {
-  min-height: 100vh;
+  min-height: calc(100vh - 2 * var(--page-fw));   /* dentro il bordo della cornice di pagina */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -249,105 +330,80 @@ body::before {
 }
 .lobby-container.reveal .home-modes  { animation: lobby-reveal 0.5s ease both 0.34s; }
 
-/* Partita in corso salvata nel browser: prima voce del menu (.home-mode),
-   con cornice d'oro e fondo giallo trasparente. I selettori doppi scavalcano
-   le regole di .menu-frame, che stanno in fondo al file. */
-.home-resume.menu-frame {
-  --frame-img: var(--frame-hover);
-  --frame-fill: rgba(251, 196, 2, 0.12);
-}
-button.home-resume.menu-frame:hover { --frame-fill: rgba(251, 196, 2, 0.2); }
-.home-resume .home-mode-title { color: var(--gold-light); }
-
 /* ==================== HOME ==================== */
 
-/* Le tre voci (Gioca, Tutorial, Catalogo): banner orizzontali uno sotto
-   l'altro, con il titolo a sinistra e un personaggio a destra che poggia sul
-   bordo inferiore */
+/* Le voci della home sono carte del gioco, aperte a ventaglio come una mano.
+   Sono minicarte (.mc-*, le stesse delle carte in mano: colore del tipo, nome,
+   riga sotto il nome, illustrazione, pergamena) con la cornice di cardart.js
+   (CardArt.decorateHome) e la descrizione (.hc-text) al posto della fascia
+   delle Caratteristiche. Misure in cqw della carta, come le minicarte; la
+   larghezza (--w) segue l'altezza dello schermo, così la home non scorre.
+   Le carte a destra coprono appena il bordo di quelle a sinistra, fuori dal
+   testo; quella sotto il puntatore sale. */
 .home-modes {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  width: min(100%, 620px);
-  /* Altezza dei banner: segue quella della finestra, così 3 o 4 voci più il
-     logo stanno nello schermo. Le figure si scalano con lo spazio verticale
-     utile (altezza - 44px: contenuto più il margine sotto), che a 172px vale
-     256 unità di --art-u = 0.5px, la scala di riferimento. */
-  --mode-h: clamp(124px, 16.5vh, 172px);
-  --art-u: calc((var(--mode-h) - 44px) / 256);
-}
-
-.home-mode {
-  width: 100%;
-  height: var(--mode-h);
-  display: flex;
-  align-items: stretch;
-  padding: 0;
-  font-family: inherit;
-}
-
-/* Titolo e descrizione, a sinistra */
-.home-mode-text {
-  flex: 1;
-  align-self: center;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding-left: 1.6rem;
-  text-align: left;
-}
-.home-mode-title {
-  color: var(--card-cream);
-  font-size: 1.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-}
-.home-mode-desc {
-  color: var(--text-dim);
-  font-size: 0.92rem;
-  line-height: 1.4;
-}
-
-/* Illustrazione: le figure sono ritagliate sul contenuto in assets/images/home/ e
-   vengono tutte dalla stessa tela delle carte, dove le teste hanno già misure
-   coerenti: si scalano quindi con lo stesso fattore (altezza = altezza del
-   PNG × --art-u), non alla stessa altezza. Orfeo è ridotto del 10%
-   perché l'elmo è più grande di una testa. Poggiano sul bordo visibile della
-   cornice (margine negativo: il contenuto può invadere l'area del
-   border-image) e sono centrate sul busto, cioè sul punto medio dei pixel
-   della riga più bassa della figura: il translateX è quello scarto, in % della
-   larghezza. */
-.home-mode-art {
-  flex: 0 0 210px;
+  --w: min(320px, 34vh);
   display: flex;
   justify-content: center;
-  align-items: flex-end;
-  /* fino al tratto dorato (14/30 del bordo oltre l'area del contenuto): senza
-     questo restano pixel vuoti sotto la figura */
-  margin-bottom: calc(var(--frame-size, 28px) * -14 / 30 + 1px);
+  align-items: flex-start;
+  padding: calc(var(--w) * 0.1) 0 calc(var(--w) * 0.14);
+}
+.home-modes:has(> .home-resume:not(.hidden)) {
+  --w: min(280px, 30vh);
+}
+.home-card {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  aspect-ratio: 280 / 400;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--w) * 0.057);
+  background: var(--mc-frame);
+  box-shadow: inset 0 0 0 max(1px, calc(var(--w) * 0.0045)) #4a2c15, 0 12px 26px rgba(0, 0, 0, 0.55);
+  container-type: inline-size;
   overflow: hidden;
-  opacity: 0.85;
-  transition: opacity 0.2s ease;
+  font-family: 'Caudex', Georgia, serif;
+  cursor: pointer;
+  rotate: var(--rot, 0deg);
+  translate: 0 var(--dy, 0px);
+  transform-origin: 50% 120%;
+  transition: translate 0.2s ease, filter 0.2s ease;
 }
-.home-mode:hover .home-mode-art { opacity: 1; }
-
-.home-mode-art img { display: block; flex: 0 0 auto; }
-.art-patrizio { height: calc(269 * var(--art-u)); transform: translate(-10.2%, calc(20 * var(--art-u))); }  /* abbassato: le orecchie toccherebbero il bordo superiore */
-.art-faust    { height: calc(230 * var(--art-u)); transform: translateX(0.6%); }
-.art-orfeo    { height: calc(295 * var(--art-u) * 0.9); transform: translateX(-13.1%); }
-/* Evelyn (Tutorial): capelli e vento escono dal riquadro dell'illustrazione
-   (overflow visibile, sotto il testo) per non essere tagliati. */
-#btn-tutorial .home-mode-art { overflow: visible; min-width: 0; }  /* min-width: senza, il riquadro si allargherebbe alla figura */
-#btn-tutorial .home-mode-text { position: relative; z-index: 1; }
-.art-evelyn { height: calc(219 * var(--art-u)); transform: translateX(-0.4%); }
-/* Riprendi: la figura è eterea, tinta d'oro tenue e semitrasparente come il banner */
-.home-resume .home-mode-art img {
-  filter: grayscale(1) contrast(0.5) brightness(1.35) sepia(0.6) hue-rotate(12deg) saturate(1.6)
-          drop-shadow(0 0 6px rgba(251, 196, 2, 0.4));
-  opacity: 0.55;
+.home-card + .home-card { margin-left: calc(var(--w) * -0.06); }
+.home-modes:has(> .home-resume:not(.hidden)) .home-card + .home-card { margin-left: calc(var(--w) * -0.06); }
+.home-resume.hidden + .home-card { margin-left: 0; }
+.home-card:hover,
+.home-card:focus-visible {
+  /* sale tenendo l'inclinazione, come le carte in mano */
+  translate: 0 calc(var(--dy, 0px) - var(--w) * 0.08);
+  filter: brightness(1.06);
+  z-index: 2;
 }
+/* Ventaglio: tre carte, o quattro con Riprendi */
+#btn-mode-play { --rot: -9deg; --dy: calc(var(--w) * 0.07); }
+#btn-tutorial  { --rot: 0deg;  --dy: 0px; }
+#btn-catalog   { --rot: 9deg;  --dy: calc(var(--w) * 0.07); }
+.home-modes:has(> .home-resume:not(.hidden)) #btn-resume    { --rot: -13deg; --dy: calc(var(--w) * 0.13); }
+.home-modes:has(> .home-resume:not(.hidden)) #btn-mode-play { --rot: -4.5deg; --dy: calc(var(--w) * 0.02); }
+.home-modes:has(> .home-resume:not(.hidden)) #btn-tutorial  { --rot: 4.5deg;  --dy: calc(var(--w) * 0.02); }
+.home-modes:has(> .home-resume:not(.hidden)) #btn-catalog   { --rot: 13deg;  --dy: calc(var(--w) * 0.13); }
+/* Nomi corti: più grandi di quelli delle carte (7cqw, tarati su KAISER JOSEPH) */
+.home-card .mc-name > span { font-size: 9cqw; }
+.home-card .mc-school { font-size: 6.4cqw; }
+.hc-text {
+  left: 10%; right: 10%; top: 63%; bottom: 8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 6.4cqw;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2e1a0c;
+}
+/* Riprendi: cornice d'oro, illustrazione seppia */
+.home-card.home-resume { --mc-frame: #a8741f; }   /* doppia classe: .mc, più in basso, lo coprirebbe */
+.home-resume .mc-illus img { filter: sepia(0.7) saturate(1.2) brightness(1.05); }
 
 /* ==================== MULTIGIOCATORE ==================== */
 
@@ -414,9 +470,14 @@ button.home-resume.menu-frame:hover { --frame-fill: rgba(251, 196, 2, 0.2); }
   gap: 0.75rem;
   min-height: 2.3rem;  /* come il campo del nome (input[type="text"]) */
   padding: 0 0.7rem;
-  background: var(--bg-dark);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  /* Pozzetto: incassato nel pannello (ombra in alto, luce in basso), pieno e
+     con la grana, angoli smussati come le lastre (corner-shape: bevel; dove non
+     c'è restano appena tondi) */
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  corner-shape: bevel;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   transition: border-color 0.2s;
 }
 .timer-box.on { border-color: var(--border-gold); }
@@ -503,9 +564,14 @@ label, .lbl {
 
 input[type="text"],
 input[type="number"] {
-  background: var(--bg-dark);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  /* Pozzetto: incassato nel pannello (ombra in alto, luce in basso), pieno e
+     con la grana, angoli smussati come le lastre (corner-shape: bevel; dove non
+     c'è restano appena tondi) */
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  corner-shape: bevel;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   color: var(--text);
   padding: 0.5rem 0.7rem;
   font-size: 1rem;
@@ -513,16 +579,11 @@ input[type="number"] {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-input:hover {
-  border-color: var(--border-gold);
-  box-shadow: 0 0 10px rgba(251, 196, 2, 0.15);
-}
-
-input:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 12px rgba(251, 196, 2, 0.3);
-}
+input[type="text"]:hover,
+input[type="number"]:hover { border-color: #6e4320; }
+input:focus { outline: none; }
+input[type="text"]:focus,
+input[type="number"]:focus { border-color: var(--border-gold); }
 
 /* ==================== SALA D'ATTESA ==================== */
 
@@ -588,10 +649,12 @@ input:focus {
   gap: 0.8rem;
   height: 3.1rem;
   padding: 0 0.55rem 0 0.6rem;
-  background: rgba(26, 12, 0, 0.55);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--seat-color);
-  border-radius: 4px;
+  /* Pozzetto pieno e incassato, come i campi di testo */
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  corner-shape: bevel;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
 }
 .wait-seat.seat-enter { animation: seat-in 0.35s ease both; }
 @keyframes seat-in {
@@ -635,66 +698,65 @@ input:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* TU / BOT: solo la scritta nel colore del posto, come sul mobile */
 .seat-tag {
   flex: none;
-  padding: 0.12rem 0.45rem;
-  border: 1px solid rgba(251, 196, 2, 0.55);
-  border-radius: 3px;
   color: var(--gold-light);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
 }
-.wait-seat .seat-tag { border-color: var(--seat-color); color: var(--seat-color); }
+.wait-seat .seat-tag { color: var(--seat-color); }
 
 .seat-tools {
   display: flex;
   gap: 0.25rem;
-  opacity: 0.45;
-  transition: opacity 0.2s;
 }
-.wait-seat:hover .seat-tools,
-.seat-tools:focus-within { opacity: 1; }
 .seat-btn {
-  background: rgba(26, 12, 0, 0.6);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text);
-  width: 1.75rem;
-  height: 1.75rem;
-  cursor: pointer;
-  font-size: 0.75rem;
+  /* Solo il simbolo d'oro, senza lastra: come le frecce del timer del turno */
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--gold);
   font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color 0.15s;
 }
-.seat-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-light); }
-.seat-btn:disabled { opacity: 0.3; cursor: default; }
+.seat-btn:hover:not(:disabled) { color: var(--gold-light); }
+.seat-btn:disabled { color: #5e4426; cursor: default; }   /* spento: più cupo, non trasparente */
 
 /* Posto libero: esagono vuoto e filetto sottile, senza barra colorata */
+/* Posto libero: pozzetto più scuro, esagono vuoto */
 .wait-seat.empty {
-  background: none;
-  border: 1px solid rgba(160, 104, 32, 0.35);
+  background: var(--grain-soft), #1c120a;
 }
-.wait-seat.empty .seat-hex { background: rgba(160, 104, 32, 0.6); color: rgba(209, 169, 74, 0.7); }
+.wait-seat.empty .seat-hex { background: #6e4a1c; color: #8f7240; }
 .wait-seat.empty .seat-hex::before { background: var(--bg-dark); }
-.wait-seat.empty .seat-name { color: var(--text-dim); font-style: italic; opacity: 0.7; }
+.wait-seat.empty .seat-name { color: #8f7a5c; font-style: italic; }
 .seat-add {
   flex: none;
+  --bt: #5b3f2b;
+  --bt-ink: var(--gold-light);
   padding: 0.35rem 0.8rem;
-  background: transparent;
-  border: 1px solid var(--border-gold);
-  border-radius: 4px;
-  color: var(--gold-light);
+  background: var(--grain), var(--bt);
+  border: 2px solid var(--frame-line);
+  border-radius: 7px;
+  corner-shape: bevel;
+  box-shadow: var(--plate-shade);
+  color: var(--bt-ink);
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition: filter 0.2s;
 }
-.seat-add:hover {
-  background: rgba(251, 196, 2, 0.12);
-  border-color: var(--gold);
-  box-shadow: 0 0 12px rgba(251, 196, 2, 0.25);
-}
+.seat-add:hover { filter: brightness(1.15); }
 
 /* Difficoltà dei Bot: etichetta e scelta centrate sotto i posti */
 .wait-botdiff {
@@ -711,13 +773,18 @@ input:focus {
 }
 .wait-diff {
   display: inline-flex;
-  border: 1px solid var(--border-gold);
-  border-radius: 5px;
+  border-radius: 8px;
+  /* Pozzetto come i campi di testo (pieno, incassato, angoli smussati); il
+     livello scelto è una lastra d'oro dentro */
+  background: var(--grain-soft), #22150c;
+  border: 2px solid var(--frame-line);
+  corner-shape: bevel;
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   overflow: hidden;
 }
 .wait-diff-btn {
   padding: 0.4rem 1.1rem;
-  background: rgba(26, 12, 0, 0.5);
+  background: none;
   border: none;
   color: var(--text-dim);
   font-family: inherit;
@@ -725,9 +792,9 @@ input:focus {
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.wait-diff-btn + .wait-diff-btn { border-left: 1px solid var(--border); }
-.wait-diff-btn:hover:not(.on) { background: rgba(251, 196, 2, 0.1); color: var(--gold-light); }
-.wait-diff-btn.on { background: var(--gold); color: var(--bg-dark); font-weight: 700; }
+.wait-diff-btn + .wait-diff-btn { border-left: 2px solid var(--frame-line); }
+.wait-diff-btn:hover:not(.on) { color: var(--gold-light); }
+.wait-diff-btn.on { background: var(--grain), var(--plate-gold); color: #2a1604; font-weight: 700; box-shadow: var(--plate-shade); }
 
 .wait-start {
   width: 100%;
@@ -740,10 +807,19 @@ input:focus {
 
 /* ==================== PULSANTI ==================== */
 
+/* Lastra piena: grana sul colore (--bt), filo scuro, smusso chiaro sopra e
+   scuro sotto, angoli smussati (corner-shape: bevel; dove non c'è restano
+   appena tondi). Le varianti cambiano solo --bt e --bt-ink. */
 .btn {
+  --bt: #5b3f2b;
+  --bt-ink: var(--card-cream);
   padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 4px;
+  background: var(--grain), var(--bt);
+  color: var(--bt-ink);
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  corner-shape: bevel;
+  box-shadow: var(--plate-shade);
   font-family: inherit;
   font-size: 0.95rem;
   cursor: pointer;
@@ -752,7 +828,7 @@ input:focus {
 
 .btn:hover { filter: brightness(1.15); }
 .btn:active { transform: scale(0.97); }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn:disabled { --bt: #3a281c; --bt-ink: var(--text-dim); filter: none; cursor: not-allowed; }   /* spento: pieno, non trasparente */
 
 /* Nei menu (non in partita) i pulsanti si accendono anche con un bagliore */
 #screen-splash .btn:hover,
@@ -760,41 +836,34 @@ input:focus {
 #screen-waiting .btn:hover,
 #screen-gameover .btn:hover,
 #screen-catalog .btn:hover {
-  box-shadow: 0 0 16px rgba(251, 196, 2, 0.35);
+  box-shadow: var(--plate-shade), 0 0 14px rgba(251, 196, 2, 0.3);
 }
 
-.btn-primary   { background: var(--gold);        color: var(--bg-dark); font-weight: bold; }
-.btn-secondary { background: var(--bg-light);     color: var(--text);   border: 1px solid var(--border); }
-.btn-danger    { background: var(--red);           color: #fff; }
-.btn-warning   { background: #8a5a20;              color: #fff; }
+.btn-primary   { --bt: var(--plate-gold); --bt-ink: #2a1604; font-weight: bold; }
+.btn-secondary { --bt: #5b3f2b; }
+.btn-danger    { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+.btn-warning   { --bt: #8a5a20; --bt-ink: #fff3dc; }
 .btn-small     { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
 
-.btn-abandon {
-  background: transparent;
-  border: 1px solid rgba(176, 48, 48, 0.6);
-  color: #e05050;
-}
-.btn-abandon:hover { background: rgba(176, 48, 48, 0.2); filter: none; }
-
-.btn-chronicle {
-  background: transparent;
-  border: 1px solid var(--border-gold);
-  color: var(--gold-light);
-}
-.btn-chronicle:hover { background: rgba(251, 196, 2, 0.12); filter: none; }
+.btn-abandon   { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+.btn-chronicle { --bt: #5b3f2b; }
 
 /* ==================== HEADER GIOCO ==================== */
 
+/* Stesso materiale della barra dei menu (faccia scura della cornice su
+   terracotta con la grana, filo scuro sotto), ma senza la cornice ai lati */
 #game-header {
-  background: rgba(50, 22, 4, 0.88);
-  border-bottom: 1px solid rgba(160, 104, 32, 0.5);
+  --lw: calc(var(--page-fw) * 0.11);
+  background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
+  box-shadow: inset 0 calc(-1 * var(--lw)) 0 var(--frame-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 1.4rem;
+  padding: 0.65rem calc(var(--page-fw) + 1.4rem);
+  margin: 0 calc(-1 * var(--page-fw));   /* a tutta larghezza */
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 125;
 }
 
 .header-left, .header-right {
@@ -805,6 +874,80 @@ input:focus {
   color: var(--text);
 }
 #game-header .btn-small { padding: 0.4rem 0.9rem; font-size: 0.98rem; }
+
+/* Lastre: pulsanti e riquadri della barra di gioco, della barra delle azioni
+   e i pulsanti «Indietro» dei menu. Pieni (grana, smusso chiaro sopra e scuro
+   sotto) a ottagono, angoli smussati ma non tondi: niente fondi scuri velati.
+   Il filo scuro è il fondo dell'elemento; la lastra (::before) sta 2px più
+   dentro con la stessa sagoma (smusso ridotto di 2px × (√2 - 1)), così il
+   filo segue anche gli angoli. Chi non è già posizionato (absolute) prende
+   relative più sotto. Il pulsante della musica ha la sua regola (MUSICA). */
+#game-header .btn,
+#game-header .hdr-pill,
+#my-stats,
+.ap-left > .btn,
+.ap-right > .btn,
+#btn-catalog-back,
+#bot-difficulty-header .btn,
+#multiplayer-header .btn,
+#waiting-header .btn {
+  --h: 32px;
+  --c: 9px;   /* smusso: 0.29 dell'altezza, come un ottagono regolare */
+  --bt: #5b3f2b;
+  --bt-ink: var(--card-cream);
+  isolation: isolate;
+  height: var(--h);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: var(--frame-line);
+  box-shadow: none;
+  color: var(--bt-ink);
+  opacity: 1;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)),
+                     calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+#game-header .btn::before,
+#game-header .hdr-pill::before,
+#my-stats::before,
+.ap-left > .btn::before,
+.ap-right > .btn::before,
+#btn-catalog-back::before,
+#bot-difficulty-header .btn::before,
+#multiplayer-header .btn::before,
+#waiting-header .btn::before {
+  --d: calc(var(--c) - 0.83px);
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--grain), var(--bt);
+  box-shadow: var(--plate-shade);
+  clip-path: polygon(var(--d) 0, calc(100% - var(--d)) 0, 100% var(--d), 100% calc(100% - var(--d)),
+                     calc(100% - var(--d)) 100%, var(--d) 100%, 0 calc(100% - var(--d)), 0 var(--d));
+}
+#game-header .btn,
+#game-header .hdr-pill,
+#my-stats,
+.ap-left > .btn,
+.ap-right > .btn { position: relative; }
+#game-header .btn { padding: 0 1rem; }
+#game-header .btn-abandon { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+/* Turno e mazzo: riquadri informativi, nel marrone dell'interno delle finestre */
+#game-header .hdr-pill { --bt: var(--in-window); --bt-ink: var(--text); padding: 0 0.8rem; }
+#my-stats { --h: 34px; --c: 10px; --bt: var(--in-window); --bt-ink: var(--text); padding: 0 1.1rem; gap: 1.5rem; }
+.ap-left > .btn, .ap-right > .btn { --h: 34px; --c: 10px; padding: 0 1.1rem; }
+.ap-left > .btn-warning, .ap-right > .btn-warning { --bt: #8a5a20; --bt-ink: #fff0d8; }
+.ap-left > .btn-danger,  .ap-right > .btn-danger  { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+.ap-left > .btn-primary, .ap-right > .btn-primary { --bt: var(--plate-gold); --bt-ink: #2a1604; }
+/* Spenti: lastra piena più scura, non trasparente */
+.ap-left > .btn:disabled, .ap-right > .btn:disabled { opacity: 1; filter: none; --bt: #3a281c; --bt-ink: var(--text-dim); }
+#btn-catalog-back,
+#bot-difficulty-header .btn,
+#multiplayer-header .btn,
+#waiting-header .btn { padding: 0 1rem; }
 
 /* Turno e mazzo: le «pillole» dell'intestazione mobile (.tb-pill) */
 .hdr-pill {
@@ -863,6 +1006,19 @@ input:focus {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* Cornice di pagina anche in partita, senza lato alto: la barra in alto la
+     copre all'inizio (sborda sopra i lati, z-index più alto). Il bordo
+     trasparente tiene il tavolo dentro i lati e il fondo. */
+  border: 0 solid transparent;
+  border-width: 0 var(--page-fw) var(--page-fw);
+}
+body:has(#screen-game.active)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  background: var(--page-frame-open) 0 0 / 100% 100% no-repeat;
 }
 
 #game-table {
@@ -1284,8 +1440,10 @@ button.chr-card:hover { color: var(--gold-light); }
   z-index: 240;  /* sopra il tavolo e i modali, sotto il dettaglio carta */
   display: flex;
   flex-direction: column;
-  background: rgba(32, 14, 2, 0.97);
-  border-left: 1px solid var(--border-gold);
+  /* Pannello pieno con la grana, filo scuro sul lato; l'intestazione è una
+     barra dello stesso materiale di quella in alto */
+  background: var(--grain-soft), #2a1a0f;
+  border-left: 2px solid var(--frame-line);
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
   animation: chr-panel-in 0.22s ease;
 }
@@ -1304,19 +1462,18 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.7rem 0.9rem;
-  border-bottom: 1px solid rgba(160, 104, 32, 0.5);
+  background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
+  box-shadow: inset 0 calc(-1 * var(--page-fw) * 0.11) 0 var(--frame-line);
 }
 .chronicle-head h3 { color: var(--gold-light); font-size: 1.05rem; margin-right: auto; }
-/* ✕ e pulsante musica: due tondi gemelli, allineati sulla stessa riga */
+/* ✕ e pulsante musica: due ottagoni gemelli a lastra, sulla stessa riga */
 #chronicle-close {
-  width: 28px;
-  height: 28px;
+  --bt-ink: var(--gold-light);
+  width: 30px;
+  height: 30px;
   padding: 0;
-  border-radius: 50%;
-  border-color: var(--border-gold);
-  background: var(--bg-medium);
-  color: var(--gold-light);
-  opacity: 0.85;
+  border-radius: 9px;
+  corner-shape: bevel;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1340,13 +1497,13 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   line-height: 1.4;
 }
 
-.chr-group { padding: 0.35rem 0; border-bottom: 1px solid rgba(106, 48, 16, 0.5); }
+.chr-group { padding: 0.35rem 0; border-bottom: 1px solid #3f2818; }
 .chr-turn {
   position: sticky;
   z-index: 1;
   top: -0.4rem;
   padding: 0.3rem 0;
-  background: rgb(32, 14, 2);
+  background: #2a1a0f;   /* come il pannello, pieno: le righe ci scorrono sotto */
   color: var(--text-dim);
   font-size: 0.78rem;
   letter-spacing: 0.06em;
@@ -1484,7 +1641,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 }
 
 /* ── Regioni dipinte, come il campo mobile (board.js): sfumatura dal centro,
-   grana (macchie e puntini), bordo interno in ombra; le mie col bordo d'oro
+   grana, bordo interno in ombra e contorno seghettato scuro, uguale per tutte
    (niente alone: tra Regioni vicine si sommerebbe). La pittura sta in .rg-paint (renderer.js → paintRegions),
    ritagliata coi lati frastagliati: il riquadro non ha sfondo e il suo bordo è
    trasparente (tiene solo la misura). Bordo, passaggio del mouse e bersagli
@@ -1493,8 +1650,8 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 #my-field .region,
 .opp-tile {
   --rg-bw: 1px;
-  --rg-line: rgba(30, 14, 4, 0.55);
-  --rg-line-w: 1.2px;
+  --rg-line: rgba(22, 10, 3, 0.9);
+  --rg-line-w: 2px;
   --rg-shadow: inset 0 0 12px rgba(28, 13, 3, 0.85);
   position: relative;
   isolation: isolate;
@@ -1504,11 +1661,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   box-shadow: none;
 }
 .opp-tile { --rg-bw: 0px; }
-#my-field .region {
-  --rg-bw: 1.5px;
-  --rg-line: rgba(255, 214, 120, 0.5);
-  --rg-line-w: 1.5px;
-}
+#my-field .region { --rg-bw: 1.5px; }
 .rg-paint {
   position: absolute;
   inset: calc(-1 * var(--rg-bw));
@@ -1519,8 +1672,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   position: absolute;
   inset: 0;
   background:
-    var(--rg-specks),
-    var(--rg-blots),
+    var(--grain),
     radial-gradient(60% 60% at 50% 50%, var(--rg-in), var(--rg-out));
   box-shadow: var(--rg-shadow);
   transition: box-shadow 0.12s;
@@ -1534,7 +1686,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   fill: none;
   stroke: var(--rg-line);
   stroke-width: var(--rg-line-w);
-  stroke-linejoin: round;
+  stroke-linejoin: miter;   /* spigoli vivi: il contorno resta seghettato */
   transition: stroke 0.2s;
 }
 #my-field .region.vanguard { --rg-in: var(--rg-vanguard); --rg-out: var(--rg-vanguard-edge); }
@@ -1638,7 +1790,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 
 /* Nella barra delle azioni: stessa misura dei pulsanti (.btn). Il numero sta
    nel simbolo, come nella riga delle risorse del mobile (.st-gem) */
-#my-stats { font-size: 0.95rem; padding: 3px 14px; }
+#my-stats { font-size: 0.95rem; }
 .stat-gem-item { display: inline-flex; align-items: center; gap: 7px; }
 #my-mana    { color: var(--gold-light); }
 #my-actions { color: #f47e44; }  /* l'arancio del rombo delle Azioni (--hex-act) */
@@ -1701,6 +1853,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 
 /* Mano */
 #hand-area {
+  position: relative;
   background: transparent;
   padding: 0;
   display: flex;
@@ -1718,7 +1871,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   align-items: flex-start;
   /* sopra: il badge del costo (la stella delle Magie sporge di più) anche con la
      carta sollevata dal passaggio del mouse */
-  padding: 28px 12px 14px;
+  padding: 18px 12px 14px;   /* il badge del costo sporge sopra la carta */
   justify-content: center;
   /* Altezza fissa (anche a mano vuota, altrimenti il campo scende e il mazzo
      delle Vite viene tagliato), calcolata sulle carte del campo: quelle in
@@ -1944,7 +2097,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 /* Ventaglio (fanHand in renderer.js): ogni carta copre il lato destro della
    precedente, quindi il badge del costo sta a sinistra per restare visibile. */
 #hand-cards .card {
-  height: calc(var(--card-h-hand) * 1.2);
+  height: calc(var(--card-h-hand) * 1.45);
   cursor: grab;  /* si giocano trascinandole (il clic non apre il dettaglio) */
   rotate: var(--fan-rot, 0deg);
   translate: 0 var(--fan-y, 0px);
@@ -2329,20 +2482,17 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 /* ==================== PANNELLO AZIONI ==================== */
 
 /* Tre colonne, le laterali larghe uguali: Mana e Azioni (#my-stats) stanno
-   esattamente al centro. Cornice a bastione come la barra delle risorse del
-   mobile (#statusbar): sfondo e bordo li dà .menu-frame, qui non vanno
-   ridefiniti. Il margine negativo recupera la parte trasparente del bordo */
+   esattamente al centro. Senza fondo: le lastre (risorse e pulsanti) bastano a
+   segnare le sezioni, come la riga delle risorse del mobile */
 #action-panel {
-  --frame-size: 20px;
-  --frame-fill: rgba(50, 22, 4, 0.88);  /* come l'intestazione (#game-header) */
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding: 0 0.3rem;
-  margin: -6px 2px;
+  padding: 6px 1rem;
+  margin: 0;
   z-index: 2;
   flex-shrink: 0;
 }
@@ -2357,7 +2507,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 }
 .ap-right { justify-content: flex-end; }
 /* Pulsanti del pannello più bassi di quelli dei menu: lo spazio va alle carte */
-.ap-left > .btn, .ap-right > .btn { padding: 0.4rem 1rem; }
+/* (misura e lastra dei pulsanti del pannello: vedi «Lastre» nell'HEADER GIOCO) */
 #action-hint { font-size: 0.95rem; }
 
 .hint {
@@ -2567,8 +2717,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 @keyframes toast-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* ==================== BANNER CAMBIO TURNO ==================== */
-/* Come #turn-banner del client mobile: pillola oro per il proprio turno,
-   versione sobria (.subtle) per il turno degli altri. */
+/* Come #turn-banner del client mobile */
 
 #turn-banner {
   position: fixed;
@@ -2580,22 +2729,32 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   pointer-events: none;
 }
 #turn-banner.hidden { display: none; }
+/* Nastro dello stesso materiale delle barre (terracotta con la grana, faccia
+   scura, filo scuro sopra e sotto), con le estremità intagliate a coda di
+   rondine. Il proprio turno in oro e più grande; quello degli altri più
+   piccolo, nel marrone dell'interno delle finestre. L'ombra è sul contenitore
+   (drop-shadow), perché il clip-path taglierebbe quella del nastro. */
 #turn-banner span {
+  --notch: 22px;
   font-size: 1.5rem;
   font-weight: bold;
-  padding: 0.9rem 2.2rem;
-  border-radius: 10px;
-  color: var(--bg-dark);
-  background: var(--gold);
-  border: 2px solid var(--border-gold);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.75rem 3.2rem;
+  color: var(--gold-light);
+  text-shadow: 0 2px 0 #2a1406;
+  background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 2px 0 var(--frame-line), inset 0 -2px 0 var(--frame-line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%, var(--notch) 50%);
   animation: turn-banner-pop 1.9s ease-out forwards;
 }
+#turn-banner { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6)); }
 #turn-banner.subtle span {
-  font-size: 1.2rem;
-  color: var(--text);
-  background: var(--bg-medium);
-  border: 1px solid var(--border-gold);
+  font-size: 1.15rem;
+  color: var(--card-cream);
+  background: var(--grain), var(--in-window);
 }
 @keyframes turn-banner-pop {
   0%   { opacity: 0; transform: scale(0.7) translateY(14px); }
@@ -2701,6 +2860,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 
 /* Cornice a bastione (.menu-frame): vedi #modal-box. Scorre il corpo, non il
    riquadro: lo scorrimento taglierebbe il riempimento delle punte */
+/* Senza riquadro: il testo sta direttamente sul velo scuro, come la carta */
 #card-detail-box {
   padding: 0.6rem 0.8rem;
   min-width: 300px;
@@ -2828,27 +2988,21 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   transform: rotateY(180deg);
   border-radius: 4.3% / 3.08%;
 }
-.card-flip-hint {
-  color: var(--text-dim);
-  font-size: 0.78rem;
-  font-style: italic;
-  margin-top: -0.2rem;
-}
 /* Copie nel mazzo (catalogo): attaccata alla carta, staccata dalla barra delle frecce */
 .card-img-note { color: var(--gold-light); font-size: 0.9rem; margin: -0.3rem 0 0.5rem; }
 @media (prefers-reduced-motion: reduce) {
   .card-flip-inner { transition: none; }
 }
 
+/* Solo i pulsanti, senza riquadro intorno: stanno su una riga e possono
+   uscire dalla larghezza della carta invece di andare a capo */
 #card-image-footer {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
+  max-width: 96vw;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.7rem;
-  background: rgba(20, 8, 0, 0.9);
-  border: 2px solid var(--border-gold);
-  border-radius: 8px;
 }
 
 #card-img-center {
@@ -2857,8 +3011,10 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   gap: 0.5rem;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
+
+#card-image-footer .btn { white-space: nowrap; }
 
 #card-img-extra-btns {
   display: flex;
@@ -3080,18 +3236,14 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 /* Ogni sezione è un ripiano su cui le carte poggiano: senza questo contenitore
    i PNG (rettangolari, con la cornice già disegnata) sembrano fluttuare sul
    mattone dello sfondo. Il marrone è velato, non pieno, per non appesantire. */
+/* Sezioni senza riquadro: solo il titolo e le carte */
 .catalog-section {
-  background: rgba(40, 18, 0, 0.58);
-  border: 1px solid rgba(185, 138, 62, 0.35);
-  border-radius: 12px;
-  padding: 0 1.3rem 1.3rem;
+  padding: 0 0 1.3rem;
   margin-top: 1.6rem;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 .catalog-section:first-child { margin-top: 0; }
 
-/* Il nome della sezione vive nella fascia ricavata in cima al ripiano */
 .catalog-section-title {
   padding: 1.5rem 0 1.2rem;
   text-align: center;
@@ -3317,7 +3469,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 }
 /* Quasi pieno: sta sopra il tavolo; cornice un po' più grande di quella dei
    menu, così il bordo è più spesso (più specifico di .menu-frame, che viene dopo) */
-.tut-panel.menu-frame { --frame-fill: rgba(44, 24, 0, 0.96); --frame-size: 34px; }
+.tut-panel.menu-frame { --frame-size: 34px; }
 
 .tut-panel-progress {
   color: var(--text-dim);
@@ -3518,7 +3670,6 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
   visibility: hidden;
   pointer-events: none;
 }
-#card-detail-overlay.reading .card-flip-hint { visibility: hidden; }
 /* Le frecce tra le carte hanno visibility inline (renderer.js): vincerebbe sulla barra nascosta */
 #card-detail-overlay.reading .card-nav-btn { visibility: hidden !important; }
 /* Frecce ‹ › dei pannelli del tutorial: in Caudex sono piccole, si ingrandiscono
@@ -3587,88 +3738,78 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 }
 
 /* ==================== CORNICE A BASTIONE ==================== */
-/* Pannelli dei menu: bordi dritti e angoli che sporgono a punta, come i
-   bastioni di una fortezza. Il disegno è in assets/images/frames/ e si applica con
-   border-image (lo sfondo è il fill dell'SVG), così le punte restano della
-   stessa misura a ogni dimensione; --frame-size ne regola la scala. Il
-   bordo visibile sta a circa metà del bordo CSS: il padding va ridotto di
-   conseguenza. Sta in fondo al file per prevalere sugli stili dei pannelli. */
+/* Pannelli dei menu: una cornice da quadro come quella delle carte (facce
+   inclinate a tinta piena, grana, fili scuri) con agli angoli le punte del
+   bastione. Il bordo CSS (--frame-size, trasparente) tiene solo la misura.
+   Cornice e punte sono una sagoma sola, disegnata da ::before: clip-path
+   (rettangolo più punte), colore e grana sotto, veli delle facce e fili sopra
+   (--frame-facets, border-image: luce invertita come la cornice di pagina,
+   facce scure in alto e a sinistra), interno pieno nel padding. Colore della
+   cornice: --frame-color; interno: --frame-fill. Sta in fondo al file per
+   prevalere sugli stili dei pannelli. */
+:where(.menu-frame) {
+  --frame-color: var(--fr-back);
+  --frame-fill: var(--in-window);
+}
 .menu-frame {
-  --frame-normal: url('/assets/images/frames/bastione.svg');
-  --frame-hover:  url('/assets/images/frames/bastione-oro.svg');
-  --frame-img: var(--frame-normal);
-  --frame-fill: rgba(44, 24, 0, 0.8);
-  --u: calc(var(--frame-size, 28px) / 30);
+  --fw: calc(var(--frame-size, 28px) * 0.46);   /* spessore della cornice (= punta: vedi --frame-facets) */
+  --sp: calc(var(--frame-size, 28px) * 0.46);   /* punte: escono di --sp in diagonale */
+  --fd: calc(var(--frame-size, 28px) * 0.22);   /* rientro della cornice nel bordo */
   border: var(--frame-size, 28px) solid transparent;
-  border-image: var(--frame-img) 30 fill / var(--frame-size, 28px) stretch;
   border-radius: 0;
   background: none;
   box-shadow: none;
   position: relative;
   isolation: isolate;
-  transition: filter 0.2s ease;
 }
-/* Il marrone è un riempimento unico con la sagoma esatta della cornice
-   (rettangolo più punte, clip-path; --u = 1/30 del bordo, come le unità degli
-   SVG), steso fin quasi al centro del tratto dorato. Dentro l'immagine,
-   stirata a pezzi, la trasparenza lascerebbe righe più scure nei punti di
-   taglio; con più riempimenti affiancati (rettangolo + punte) resterebbe una
-   sottile giuntura chiara. */
+/* Spessori in pixel interi: con valori frazionari (24 × 0,46 = 11,04) gli
+   schermi ad alta densità arrotondano angoli e lati per conto loro e il
+   contorno si sfasa. Dove round() non c'è restano i valori esatti. */
+@supports (width: round(1.5px, 1px)) {
+  .menu-frame {
+    --fw: round(calc(var(--frame-size, 28px) * 0.46), 1px);
+    --sp: round(calc(var(--frame-size, 28px) * 0.46), 1px);
+    --fd: round(calc(var(--frame-size, 28px) * 0.22), 1px);
+  }
+}
 .menu-frame::before {
   content: '';
   position: absolute;
-  inset: calc(var(--frame-size, 28px) * -1);  /* tutto il box, bordo compreso */
   z-index: -1;
-  background: var(--frame-fill);
-  clip-path: var(--frame-clip);
   pointer-events: none;
-}
-.menu-frame-small {
-  --frame-size: 20px;
-  --frame-normal: url('/assets/images/frames/bastione-piccola.svg');
-  --frame-hover:  url('/assets/images/frames/bastione-piccola-oro.svg');
+  inset: calc(var(--fd) - var(--frame-size, 28px) - var(--sp));
+  border: calc(var(--sp) + var(--fw)) solid transparent;
+  border-image: var(--frame-facets) 20 / calc(var(--sp) + var(--fw)) stretch;
+  background:
+    var(--grain-dark-soft) 0 0 / 320px padding-box,
+    var(--grain-light-soft) 0 0 / 320px padding-box,
+    linear-gradient(var(--frame-fill), var(--frame-fill)) padding-box,
+    var(--grain-dark) 0 0 / 320px border-box,
+    var(--grain-light) 0 0 / 320px border-box,
+    linear-gradient(var(--frame-color), var(--frame-color)) border-box;
+  --s2: calc(var(--sp) * 2);
+  clip-path: polygon(var(--s2) var(--sp), calc(100% - var(--s2)) var(--sp), 100% 0,
+                     calc(100% - var(--sp)) var(--s2), calc(100% - var(--sp)) calc(100% - var(--s2)), 100% 100%,
+                     calc(100% - var(--s2)) calc(100% - var(--sp)), var(--s2) calc(100% - var(--sp)), 0 100%,
+                     var(--sp) calc(100% - var(--s2)), var(--sp) var(--s2), 0 0);
 }
 
-/* Sagoma del riempimento per ogni forma di cornice */
-.menu-frame { --frame-clip: polygon(calc(16.6 * var(--u)) calc(26 * var(--u)), calc(6 * var(--u)) calc(6 * var(--u)), calc(26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 6 * var(--u)) calc(6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(26 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 26 * var(--u)), calc(100% - 6 * var(--u)) calc(100% - 6 * var(--u)), calc(100% - 26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(6 * var(--u)) calc(100% - 6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 26 * var(--u))); }
-.menu-frame-small { --frame-clip: polygon(calc(16.6 * var(--u)) calc(24 * var(--u)), calc(12 * var(--u)) calc(12 * var(--u)), calc(24 * var(--u)) calc(16.6 * var(--u)), calc(100% - 24 * var(--u)) calc(16.6 * var(--u)), calc(100% - 12 * var(--u)) calc(12 * var(--u)), calc(100% - 16.6 * var(--u)) calc(24 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 24 * var(--u)), calc(100% - 12 * var(--u)) calc(100% - 12 * var(--u)), calc(100% - 24 * var(--u)) calc(100% - 16.6 * var(--u)), calc(24 * var(--u)) calc(100% - 16.6 * var(--u)), calc(12 * var(--u)) calc(100% - 12 * var(--u)), calc(16.6 * var(--u)) calc(100% - 24 * var(--u))); }
-.menu-frame-alto { --frame-clip: polygon(calc(16.6 * var(--u)) calc(26 * var(--u)), calc(6 * var(--u)) calc(6 * var(--u)), calc(26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 6 * var(--u)) calc(6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(26 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 16.6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 16.6 * var(--u))); }
-.menu-frame-basso { --frame-clip: polygon(calc(16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 26 * var(--u)), calc(100% - 6 * var(--u)) calc(100% - 6 * var(--u)), calc(100% - 26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(6 * var(--u)) calc(100% - 6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 26 * var(--u))); }
-.menu-frame-centro { --frame-clip: polygon(calc(16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 16.6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 16.6 * var(--u))); }
-.menu-frame-sinistra { --frame-clip: polygon(calc(16.6 * var(--u)) calc(26 * var(--u)), calc(6 * var(--u)) calc(6 * var(--u)), calc(26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 16.6 * var(--u)), calc(26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(6 * var(--u)) calc(100% - 6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 26 * var(--u))); }
-.menu-frame-destra { --frame-clip: polygon(calc(16.6 * var(--u)) calc(16.6 * var(--u)), calc(100% - 26 * var(--u)) calc(16.6 * var(--u)), calc(100% - 6 * var(--u)) calc(6 * var(--u)), calc(100% - 16.6 * var(--u)) calc(26 * var(--u)), calc(100% - 16.6 * var(--u)) calc(100% - 26 * var(--u)), calc(100% - 6 * var(--u)) calc(100% - 6 * var(--u)), calc(100% - 26 * var(--u)) calc(100% - 16.6 * var(--u)), calc(16.6 * var(--u)) calc(100% - 16.6 * var(--u))); }
+.menu-frame-small { --frame-size: 20px; }
 
-/* Pannelli affiancati: le punte restano solo sui lati liberi, e i pannelli si
-   avvicinano sovrapponendo i bordi trasparenti (il tratto visibile sta a
-   16/30 del bordo CSS, quindi 32/30 del bordo farebbero coincidere i due tratti,
-   +8px lasciano un po' di respiro tra un pannello e l'altro). alto/centro/basso: pila verticale;
-   sinistra/destra: coppia orizzontale. */
-.menu-frame-alto     { --frame-normal: url('/assets/images/frames/bastione-alto.svg');     --frame-hover: url('/assets/images/frames/bastione-alto-oro.svg'); }
-.menu-frame-centro   { --frame-normal: url('/assets/images/frames/bastione-centro.svg');   --frame-hover: url('/assets/images/frames/bastione-centro-oro.svg'); }
-.menu-frame-basso    { --frame-normal: url('/assets/images/frames/bastione-basso.svg');    --frame-hover: url('/assets/images/frames/bastione-basso-oro.svg'); }
-.menu-frame-sinistra { --frame-normal: url('/assets/images/frames/bastione-sinistra.svg'); --frame-hover: url('/assets/images/frames/bastione-sinistra-oro.svg'); }
-.menu-frame-destra   { --frame-normal: url('/assets/images/frames/bastione-destra.svg');   --frame-hover: url('/assets/images/frames/bastione-destra-oro.svg'); }
+/* Pannelli in pila (home) o affiancati: si avvicinano sovrapponendo i bordi
+   trasparenti, finché tra una cornice e l'altra resta lo spazio di due punte */
 .menu-frame-centro,
-.menu-frame-basso    { margin-top: calc(var(--frame-size, 28px) * -1.0667 + 8px); }
-.menu-frame-destra   { margin-left: calc(var(--frame-size, 28px) * -1.0667 + 8px); }
+.menu-frame-basso  { margin-top: calc(var(--frame-size, 28px) * -0.44 + 32px); }
+.menu-frame-destra { margin-left: calc(var(--frame-size, 28px) * -0.44 + 32px); }
 
-/* Pannelli cliccabili: al passaggio la cornice si fa d'oro e si accende (senza
-   spostarsi né ingrandirsi) */
+/* Pannelli cliccabili: al passaggio la cornice si fa d'oro */
 button.menu-frame,
 .menu-frame.clickable { cursor: pointer; }
 button.menu-frame:hover,
 .menu-frame.clickable:hover,
-.menu-frame.menu-frame-gold {
-  --frame-img: var(--frame-hover);
-  --frame-fill: rgba(50, 28, 2, 0.8);
-}
-button.menu-frame:hover,
-.menu-frame.clickable:hover {
-  filter: drop-shadow(0 0 6px rgba(251, 196, 2, 0.18));
-  box-shadow: none;
-}
-.difficulty-easy.menu-frame:hover { --frame-img: url('/assets/images/frames/bastione-verde.svg'); }
-.difficulty-hard.menu-frame:hover { --frame-img: url('/assets/images/frames/bastione-rosso.svg'); }
+.menu-frame.menu-frame-gold { --frame-color: var(--fr-gold); }
+.difficulty-easy.menu-frame:hover { --frame-color: var(--fr-green); }
+.difficulty-hard.menu-frame:hover { --frame-color: var(--fr-red); }
 
 /* Fregio sotto i titoli dei pannelli */
 .fregio::after {
@@ -3742,6 +3883,38 @@ body.dragging-card .hand-preview { display: none !important; }
   box-shadow: 0 0 0 2px rgba(251, 196, 2, 0.9), 0 0 6px 1px rgba(251, 196, 2, 0.55);
 }
 
-/* Finestre di gioco con la cornice (finestre, dettaglio carta, dado, fine
-   partita): riempimento quasi pieno, stanno sopra il tavolo */
-.menu-frame.frame-solid { --frame-fill: rgba(44, 24, 0, 0.96); }
+/* Barra d'intestazione delle schermate di menu = lato alto della cornice di pagina
+   (sotto di lei la cornice prosegue coi soli lati e le punte in basso:
+   --page-frame-open). A tutta larghezza; ai due capi le facce dei lati salgono
+   fino in cima e incontrano quella alta sulla diagonale angolo esterno →
+   angolo interno, come sulla carta. Fili con lo spessore di quelli della
+   cornice (--lw). Altezza fissa --page-head. */
+#catalog-header,
+#bot-difficulty-header,
+#multiplayer-header,
+#waiting-header {
+  --lw: calc(var(--page-fw) * 0.11);
+  --cap: var(--page-fw) 100% no-repeat;
+  height: var(--page-head);
+  margin: 0;
+  padding: 0 calc(var(--page-fw) + 1rem);
+  border: 0;
+  border-radius: 0;
+  position: sticky;   /* resta attaccata alla cornice se la pagina scorre */
+  top: 0;
+  z-index: 5;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--facet-join) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) left top / var(--cap),
+    linear-gradient(to top left, transparent calc(50% - 0.5px), var(--facet-join) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) right top / var(--cap),
+    linear-gradient(to top right, var(--facet-right) 50%, var(--facet-bottom) 50%) left top / var(--cap),
+    linear-gradient(to top left, var(--facet-left) 50%, var(--facet-bottom) 50%) right top / var(--cap),
+    linear-gradient(var(--frame-line), var(--frame-line)) center bottom / calc(100% - 2 * var(--page-fw) + 2 * var(--lw)) var(--lw) no-repeat,
+    linear-gradient(var(--facet-bottom), var(--facet-bottom)) center / calc(100% - 2 * var(--page-fw)) 100% no-repeat,
+    var(--grain), var(--fr-back);
+  box-shadow: inset 0 var(--lw) 0 var(--frame-line), inset var(--lw) 0 0 var(--frame-line), inset calc(-1 * var(--lw)) 0 0 var(--frame-line);
+}
+#btn-catalog-back,
+#bot-difficulty-header .btn,
+#multiplayer-header .btn,
+#waiting-header .btn { left: calc(var(--page-fw) + 1rem); }
+.music-toggle.in-catalog-header { right: calc(var(--page-fw) + 1rem); }

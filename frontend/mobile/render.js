@@ -10,7 +10,6 @@
 
 const Render = (() => {
 
-  const SPECIES_ICON = { elfo: '🌿', nano: '⛏️', maga: '🔮', umano: '🛡️' };
 
   const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6C12 6.1 13.6 5 15.6 5 19 5 21.1 8.4 19.6 11.8 17.5 16.4 12 21 12 21z"/></svg>';
 
@@ -97,9 +96,9 @@ const Render = (() => {
     }, [capitalize(w.species || '')]));
 
     const stats = el('div', { className: 'card-stats' });
-    stats.appendChild(el('span', { className: 'stat stat-att' }, [`🗡️${w.att}`]));
-    stats.appendChild(el('span', { className: 'stat stat-git' }, [`🏹${w.git}`]));
-    stats.appendChild(el('span', { className: 'stat stat-dif' }, [`🛡️${w.dif}`]));
+    stats.appendChild(el('span', { className: 'stat stat-att' }, [`ATT ${w.att}`]));
+    stats.appendChild(el('span', { className: 'stat stat-git' }, [`GIT ${w.git}`]));
+    stats.appendChild(el('span', { className: 'stat stat-dif' }, [`DIF ${w.dif}`]));
     div.appendChild(stats);
     // Minicarta con le Caratteristiche correnti
     CardArt.attach(div, Mob.getCardDef(w.instance_id), w);
@@ -451,9 +450,9 @@ const Render = (() => {
 
         // Caratteristiche in colonna, una sotto l'altra
         const attrsDiv = el('div', { className: 'card-warrior-attrs' });
-        attrsDiv.appendChild(el('span', { className: 'stat stat-att' }, [`🗡️ ${def.att}`]));
-        attrsDiv.appendChild(el('span', { className: 'stat stat-git' }, [`🏹 ${def.git}`]));
-        attrsDiv.appendChild(el('span', { className: 'stat stat-dif' }, [`🛡️ ${def.dif}`]));
+        attrsDiv.appendChild(el('span', { className: 'stat stat-att' }, [`ATT ${def.att}`]));
+        attrsDiv.appendChild(el('span', { className: 'stat stat-git' }, [`GIT ${def.git}`]));
+        attrsDiv.appendChild(el('span', { className: 'stat stat-dif' }, [`DIF ${def.dif}`]));
         div.appendChild(attrsDiv);
 
       } else if (def.type === 'spell') {
@@ -463,7 +462,7 @@ const Render = (() => {
 
       } else if (def.type === 'building') {
         div.appendChild(el('div', { className: 'card-stats hand-cost-row' }, [
-          el('span', { className: 'stat stat-mana' }, [`🏗️${def.completion_cost}`]),
+          el('span', { className: 'stat stat-mana' }, [`Compl. ${def.completion_cost}`]),
         ]));
       }
       // Minicarta disegnata sopra la versione testuale, che resta nascosta
@@ -488,12 +487,12 @@ const Render = (() => {
     if (def.type === 'warrior') {
       const att = ctx.att ?? def.att, git = ctx.git ?? def.git, dif = ctx.dif ?? def.dif;
       html += `<div class="ct-meta">
-        <span class="sp-${def.species}" style="color:var(--${def.species})">${SPECIES_ICON[def.species] || ''} ${capitalize(def.species)}</span>
+        <span class="sp-${def.species}" style="color:var(--${def.species})">${capitalize(def.species)}</span>
         ${def.school ? ` · ${capitalize(def.school)}` : ''}
-        · ${def.subtype === 'hero' ? 'Eroe' : 'Recluta'} · 💎${def.cost} Mana
+        · ${def.subtype === 'hero' ? 'Eroe' : 'Recluta'} · ${def.cost} Mana
       </div>
       <div class="ct-stats">
-        <span class="c-att">🗡️ ${att}</span><span class="c-git">🏹 ${git}</span><span class="c-dif">🛡️ ${dif}</span>
+        <span class="c-att">ATT ${att}</span><span class="c-git">GIT ${git}</span><span class="c-dif">DIF ${dif}</span>
       </div>`;
       if (def.horde_effect) html += `<div class="ct-section"><strong>Effetto Orda</strong><br>${def.horde_effect}</div>`;
       if (def.evolves_from) html += `<div class="ct-dim">Evolve da: ${Mob.cardName(def.evolves_from)}</div>`;
@@ -501,7 +500,7 @@ const Render = (() => {
 
     } else if (def.type === 'spell') {
       html += `<div class="ct-meta">
-        <span style="color:var(--${def.school})">${capitalize(def.school)}</span> · Magia · 🔮${def.cost} Maghe
+        <span style="color:var(--${def.school})">${capitalize(def.school)}</span> · Magia · ${def.cost} Maghe
       </div>
       <div class="ct-section"><strong>Effetto Base</strong><br>${def.base_effect || '—'}</div>`;
       if (def.prodigy_effect) html += `<div class="ct-section"><strong>Prodigio</strong><br>${def.prodigy_effect}</div>`;
@@ -512,7 +511,7 @@ const Render = (() => {
         : ' · <span style="color:var(--text-faint)">Incompleta</span>';
       const baseCls = ctx.completed === false ? ' ct-active' : '';
       const complCls = ctx.completed === true ? ' ct-active' : '';
-      html += `<div class="ct-meta">Costruzione · 💎${def.cost} Mana · 🏗️${ctx.completionCostLabel || def.completion_cost} Mana${statusStr}</div>
+      html += `<div class="ct-meta">Costruzione · ${def.cost} Mana · Completamento ${ctx.completionCostLabel || def.completion_cost} Mana${statusStr}</div>
       <div class="ct-section${baseCls}"><strong>Effetto Base</strong><br>${def.base_effect || '—'}</div>`;
       if (def.complete_effect) {
         html += `<div class="ct-section${complCls}"><strong>Effetto Completo</strong><br>${def.complete_effect}</div>`;
@@ -568,7 +567,6 @@ const Render = (() => {
       _imgLoaded.add(def.id);
       wrap.innerHTML = '';
       wrap.appendChild(flip);
-      wrap.appendChild(el('div', { className: 'flip-hint' }, ['tocca la carta per girarla']));
       flip.addEventListener('click', () => { haptic(8); flip.classList.toggle('flipped'); });
     };
 
