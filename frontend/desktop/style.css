@@ -72,13 +72,13 @@
   --in-window: #4b3121;
   /* Lastre dei pulsanti: smusso chiaro in alto, scuro in basso */
   --plate-shade: inset 0 2px 0 var(--facet-top), inset 0 -3px 0 var(--facet-bottom);
+  --bar-in: 22px;   /* rientro delle barre in alto dai lati dello schermo */
+  /* facce della barra in alto e delle sue punte (::before della barra) */
+--bar-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0' y='0' width='100%25' height='100%25' fill='%23592a16'/%3E%3Csvg y='100%25' overflow='visible'%3E%3Crect x='0' y='-16' width='100%25' height='5' fill='%238d563a'/%3E%3Crect x='0' y='-16.35' width='100%25' height='.7' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Crect x='11' y='0' width='5' height='100%25' fill='%23612e19'/%3E%3Crect x='15.65' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3Csvg x='100%25' overflow='visible'%3E%3Crect x='-16' y='0' width='5' height='100%25' fill='%23874e32'/%3E%3Crect x='-16.35' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 11,-22 16,-22 16,-16' fill='%23612e19'/%3E%3Cpolygon points='0,0 16,-16 22,-16 22,-11' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='16' y2='-16' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='16,-22 16,-16 22,-16' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -11,-22 -16,-22 -16,-16' fill='%23874e32'/%3E%3Cpolygon points='0,0 -16,-16 -22,-16 -22,-11' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='-16' y2='-16' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='-16,-22 -16,-16 -22,-16' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3C/svg%3E");
   --plate-gold: #dfaa1c;   /* oro delle lastre: un po' più spento di --gold */
   /* Cornice di pagina (body::after): come la cornice delle carte, con le punte ripiegate
      agli angoli interni (innerSpike di card.html); SVG a 9 parti, angolo 30, spessore 10 */
-  --page-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='4' result='n1'/%3E%3CfeColorMatrix in='n1' values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 1.1 0 0 0 -0.62'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='9' result='n2'/%3E%3CfeColorMatrix in='n2' values='0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 1.1 0 0 -0.68'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='l'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='d'/%3E%3CfeMergeNode in='l'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Crect x='0' y='14.24' width='100%25' height='3.52' fill='%234a2c15'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-17.76' width='100%25' height='3.52' fill='%234a2c15'/%3E%3C/svg%3E%3Crect x='0' y='0' width='16' height='100%25' fill='%23612e19'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-16' y='0' width='16' height='100%25' fill='%23874e32'/%3E%3C/svg%3E%3Crect x='0' y='0' width='100%25' height='16' fill='%23592a16'/%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-16' width='100%25' height='16' fill='%238d563a'/%3E%3C/svg%3E%3Crect x='14.24' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-17.76' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 32,0 32,-16 16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 16,-16 16,-32 0,-32' fill='%23612e19'/%3E%3Cpolygon points='16,-16 32,-16 45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='16,-16 45.76,-45.76 16,-32' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -32,0 -32,-16 -16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 -16,-16 -16,-32 0,-32' fill='%23874e32'/%3E%3Cpolygon points='-16,-16 -32,-16 -45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='-16,-16 -45.76,-45.76 -16,-32' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cpolygon points='0,0 32,0 32,16 16,16' fill='%23592a16'/%3E%3Cpolygon points='0,0 16,16 16,32 0,32' fill='%23612e19'/%3E%3Cpolygon points='16,16 32,16 45.76,45.76' fill='%23592a16'/%3E%3Cpolygon points='16,16 45.76,45.76 16,32' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cpolygon points='0,0 -32,0 -32,16 -16,16' fill='%23592a16'/%3E%3Cpolygon points='0,0 -16,16 -16,32 0,32' fill='%23874e32'/%3E%3Cpolygon points='-16,16 -32,16 -45.76,45.76' fill='%23592a16'/%3E%3Cpolygon points='-16,16 -45.76,45.76 -16,32' fill='%23874e32'/%3E%3C/svg%3E%3C/g%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='16' y1='-16' x2='45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='32,-16 45.76,-45.76 16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='-16' y1='-16' x2='-45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='-32,-16 -45.76,-45.76 -16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='0' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='16' y2='16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='16' y1='16' x2='45.76' y2='45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='32,16 45.76,45.76 16,32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-16' y2='16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='-16' y1='16' x2='-45.76' y2='45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='-32,16 -45.76,45.76 -16,32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='0' y1='0' x2='100%25' y2='0' stroke='%234a2c15' stroke-width='3.52'/%3E%3C/svg%3E");
-  --page-frame-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='4' result='n1'/%3E%3CfeColorMatrix in='n1' values='0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0 0 1.1 0 0 0 -0.62'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='1' seed='9' result='n2'/%3E%3CfeColorMatrix in='n2' values='0 0 0 0 1 0 0 0 0 0.93 0 0 0 0 0.82 0 1.1 0 0 -0.68'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='l'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='d'/%3E%3CfeMergeNode in='l'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-17.76' width='100%25' height='3.52' fill='%234a2c15'/%3E%3C/svg%3E%3Crect x='0' y='0' width='16' height='100%25' fill='%23612e19'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-16' y='0' width='16' height='100%25' fill='%23874e32'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Crect x='0' y='-16' width='100%25' height='16' fill='%238d563a'/%3E%3C/svg%3E%3Crect x='14.24' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3Csvg x='100%25' y='0' overflow='visible'%3E%3Crect x='-17.76' y='0' width='3.52' height='100%25' fill='%234a2c15'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 32,0 32,-16 16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 16,-16 16,-32 0,-32' fill='%23612e19'/%3E%3Cpolygon points='16,-16 32,-16 45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='16,-16 45.76,-45.76 16,-32' fill='%23612e19'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -32,0 -32,-16 -16,-16' fill='%238d563a'/%3E%3Cpolygon points='0,0 -16,-16 -16,-32 0,-32' fill='%23874e32'/%3E%3Cpolygon points='-16,-16 -32,-16 -45.76,-45.76' fill='%238d563a'/%3E%3Cpolygon points='-16,-16 -45.76,-45.76 -16,-32' fill='%23874e32'/%3E%3C/svg%3E%3C/g%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='16' y1='-16' x2='45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='32,-16 45.76,-45.76 16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cline x1='0' y1='0' x2='-16' y2='-16' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.5'/%3E%3Cline x1='-16' y1='-16' x2='-45.76' y2='-45.76' stroke='%234a2c15' stroke-width='0.96' stroke-opacity='.75'/%3E%3Cpolyline points='-32,-16 -45.76,-45.76 -16,-32' fill='none' stroke='%234a2c15' stroke-width='3.52' stroke-linejoin='miter' stroke-miterlimit='8'/%3E%3C/svg%3E%3Cline x1='0' y1='0' x2='0' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='100%25' y1='0' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='100%25' stroke='%234a2c15' stroke-width='3.52'/%3E%3C/svg%3E");
-  --page-fw: 16px;   /* spessore della cornice di pagina */
-  --page-head: 60px;   /* altezza delle barre d'intestazione dei menu (lato alto della cornice) */
+  --page-head: 60px;   /* altezza delle barre d'intestazione dei menu */
   /* Veli e fili della cornice dei pannelli (.menu-frame::before, border-image):
      facce chiare verso la luce, scure dall'altra parte, giunture, contorno */
   --frame-facets: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42' viewBox='0 0 42 42'%3E%3Cpolygon points='0,0 42,0 22,20 20,20' fill='%230e0400' fill-opacity='0.276'/%3E%3Cpolygon points='42,0 42,42 22,22 22,20' fill='%23ffe2ba' fill-opacity='0.124'/%3E%3Cpolygon points='42,42 0,42 20,22 22,22' fill='%23ffe2ba' fill-opacity='0.171'/%3E%3Cpolygon points='0,42 0,0 20,20 20,22' fill='%230e0400' fill-opacity='0.203'/%3E%3Cg stroke='%234a2c15' stroke-opacity='.55' stroke-width='1'%3E%3Cline x1='0' y1='0' x2='20' y2='20'/%3E%3Cline x1='42' y1='0' x2='22' y2='20'/%3E%3Cline x1='42' y1='42' x2='22' y2='22'/%3E%3Cline x1='0' y1='42' x2='20' y2='22'/%3E%3C/g%3E%3Cpolygon points='20,10 22,10 42,0 32,20 32,22 42,42 22,32 20,32 0,42 10,22 10,20 0,0' fill='none' stroke='%234a2c15' stroke-width='2.6' stroke-linejoin='miter' stroke-miterlimit='6'/%3E%3Crect x='20' y='20' width='2' height='2' fill='none' stroke='%234a2c15' stroke-width='2.6'/%3E%3C/svg%3E");
@@ -136,33 +136,6 @@ body::before {
 .screen { display: none; }
 .screen.active { display: block; }
 
-/* Cornice di pagina: le schermate sono chiuse in una cornice come quella delle
-   carte (colore del dorso, grana, facce, fili, punte ripiegate agli angoli),
-   con la luce invertita: facce scure in alto e a sinistra. Un solo SVG a tutto
-   schermo (--page-frame, misure in px: se cambia --page-fw va rigenerato).
-   Nelle schermate con la barra in alto e in partita senza lato alto
-   (--page-frame-open): nei menu parte da sotto la barra, che ne è il lato
-   alto; in partita la barra di gioco la copre all'inizio. Lì le punte sono
-   solo in basso. Le schermate tengono un margine
-   trasparente --page-fw per non finire sotto la cornice. */
-#screen-splash.active, #screen-lobby.active { border: var(--page-fw) solid transparent; }
-#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficulty.active, #screen-waiting.active { border: 0 solid transparent; border-bottom-width: var(--page-fw); }
-body:has(#screen-splash.active, #screen-lobby.active)::after,
-body:has(#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficulty.active, #screen-waiting.active)::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  pointer-events: none;
-  /* un unico SVG a tutto schermo (sfondo 100% × 100%, misure in px): angoli
-     e lati non sono pezzi separati, quindi non si sfasano a nessuna densità
-     di schermo; niente clip-path, che alcune schede video ridisegnano male */
-  background: var(--page-frame) 0 0 / 100% 100% no-repeat;
-}
-body:has(#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficulty.active, #screen-waiting.active)::after {
-  top: var(--page-head);   /* la cornice parte da sotto la barra, senza lato alto */
-  background-image: var(--page-frame-open);
-}
 
 /* ==================== SCINTILLE DI FORGIA ==================== */
 
@@ -183,8 +156,8 @@ body:has(#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficu
   --h: 38px;
   --c: calc(var(--h) * 0.29);
   position: fixed;
-  top: calc(var(--page-fw) * 3);   /* fuori dalle punte della cornice di pagina */
-  right: calc(var(--page-fw) * 3);
+  top: 18px;
+  right: 18px;
   z-index: 400;
   isolation: isolate;
   width: var(--h);
@@ -260,7 +233,7 @@ body:has(#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficu
 .lobby-container {
   position: relative;
   z-index: 1;
-  min-height: calc(100vh - 2 * var(--page-fw));   /* dentro il bordo della cornice di pagina: la home non scorre */
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -277,7 +250,7 @@ body:has(#screen-multiplayer.active, #screen-catalog.active, #screen-bot-difficu
 #screen-splash { position: relative; overflow: hidden; }
 
 .splash-container {
-  min-height: calc(100vh - 2 * var(--page-fw));   /* dentro il bordo della cornice di pagina */
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -853,14 +826,14 @@ input[type="number"]:focus { border-color: var(--border-gold); }
 /* Stesso materiale della barra dei menu (faccia scura della cornice su
    terracotta con la grana, filo scuro sotto), ma senza la cornice ai lati */
 #game-header {
-  --lw: calc(var(--page-fw) * 0.11);
+  --lw: 2px;
   background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
-  box-shadow: inset 0 calc(-1 * var(--lw)) 0 var(--frame-line);
+  box-shadow: inset 0 calc(-1 * var(--lw)) 0 var(--frame-line), inset var(--lw) 0 0 var(--frame-line), inset calc(-1 * var(--lw)) 0 0 var(--frame-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem calc(var(--page-fw) + 1.4rem);
-  margin: 0 calc(-1 * var(--page-fw));   /* a tutta larghezza */
+  padding: 0.65rem 1.4rem;
+  margin: 0 var(--bar-in);
   position: sticky;
   top: 0;
   z-index: 125;
@@ -1006,19 +979,6 @@ input[type="number"]:focus { border-color: var(--border-gold); }
   display: flex;
   flex-direction: column;
   height: 100vh;
-  /* Cornice di pagina anche in partita, senza lato alto: la barra in alto la
-     copre all'inizio (sborda sopra i lati, z-index più alto). Il bordo
-     trasparente tiene il tavolo dentro i lati e il fondo. */
-  border: 0 solid transparent;
-  border-width: 0 var(--page-fw) var(--page-fw);
-}
-body:has(#screen-game.active)::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  pointer-events: none;
-  background: var(--page-frame-open) 0 0 / 100% 100% no-repeat;
 }
 
 #game-table {
@@ -1463,7 +1423,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   gap: 0.5rem;
   padding: 0.7rem 0.9rem;
   background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
-  box-shadow: inset 0 calc(-1 * var(--page-fw) * 0.11) 0 var(--frame-line);
+  box-shadow: inset 0 -2px 0 var(--frame-line);
 }
 .chronicle-head h3 { color: var(--gold-light); font-size: 1.05rem; margin-right: auto; }
 /* ✕ e pulsante musica: due ottagoni gemelli a lastra, sulla stessa riga */
@@ -3743,7 +3703,7 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
    bastione. Il bordo CSS (--frame-size, trasparente) tiene solo la misura.
    Cornice e punte sono una sagoma sola, disegnata da ::before: clip-path
    (rettangolo più punte), colore e grana sotto, veli delle facce e fili sopra
-   (--frame-facets, border-image: luce invertita come la cornice di pagina,
+   (--frame-facets, border-image: luce invertita rispetto alle carte,
    facce scure in alto e a sinistra), interno pieno nel padding. Colore della
    cornice: --frame-color; interno: --frame-fill. Sta in fondo al file per
    prevalere sugli stili dei pannelli. */
@@ -3883,38 +3843,58 @@ body.dragging-card .hand-preview { display: none !important; }
   box-shadow: 0 0 0 2px rgba(251, 196, 2, 0.9), 0 0 6px 1px rgba(251, 196, 2, 0.55);
 }
 
-/* Barra d'intestazione delle schermate di menu = lato alto della cornice di pagina
-   (sotto di lei la cornice prosegue coi soli lati e le punte in basso:
-   --page-frame-open). A tutta larghezza; ai due capi le facce dei lati salgono
-   fino in cima e incontrano quella alta sulla diagonale angolo esterno →
-   angolo interno, come sulla carta. Fili con lo spessore di quelli della
-   cornice (--lw). Altezza fissa --page-head. */
+/* Barra d'intestazione delle schermate di menu: come quella di gioco
+   (terracotta con la grana, faccia scura, filo scuro), altezza fissa --page-head */
 #catalog-header,
 #bot-difficulty-header,
 #multiplayer-header,
 #waiting-header {
-  --lw: calc(var(--page-fw) * 0.11);
-  --cap: var(--page-fw) 100% no-repeat;
+  --lw: 2px;
   height: var(--page-head);
-  margin: 0;
-  padding: 0 calc(var(--page-fw) + 1rem);
+  margin: 0 var(--bar-in);
+  padding: 0 1rem;
   border: 0;
   border-radius: 0;
   position: sticky;   /* resta attaccata alla cornice se la pagina scorre */
   top: 0;
   z-index: 5;
-  background:
-    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--facet-join) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) left top / var(--cap),
-    linear-gradient(to top left, transparent calc(50% - 0.5px), var(--facet-join) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) right top / var(--cap),
-    linear-gradient(to top right, var(--facet-right) 50%, var(--facet-bottom) 50%) left top / var(--cap),
-    linear-gradient(to top left, var(--facet-left) 50%, var(--facet-bottom) 50%) right top / var(--cap),
-    linear-gradient(var(--frame-line), var(--frame-line)) center bottom / calc(100% - 2 * var(--page-fw) + 2 * var(--lw)) var(--lw) no-repeat,
-    linear-gradient(var(--facet-bottom), var(--facet-bottom)) center / calc(100% - 2 * var(--page-fw)) 100% no-repeat,
-    var(--grain), var(--fr-back);
-  box-shadow: inset 0 var(--lw) 0 var(--frame-line), inset var(--lw) 0 0 var(--frame-line), inset calc(-1 * var(--lw)) 0 0 var(--frame-line);
+  background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
+  box-shadow: inset 0 calc(-1 * var(--lw)) 0 var(--frame-line), inset var(--lw) 0 0 var(--frame-line), inset calc(-1 * var(--lw)) 0 0 var(--frame-line);
 }
 #btn-catalog-back,
 #bot-difficulty-header .btn,
 #multiplayer-header .btn,
-#waiting-header .btn { left: calc(var(--page-fw) + 1rem); }
-.music-toggle.in-catalog-header { right: calc(var(--page-fw) + 1rem); }
+#waiting-header .btn { left: 1rem; }
+.music-toggle.in-catalog-header { right: 1rem; }
+
+/* Barre in alto (menu e partita): accorciate ai lati (--bar-in dal bordo dello
+   schermo), con due punte sotto gli angoli. Barra e punte sono una sagoma sola,
+   come le cornici dei pannelli: ::before ne è il fondo (grana sopra --bar-art:
+   faccia scura, fasce smussate ai lati e sotto, chiare in basso e a destra, che
+   proseguono nelle punte), ::after, poco più grande e dietro, il filo scuro.
+   Punte: escono di --sp in diagonale, con la base lunga --sb su ciascun lato. */
+#game-header, #catalog-header, #bot-difficulty-header, #multiplayer-header, #waiting-header {
+  --sp: 11px;
+  --sb: 11px;
+  isolation: isolate;   /* posizionate già (sticky o relative): contengono le due pseudo */
+  background: none;
+  box-shadow: none;
+}
+#game-header::before, #catalog-header::before, #bot-difficulty-header::before, #multiplayer-header::before, #waiting-header::before,
+#game-header::after, #catalog-header::after, #bot-difficulty-header::after, #multiplayer-header::after, #waiting-header::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+#game-header::before, #catalog-header::before, #bot-difficulty-header::before, #multiplayer-header::before, #waiting-header::before {
+  inset: 0 calc(-1 * var(--sp)) calc(-1 * var(--sp));
+  z-index: -1;
+  background: var(--grain), var(--bar-art) 0 0 / 100% 100% no-repeat;
+  clip-path: polygon(var(--sp) 0, calc(100% - var(--sp)) 0, calc(100% - var(--sp)) calc(100% - var(--sp) - var(--sb)), 100% 100%, calc(100% - var(--sp) - var(--sb)) calc(100% - var(--sp)), calc(var(--sp) + var(--sb)) calc(100% - var(--sp)), 0 100%, var(--sp) calc(100% - var(--sp) - var(--sb)));
+}
+#game-header::after, #catalog-header::after, #bot-difficulty-header::after, #multiplayer-header::after, #waiting-header::after {
+  inset: calc(-1 * var(--lw)) calc(-1 * (var(--sp) + var(--lw))) calc(-1 * (var(--sp) + var(--lw)));
+  z-index: -2;
+  background: var(--frame-line);
+  clip-path: polygon(calc(var(--sp) + var(--lw)) 0, calc(100% - calc(var(--sp) + var(--lw))) 0, calc(100% - calc(var(--sp) + var(--lw))) calc(100% - calc(var(--sp) + var(--lw)) - calc(var(--sb) + var(--lw))), 100% 100%, calc(100% - calc(var(--sp) + var(--lw)) - calc(var(--sb) + var(--lw))) calc(100% - calc(var(--sp) + var(--lw))), calc(calc(var(--sp) + var(--lw)) + calc(var(--sb) + var(--lw))) calc(100% - calc(var(--sp) + var(--lw))), 0 100%, calc(var(--sp) + var(--lw)) calc(100% - calc(var(--sp) + var(--lw)) - calc(var(--sb) + var(--lw))));
+}
