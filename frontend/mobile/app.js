@@ -1449,14 +1449,14 @@ const Mob = (() => {
       .find(i => i.type === 'magiscudo_counter' || i.type === 'malcomune_discard') || null;
   }
 
-  // Riga sotto il campo: il suggerimento della fase e i suoi pulsanti (Rispondi,
-  // Orda, Attacca); il passo successivo del turno sta nella riga delle risorse
+  // Riga sotto il campo: il suggerimento della fase e Rispondi; Orde, Attacca e
+  // il passo successivo del turno stanno nella riga delle risorse
   function refreshDock() {
     const dock = $('dock');
     const next = $('st-next');
     // Le carte della mano sono riusate tra un render e l'altro: si riaccendono qui
     document.querySelectorAll('#hand .card.unplayable').forEach(c => c.classList.remove('unplayable'));
-    if (!currentState) { dock.replaceChildren(); next.disabled = true; $('st-attack').hidden = true; return; }
+    if (!currentState) { dock.replaceChildren(); next.disabled = true; $('st-attack').hidden = true; $('dock-horde').classList.add('off'); $('dock-horde').disabled = true; return; }
     const my = me();
     const mine = isMyTurn();
     Render.phaseDimmed(!mine);
@@ -1492,6 +1492,14 @@ const Mob = (() => {
     attack.hidden = !toEnd;
     attack.disabled = !canAttack;
     attack.classList.toggle('dk-gold', canAttack);
+    // Orde da attivare nello Schieramento: tra il Mana e il passo successivo
+    const hordes = (my && my.available_hordes) || [];
+    const horde = $('dock-horde');
+    const hordeOn = mine && !blocking && !myAnswerPending() && phase === 'schieramento' && hordes.length > 0;
+    horde.classList.toggle('off', !hordeOn);
+    horde.disabled = !hordeOn;
+    horde.lastChild.textContent = hordes.length > 1 ? `Orde (${hordes.length})` : 'Orda';
+    horde.onclick = () => { haptic(); openHordeSheet(); };
 
     if (myAnswerPending()) {
       // Interazioni pendenti che mi riguardano → un solo pulsante che riapre lo sheet
@@ -1530,11 +1538,7 @@ const Mob = (() => {
           : 'Azioni esaurite'));
       }
     } else if (currentState.phase === 'schieramento') {
-      const hordes = (my && my.available_hordes) || [];
       items.push(hint('Tocca una Regione per spostare i Guerrieri'));
-      if (hordes.length > 0) {
-        items.push(mkBtn(`Orda (${hordes.length})`, 'dk-warn dk-pulse', openHordeSheet, false, 'dock-horde'));
-      }
     } else if (currentState.phase === 'battaglia') {
       items.push(hint(canAttackNow() ? 'Scegli chi attaccare' : 'Nessun attacco possibile'));
     }

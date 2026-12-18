@@ -990,14 +990,15 @@ input {
   white-space: nowrap;
 }
 
-/* Sotto il campo, in quattro sezioni: Vite, Azioni, Mana e il passo successivo.
+/* Sotto il campo: Vite, Azioni, Mana, Orde (solo se ce n'è da attivare) e il passo successivo.
    Senza fondo né divisori: ogni sezione si riconosce dal suo simbolo o pulsante */
 #statusbar {
   flex: 0 0 auto;
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2.4fr);
+  grid-template-columns: repeat(4, minmax(0, 15%)) minmax(0, 38%);
+  justify-content: center;
   align-items: center;
   padding: 5px 10px;
   text-shadow: 0 1px 3px rgba(10, 5, 0, 0.9);
@@ -1005,7 +1006,7 @@ input {
 #statusbar > * { pointer-events: auto; }
 .st-item {
   min-width: 0;
-  height: 38px;
+  height: 42px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1018,7 +1019,8 @@ input {
 .st-lbl { font-size: 0.66rem; line-height: 1; color: var(--text-dim); }
 /* Passo successivo; in Battaglia affiancato da Attacca. Selettori doppi: le
    regole di .dk-btn stanno più in basso e li scavalcherebbero */
-.st-steps { min-width: 0; display: flex; gap: 4px; margin-left: 6px; }
+/* Centrato sui simboli, non sulla sezione: sotto ha lo spazio della scritta (.st-lbl + gap) */
+.st-steps { min-width: 0; display: flex; align-items: center; gap: 4px; margin-left: 6px; align-self: stretch; padding-bottom: calc(0.66rem + 2px); }
 #statusbar .st-next { flex: 1 1 0; min-width: 0; height: 34px; }
 .st-steps > .st-next[hidden] { display: none; }
 .st-steps > .st-next > span { padding: 0 4px; font-size: clamp(0.72rem, 3.3vw, 0.86rem); }
@@ -1027,8 +1029,8 @@ input {
 /* Vite: un cuore col numero dentro */
 .st-heart {
   position: relative;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
 }
@@ -1041,14 +1043,25 @@ input {
   stroke: var(--hex-border);
   stroke-width: 1.4;
 }
-.st-heart b { position: relative; padding-bottom: 3px; font-size: 0.82rem; font-weight: 800; color: #fff2e6; text-shadow: none; }
+.st-heart b { position: relative; padding-bottom: 3px; font-size: 0.9rem; font-weight: 800; color: #fff2e6; text-shadow: none; }
+/* Orde da attivare: il fulmine nel tondo delle Orde attive, che pulsa. Nascosto
+   tiene il posto, così il passo successivo non si sposta */
+.st-horde.off { visibility: hidden; }
+.st-horde-ico {
+  width: 30px;
+  height: 30px;
+  background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
+  animation: dk-pulse 1.8s ease-in-out infinite;
+}
+.st-horde .st-lbl { color: var(--gold-light); }
 /* Mana: la gemma ottagonale delle carte stampate */
 .st-gem {
   --gem: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
   position: relative;
   isolation: isolate;
-  width: 23px;
-  height: 23px;
+  width: 27px;
+  height: 27px;
+  margin: 1.5px 0;  /* alta quanto cuore e rombo (30px), così le scritte sotto stanno in fila */
   display: grid;
   place-items: center;
   clip-path: var(--gem);
@@ -1062,9 +1075,9 @@ input {
   clip-path: var(--gem);
   background: var(--hex-mana);
 }
-.st-gem b { text-shadow: none; font-size: 0.82rem; font-weight: 800; color: var(--hex-ink); padding-top: 1px; }
+.st-gem b { text-shadow: none; font-size: 0.9rem; font-weight: 800; color: var(--hex-ink); padding-top: 1px; }
 /* Azioni: rombo arancio, distinto dalla stella azzurra delle Maghe */
-.st-gem-act { --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 26px; height: 26px; }
+.st-gem-act { --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 30px; height: 30px; margin: 0; }
 .st-gem-act::before { inset: 2px; background: var(--hex-act); }
 .st-gem-act b { color: #4a1405; }
 /* Effetti attivi: nell'intestazione, accanto a «Esci» */
@@ -1514,13 +1527,6 @@ input {
 .dk-btn.dk-danger > span { color: #ffe2d6; }
 .dk-btn.dk-warn { background: #8a5a20; }
 .dk-btn.dk-warn > span { color: #fff3dc; }
-#dock-horde > span::before {
-  content: '';
-  flex: none;
-  width: 18px; height: 18px;
-  margin-right: 6px;
-  background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
-}
 .dk-btn:disabled { opacity: 0.45; }
 .dk-btn:disabled:active { transform: none; }
 .dk-btn.dk-pulse { animation: dk-pulse 1.8s ease-in-out infinite; }
