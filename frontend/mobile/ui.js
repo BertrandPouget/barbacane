@@ -122,13 +122,13 @@ const Toast = {
     const prev = this._shown.get(key);
     if (prev && prev.el.isConnected) {
       clearTimeout(prev.timer);
-      prev.timer = setTimeout(() => { prev.el.remove(); this._shown.delete(key); }, 3400);
+      prev.timer = setTimeout(() => { prev.el.remove(); this._shown.delete(key); }, 2700);
       return;
     }
     const t = el('div', { className: `toast${type ? ' ' + type : ''}` }, [message]);
     $('toasts').appendChild(t);
     const entry = { el: t, timer: null };
-    entry.timer = setTimeout(() => { t.remove(); this._shown.delete(key); }, 3400);
+    entry.timer = setTimeout(() => { t.remove(); this._shown.delete(key); }, 2700);
     this._shown.set(key, entry);
   },
 };

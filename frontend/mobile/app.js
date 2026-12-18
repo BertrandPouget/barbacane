@@ -2135,7 +2135,8 @@ const Mob = (() => {
       nav.append(prevBtn, posEl, nextBtn);
       body.push(nav);
     }
-    Sheet.open({ title, subtitle, body, footer: [...footer, { label: 'Chiudi', onClick: () => Sheet.close() }], refresh });
+    // Niente «Chiudi»: lo sheet di una carta si chiude trascinandolo in basso
+    Sheet.open({ title, subtitle, body, footer, refresh });
   }
 
   // ---------------------------------------------------------------------------
@@ -2218,6 +2219,35 @@ const Mob = (() => {
   // Sheet: bastioni miei
   // ---------------------------------------------------------------------------
 
+  // Finestre delle Regioni, mie e altrui, tutte uguali: titolo, statistiche
+  // (come sulla tavola), poi le carte o una nota se la Regione è vuota
+  const _maxOf = (ws, k) => (ws.length ? Math.max(...ws.map(w => w[k] || 0)) : 0);
+  function regionStatsHTML(region, field) {
+    if (region === 'vanguard') {
+      const ws = field.vanguard || [];
+      return Board.statsRow([
+        { kind: 'dia', n: _maxOf(ws, 'att'), label: 'ATT' },
+        { kind: 'dia', n: _maxOf(ws, 'git'), label: 'GIT' },
+      ]);
+    }
+    if (region === 'village') {
+      const bs = ((field.village && field.village.buildings) || []).filter(b => !b.assigned_warrior);
+      const done = bs.filter(b => b.completed).length;
+      return Board.statsRow([
+        { kind: 'tower', n: bs.length - done, label: 'Incomplete' },
+        { kind: 'tower', n: done, done: true, label: 'Complete' },
+      ]);
+    }
+    const b = region === 'bastion_left' ? field.bastion_left : field.bastion_right;
+    const ws = b.warriors || [];
+    return Board.statsRow([
+      { kind: 'wall', n: b.wall_count ?? (b.walls || []).length, label: 'Muri' },
+      { kind: 'dia', n: _maxOf(ws, 'dif'), label: 'DIF' },
+      { kind: 'dia', n: _maxOf(ws, 'git'), label: 'GIT' },
+    ]);
+  }
+  const regionEmpty = text => el('div', { className: 'sheet-note region-empty' }, [text]);
+
   function openBastionSheet(side) {
     const my = me();
     if (!my) return;
@@ -2226,9 +2256,9 @@ const Mob = (() => {
     const warriors = bastion.warriors || [];
     const sideName = side === 'left' ? 'Sinistro' : 'Destro';
 
-    const body = [];
+    const body = [regionStatsHTML(`bastion_${side}`, my.field)];
     if (walls.length === 0 && warriors.length === 0) {
-      body.push(el('div', { className: 'sheet-note' }, ['Bastione vuoto. Aggiungi Muri o schiera Guerrieri qui.']));
+      body.push(regionEmpty('Bastione vuoto. Aggiungi Muri o schiera Guerrieri qui.'));
     }
 
     // Come per gli avversari: prima la pila dei Muri, poi i Guerrieri. I miei
@@ -2250,10 +2280,8 @@ const Mob = (() => {
     }
 
     Sheet.open({
-      title: `Bastione ${sideName}`,
-      subtitle: `${walls.length} Muri · ${warriors.length} Guerrieri`,
+      title: `Il tuo Bastione ${sideName}`,
       body,
-      footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
       refresh: () => openBastionSheet(side),
     });
   }
@@ -2345,7 +2373,6 @@ const Mob = (() => {
         });
       },
     });
-    footer.push({ label: 'Chiudi', onClick: () => Sheet.close() });
 
     Sheet.open({
       body: cardSheetBody(def, { att: w.att, git: w.git, dif: w.dif, instanceId: iid }),
@@ -2362,12 +2389,9 @@ const Mob = (() => {
     const my = me();
     if (!my) return;
     const warriors = my.field.vanguard || [];
-    const canMove = isMyTurn() && currentState.phase === 'schieramento';
-
-    const body = [];
+    const body = [regionStatsHTML('vanguard', my.field)];
     if (warriors.length === 0) {
-      body.push(el('div', { className: 'sheet-note' },
-        ['Nessun Guerriero in Avanscoperta. Senza di loro non puoi attaccare in Battaglia.']));
+      body.push(regionEmpty('Nessun Guerriero in Avanscoperta. Senza di loro non puoi attaccare in Battaglia.'));
     }
 
     if (warriors.length > 0) {
@@ -2381,11 +2405,8 @@ const Mob = (() => {
     }
 
     Sheet.open({
-      title: 'Avanscoperta',
-      subtitle: `${warriors.length} Guerrieri` +
-        (canMove && warriors.length > 0 ? ' · tocca un Guerriero per riposizionarlo' : ''),
+      title: 'La tua Avanscoperta',
       body,
-      footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
       refresh: openVanguardSheet,
     });
   }
@@ -2399,10 +2420,9 @@ const Mob = (() => {
     if (!my) return;
     // Le Costruzioni assegnate a un Guerriero (es. Trono) sono mostrate sul Guerriero, non qui
     const buildings = (my.field.village.buildings || []).filter(b => !b.assigned_warrior);
-    const body = [];
-
+    const body = [regionStatsHTML('village', my.field)];
     if (buildings.length === 0) {
-      body.push(el('div', { className: 'sheet-note' }, ['Nessuna Costruzione nel Villaggio. Giocale dalla mano nella fase Azioni.']));
+      body.push(regionEmpty('Nessuna Costruzione nel Villaggio. Giocale dalla mano nella fase Azioni.'));
     }
 
     if (buildings.length > 0) {
@@ -2417,10 +2437,8 @@ const Mob = (() => {
     }
 
     Sheet.open({
-      title: 'Villaggio',
-      subtitle: `${buildings.length} Costruzioni`,
+      title: 'Il tuo Villaggio',
       body,
-      footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
       refresh: openVillageSheet,
     });
   }
@@ -2454,8 +2472,6 @@ const Mob = (() => {
         onClick: () => { Sheet.close(true); sendAction('complete_building', { building_instance_id: iid }); },
       });
     }
-
-    footer.push({ label: 'Chiudi', onClick: () => Sheet.close() });
 
     Sheet.open({
       body: cardSheetBody(def, { completed: b.completed, completionCostLabel: completionLabel, instanceId: iid },
@@ -2919,7 +2935,7 @@ const Mob = (() => {
     // Effetti attivi visibili
     const fxItems = Render.activeEffectItems(p);
     if (fxItems.length > 0) {
-      body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' }, ['✧ Effetti attivi']));
+      body.push(el('div', { className: 'zone-label', style: 'padding:6px 4px' }, ['✧ Effetti']));
       fxItems.forEach(item => {
         body.push(el('div', { className: 'opt-row gold', style: 'pointer-events:none' }, [
           el('span', { className: 'opt-icon' }, ['✧']),
@@ -3004,28 +3020,24 @@ const Mob = (() => {
     const p = currentState && currentState.players.find(pp => pp.id === playerId);
     if (!p) return;
     const reopen = () => openEnemyRegionSheet(playerId, region);
-    const maxOf = (ws, k) => (ws.length ? Math.max(...ws.map(w => w[k] || 0)) : 0);
     const warriorNode = w => {
       const mini = Render.warriorMini(w);
       mini.addEventListener('click', () => { haptic(); openEnemyCardSheet(w, p, reopen); });
       return mini;
     };
-    const body = [];
+    const body = [regionStatsHTML(region, p.field)];
     const footer = [];
-    let title, subtitle;
+    let title;
 
     if (region === 'vanguard') {
       const ws = p.field.vanguard || [];
       title = `Avanscoperta di ${p.name}`;
-      subtitle = ws.length ? `${plural(ws.length, 'Guerriero', 'Guerrieri')} · ATT ${maxOf(ws, 'att')} · GIT ${maxOf(ws, 'git')}` : '';
       body.push(ws.length ? el('div', { className: 'sheet-cards' }, ws.map(warriorNode))
-        : el('div', { className: 'sheet-note' }, ['Nessun Guerriero in Avanscoperta: non può attaccare.']));
+        : regionEmpty('Nessun Guerriero in Avanscoperta: non può attaccare.'));
 
     } else if (region === 'village') {
       const bs = ((p.field.village && p.field.village.buildings) || []).filter(b => !b.assigned_warrior);
-      const done = bs.filter(b => b.completed).length;
       title = `Villaggio di ${p.name}`;
-      subtitle = bs.length ? `${plural(bs.length, 'Costruzione', 'Costruzioni')} · ${done} complet${done === 1 ? 'a' : 'e'}` : '';
       body.push(bs.length ? el('div', { className: 'sheet-cards' }, bs.map(b => {
         const mini = Render.buildingMini(b);
         mini.addEventListener('click', () => {
@@ -3033,7 +3045,7 @@ const Mob = (() => {
           openEnemyBuildingSheet(b.instance_id, playerId, reopen);
         });
         return mini;
-      })) : el('div', { className: 'sheet-note' }, ['Nessuna Costruzione.']));
+      })) : regionEmpty('Nessuna Costruzione nel Villaggio.'));
 
     } else {
       const side = region === 'bastion_left' ? 'left' : 'right';
@@ -3041,8 +3053,10 @@ const Mob = (() => {
       const ws = b.warriors || [];
       const walls = b.wall_count ?? 0;
       title = `Bastione ${side === 'left' ? 'Sinistro' : 'Destro'} di ${p.name}`;
-      subtitle = `${plural(walls, 'Muro', 'Muri')} · DIF ${maxOf(ws, 'dif')} · GIT ${maxOf(ws, 'git')}`;
-      body.push(el('div', { className: 'sheet-cards' }, [Render.deckNode('wall', walls), ...ws.map(warriorNode)]));
+      // Come i miei: la pila dei Muri solo se ce ne sono
+      body.push(walls || ws.length
+        ? el('div', { className: 'sheet-cards' }, [...(walls ? [Render.deckNode('wall', walls)] : []), ...ws.map(warriorNode)])
+        : regionEmpty('Bastione vuoto.'));
       // In Battaglia, nel mio turno: si attacca toccandolo
       const t = canAttackNow() && myAttackTargets().find(tt => tt.player.id === playerId && tt.side === side);
       if (t) {
@@ -3058,8 +3072,7 @@ const Mob = (() => {
       }
     }
 
-    footer.push({ label: 'Chiudi', onClick: () => Sheet.close() });
-    Sheet.open({ title, subtitle, body, footer, refresh: reopen });
+    Sheet.open({ title, body, footer, refresh: reopen });
   }
 
   // Danno della mia Avanscoperta contro il Bastione `side` di p, come in Battaglia
@@ -3084,7 +3097,7 @@ const Mob = (() => {
     if (w.assigned_cards && w.assigned_cards.some(ac => ac.type !== 'wall')) {
       footer.push({
         label: 'Carte assegnate',
-        onClick: () => { Sheet.close(true); openAssignedCardsSheet(w.instance_id, owner.id, 0, back); },
+        onClick: () => { Sheet.close(true); openAssignedCardsSheet(w.instance_id, owner.id, 0, () => openEnemyCardSheet(w, owner, onBack)); },
       });
     }
     if (w.assigned_cards && w.assigned_cards.some(ac => ac.type === 'wall')) {
@@ -3094,7 +3107,7 @@ const Mob = (() => {
         label: 'Muri assegnati',
         disabled: !revealable,
         onClick: revealable
-          ? () => { Sheet.close(true); openAssignedWallSheet(w.instance_id, owner.id, 0, back); }
+          ? () => { Sheet.close(true); openAssignedWallSheet(w.instance_id, owner.id, 0, () => openEnemyCardSheet(w, owner, onBack)); }
           : () => {},
       });
     }
@@ -3124,7 +3137,6 @@ const Mob = (() => {
       body: cardSheetBody(def, { instanceId: recruitIid }),
       footer: [
         { label: 'Eroe', onClick: () => { Sheet.close(true); if (onBack) onBack(); } },
-        { label: 'Chiudi', onClick: () => Sheet.close() },
       ],
       refresh: () => openRecruitSheet(recruitIid, heroName, onBack),
     });
@@ -3161,7 +3173,8 @@ const Mob = (() => {
         onClick: () => { Sheet.close(true); sendAction('complete_building', { building_instance_id: ac.instance_id }); },
       });
     }
-    if (onBack) footer.push({ label: '‹ Indietro', onClick: onBack });
+    // Si torna al Guerriero che porta la carta
+    if (onBack) footer.push({ label: '‹ Guerriero', onClick: onBack });
 
     preloadCardImages([
       assignedCards[idx - 1] && assignedCards[idx - 1].instance_id,
@@ -3200,7 +3213,8 @@ const Mob = (() => {
     const def = getCardDef(ac.instance_id);
 
     const footer = [];
-    if (onBack) footer.push({ label: '‹ Indietro', onClick: onBack });
+    // Si torna al Guerriero che porta la carta
+    if (onBack) footer.push({ label: '‹ Guerriero', onClick: onBack });
 
     preloadCardImages([
       walls[idx - 1] && walls[idx - 1].instance_id,
@@ -3264,7 +3278,7 @@ const Mob = (() => {
       ]),
     ]));
     Sheet.open({
-      title: '✧ Effetti attivi',
+      title: '✧ Effetti',
       body,
       footer: [{ label: 'Chiudi', onClick: () => Sheet.close() }],
       refresh: openActiveFxSheet,

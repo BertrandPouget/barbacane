@@ -11,7 +11,7 @@ immagini, in output/mini/ (servite come /card_images/mini/):
                 ripiego della carta intera (card.html), così le due coincidono;
   - sfondo.webp la pergamena di fondo (assets/sfondo.png), ridotta;
   - retro.webp  il dorso con la cornice delle minicarte (card.html, retro con
-                mini: true), per i mazzi coperti del gioco (Muri, Vite, Carte Attive).
+                mini: true), per i mazzi coperti del gioco (Muri, Vite, Effetti).
 
 Le immagini dipendono solo dai file di partenza: rigenerarle dà sempre lo
 stesso risultato.

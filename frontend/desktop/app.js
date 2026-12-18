@@ -60,9 +60,23 @@ const App = (() => {
   // Init
   // ---------------------------------------------------------------------------
 
+  // Niente suggerimenti del browser (i riquadri bianchi dei title) al passaggio
+  // del mouse: il title si toglie appena il mouse ci arriva sopra, e se l'elemento
+  // non ha un aria-label il testo passa lì, per gli screen reader
+  function _suppressTooltips() {
+    document.addEventListener('mouseover', e => {
+      for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) {
+        if (!n.hasAttribute('title')) continue;
+        if (!n.hasAttribute('aria-label') && n.title) n.setAttribute('aria-label', n.title);
+        n.removeAttribute('title');
+      }
+    }, true);
+  }
+
   async function init() {
     Sparks.init();
     BgMusic.init();
+    _suppressTooltips();
     pendingJoinCode = Invite.takeFromURL();
     await loadCardDefs();
     bindLobbyUI();
@@ -2161,7 +2175,7 @@ const App = (() => {
           className: 'btn-secondary',
           onClick: () => {
             Renderer.closeCardDetail();
-            _showAssignedCardsSlideshow(instanceId, fieldWarriorOwnerId, 0);
+            _showAssignedCardsSlideshow(instanceId, fieldWarriorOwnerId, 0, source);
           },
         });
       }
@@ -2176,7 +2190,7 @@ const App = (() => {
           disabled: !revealable,
           onClick: revealable ? () => {
             Renderer.closeCardDetail();
-            _showAssignedWallSlideshow(instanceId, fieldWarriorOwnerId, 0);
+            _showAssignedWallSlideshow(instanceId, fieldWarriorOwnerId, 0, source);
           } : () => {},
         });
       }
@@ -3335,7 +3349,19 @@ const App = (() => {
     ].find(w => w.instance_id === warriorIid) || null;
   }
 
-  function _showAssignedCardsSlideshow(warriorIid, ownerPlayerId, idx) {
+  // Dalle carte assegnate si torna al Guerriero che le porta (come «Eroe» dalla Recluta)
+  function _backToWarriorButton(warriorIid, warriorSource) {
+    return {
+      label: '‹ Guerriero',
+      className: 'btn-secondary',
+      onClick: () => {
+        Renderer.closeCardDetail();
+        showCardDetail(warriorIid, warriorSource || 'field');
+      },
+    };
+  }
+
+  function _showAssignedCardsSlideshow(warriorIid, ownerPlayerId, idx, warriorSource) {
     const warrior = _findWarriorByIid(ownerPlayerId, warriorIid);
     if (!warrior) return;
     const assignedCards = (warrior.assigned_cards || []).filter(ac => ac.type !== 'wall');
@@ -3369,10 +3395,11 @@ const App = (() => {
         onClick: () => {},
       });
     }
+    extraButtons.push(_backToWarriorButton(warriorIid, warriorSource));
 
     const navOptions = {
-      onPrev: idx > 0 ? () => _showAssignedCardsSlideshow(warriorIid, ownerPlayerId, idx - 1) : null,
-      onNext: idx < assignedCards.length - 1 ? () => _showAssignedCardsSlideshow(warriorIid, ownerPlayerId, idx + 1) : null,
+      onPrev: idx > 0 ? () => _showAssignedCardsSlideshow(warriorIid, ownerPlayerId, idx - 1, warriorSource) : null,
+      onNext: idx < assignedCards.length - 1 ? () => _showAssignedCardsSlideshow(warriorIid, ownerPlayerId, idx + 1, warriorSource) : null,
     };
 
     Renderer.showCardDetail(
@@ -3390,7 +3417,7 @@ const App = (() => {
   // Muri assegnati a un Guerriero (es. Arrampicarta): a testa in giù e numerati
   // come nel Bastione — vedibili solo per il proprietario (identità nascosta
   // agli avversari a monte, dal server, filtrando gli instance_id).
-  function _showAssignedWallSlideshow(warriorIid, ownerPlayerId, idx) {
+  function _showAssignedWallSlideshow(warriorIid, ownerPlayerId, idx, warriorSource) {
     const warrior = _findWarriorByIid(ownerPlayerId, warriorIid);
     if (!warrior) return;
     const walls = (warrior.assigned_cards || []).filter(ac => ac.type === 'wall' && ac.instance_id);
@@ -3401,14 +3428,14 @@ const App = (() => {
     const bodyHTML = cardDetailBodyHTML(def, ac.instance_id, null, null);
 
     const navOptions = {
-      onPrev: idx > 0 ? () => _showAssignedWallSlideshow(warriorIid, ownerPlayerId, idx - 1) : null,
-      onNext: idx < walls.length - 1 ? () => _showAssignedWallSlideshow(warriorIid, ownerPlayerId, idx + 1) : null,
+      onPrev: idx > 0 ? () => _showAssignedWallSlideshow(warriorIid, ownerPlayerId, idx - 1, warriorSource) : null,
+      onNext: idx < walls.length - 1 ? () => _showAssignedWallSlideshow(warriorIid, ownerPlayerId, idx + 1, warriorSource) : null,
     };
 
     Renderer.showCardDetail(
       `Muro assegnato ${idx + 1} / ${walls.length}${def ? ' — ' + def.name : ''}`,
       bodyHTML,
-      null, null, null, [],
+      null, null, null, [_backToWarriorButton(warriorIid, warriorSource)],
       navOptions,
       def ? def.id : null
     );
@@ -3441,7 +3468,7 @@ const App = (() => {
     const myPlayer = currentState && currentState.players.find(p => p.id === myPlayerId);
     if (!myPlayer) return;
     const warriors = myPlayer.field.vanguard || [];
-    Renderer.showRegionSheet('Avanscoperta', `${warriors.length} Guerrieri`,
+    Renderer.showRegionSheet('La tua Avanscoperta', Renderer.regionStats(myPlayer, 'vanguard'),
       warriors.map(w => Renderer.renderWarriorCard(w, true, true)),
       'Nessun Guerriero in Avanscoperta. Senza di loro non puoi attaccare in Battaglia.',
       showVanguardContents);
@@ -3453,7 +3480,7 @@ const App = (() => {
     const myPlayer = currentState && currentState.players.find(p => p.id === myPlayerId);
     if (!myPlayer) return;
     const buildings = (myPlayer.field.village.buildings || []).filter(b => !b.assigned_warrior);
-    Renderer.showRegionSheet('Villaggio', `${buildings.length} Costruzioni`,
+    Renderer.showRegionSheet('Il tuo Villaggio', Renderer.regionStats(myPlayer, 'village'),
       buildings.map(b => Renderer.renderBuildingCard(b, true, myPlayer.ethereal_complete || null)),
       'Nessuna Costruzione nel Villaggio. Giocale dalla mano nella fase Azioni.',
       showVillageContents);
@@ -3474,7 +3501,7 @@ const App = (() => {
       ...(walls.length ? [Renderer.renderWallStack(walls, side, true)] : []),
       ...warriors.map(w => Renderer.renderWarriorCard(w, true, true)),
     ];
-    Renderer.showRegionSheet(`Bastione ${sideName}`, `${walls.length} Muri · ${warriors.length} Guerrieri`,
+    Renderer.showRegionSheet(`Il tuo Bastione ${sideName}`, Renderer.regionStats(myPlayer, `bastion_${side}`),
       cards, 'Bastione vuoto. Aggiungi Muri o schiera Guerrieri qui.', () => showBastionContents(side));
   }
 

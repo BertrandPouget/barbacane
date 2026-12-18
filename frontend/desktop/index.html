@@ -302,7 +302,7 @@
 
         <div id="my-bottom-area">
           <div id="my-life-deck" class="region life-deck" data-label="Vite"></div>
-          <div id="my-active-cards" class="region active-cards" data-label="Carte Attive" style="display:none"></div>
+          <div id="my-active-cards" class="region active-cards" data-label="Effetti" style="display:none"></div>
           <div id="my-right-panel">
             <div id="hand-area">
               <div id="hand-cards"></div>
@@ -338,6 +338,8 @@
   <!-- Modale conferma azione / targeting -->
   <div id="modal-overlay" class="hidden">
     <div id="modal-box" class="menu-frame frame-solid">
+      <!-- Solo nelle finestre di una Regione (CSS: #modal-body > .oppf) -->
+      <button id="modal-close" class="btn card-close" title="Chiudi" aria-label="Chiudi"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
       <div id="modal-title"></div>
       <div id="modal-body"></div>
       <div id="modal-actions">
@@ -365,6 +367,8 @@
         <img id="card-detail-img" class="card-flip-face" alt="" />
         <img id="card-detail-back" class="card-flip-face card-flip-back" alt="Retro carta" draggable="false" src="/card_images/full/retro.webp" />
       </div>
+      <!-- Fuori da .card-flip-inner: non si gira con la carta -->
+      <button id="card-img-close" class="btn card-close" title="Chiudi" aria-label="Chiudi la carta"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
     </div>
     <div id="card-img-note" class="card-img-note hidden"></div>
     <div id="card-image-footer">
@@ -373,7 +377,6 @@
         <div id="card-img-extra-btns"></div>
         <button id="card-img-action"  class="btn btn-primary hidden"></button>
         <button id="card-img-discard" class="btn btn-danger hidden">Scarta</button>
-        <button id="card-img-close"   class="btn btn-secondary">Chiudi</button>
       </div>
       <button id="card-img-next"    class="btn btn-secondary card-nav-btn" style="visibility:hidden">›</button>
     </div>
@@ -383,6 +386,7 @@
   <div id="card-detail-box" class="hidden">
     <div class="card-detail-header">
       <div id="card-detail-title" class="card-detail-title"></div>
+      <button id="card-detail-close" class="btn card-close" aria-label="Chiudi la carta"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
     </div>
     <div id="card-detail-body" class="card-detail-body"></div>
     <div id="card-detail-footer">
@@ -391,7 +395,6 @@
         <div id="card-detail-extra-btns"></div>
         <button id="card-detail-action-btn"  class="btn btn-primary hidden"></button>
         <button id="card-detail-discard-btn" class="btn btn-danger hidden">Scarta</button>
-        <button id="card-detail-close"       class="btn btn-secondary">Chiudi</button>
       </div>
       <button id="card-nav-next"           class="btn btn-secondary btn-small card-nav-btn" style="visibility:hidden">›</button>
     </div>

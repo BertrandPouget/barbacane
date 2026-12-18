@@ -329,6 +329,19 @@ const Board = (() => {
   const title = (x, y, text) => `<span class="ov ov-title" style="${pos(x, y)}">${text}</span>`;
   const tower = (x, y, n, done) =>
     `<span class="ov ov-tower${done ? ' done' : ''}${n ? '' : ' zero'}" style="${pos(x, y)}">${TOWER_SVG}<b>${n}</b></span>`;
+  // Le stesse statistiche in riga, fuori dalla tavola (sheet delle Regioni):
+  // items = [{ kind: 'dia' | 'wall' | 'tower', n, label, done }]
+  function statsRow(items) {
+    const sym = it => {
+      const zero = it.n ? '' : ' zero';
+      if (it.kind === 'wall') return `<span class="ov-wall${zero}">${WALL_SVG}<b>${it.n}</b></span>`;
+      if (it.kind === 'tower') return `<span class="ov-tower${it.done ? ' done' : ''}${zero}">${TOWER_SVG}<b>${it.n}</b></span>`;
+      return `<span class="ov-dia${zero}"><b>${it.n}</b></span>`;
+    };
+    return `<div class="region-stats">${items.map(it =>
+      `<span class="rs-item">${sym(it)}<span class="ov-lbl">${it.label}</span></span>`).join('')}</div>`;
+  }
+
   // Pallini delle Specie, in riga o in colonna (vert); cerchiato chi ha un Trono
   function dots(x, y, d, max = 5, vert = false) {
     const species = d.species || [], throne = d.throne || [];
@@ -497,5 +510,5 @@ const Board = (() => {
     ], { duration: 900, easing: 'ease-out' });
   }
 
-  return { SLOTS, mount, update, slotInfo, shape, contains, flash, seatLabelStyle };
+  return { SLOTS, mount, update, slotInfo, shape, contains, flash, seatLabelStyle, statsRow };
 })();

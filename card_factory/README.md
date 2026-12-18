@@ -77,7 +77,7 @@ Alla fine lo script aggiorna anche le anteprime ([Step 4](#step-4--anteprime)) e
 
 - `<id>.webp`: l'illustrazione della carta ridotta a 320 px, con lo sfondo trasparente (anche qui Patrizio fa da segnaposto);
 - `sfondo.webp`: la pergamena;
-- `retro.webp`: il dorso con la cornice delle minicarte, per i mazzi coperti (Muri, Vite, Carte Attive). Si ricava da `output/full/retro.webp`, che quindi deve essere già stato generato.
+- `retro.webp`: il dorso con la cornice delle minicarte, per i mazzi coperti (Muri, Vite, Effetti). Si ricava da `output/full/retro.webp`, che quindi deve essere già stato generato.
 
 Per rifare solo queste immagini, senza toccare le carte intere:
 

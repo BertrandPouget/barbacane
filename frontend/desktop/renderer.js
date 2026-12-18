@@ -402,6 +402,27 @@ const Renderer = (() => {
     ]);
   }
 
+  // Statistiche di una Regione (mia o altrui) per la sua finestra: gli stessi
+  // simboli dei riquadri degli avversari, senza i pallini delle Specie
+  function regionStats(player, zone) {
+    if (zone === 'vanguard') {
+      const vg = player.field.vanguard || [];
+      return _statRow(_statBlock(_dia(_maxStat(vg, 'att')), 'ATT'), _statBlock(_dia(_maxStat(vg, 'git')), 'GIT'));
+    }
+    if (zone === 'village') {
+      const bs = _villageBuildings(player);
+      const done = bs.filter(b => b.completed).length;
+      return _statRow(_statBlock(_tower(bs.length - done, false), 'Incomplete'), _statBlock(_tower(done, true), 'Complete'));
+    }
+    const b = _bastion(player, zone === 'bastion_left' ? 'left' : 'right');
+    const ws = b.warriors || [];
+    return _statRow(
+      _statBlock(_wall(b.wall_count ?? (b.walls || []).length), 'Muri'),
+      _statBlock(_dia(_maxStat(ws, 'dif')), 'DIF'),
+      _statBlock(_dia(_maxStat(ws, 'git')), 'GIT'),
+    );
+  }
+
   // Riepilogo in fondo a una mia Regione: i rombi delle Caratteristiche più alte
   function _regionRecap(warriors, keys) {
     return el('div', { className: 'region-stats-recap' }, keys.map(k =>
@@ -521,49 +542,50 @@ const Renderer = (() => {
     const p = state && state.players.find(pp => pp.id === playerId);
     if (!p) return;
 
-    let title, subtitle, cards, empty;
+    let title, cards, empty;
     if (zone === 'vanguard') {
       const ws = p.field.vanguard || [];
       title = `Avanscoperta di ${p.name}`;
-      subtitle = ws.length ? `${_plural(ws.length, 'Guerriero', 'Guerrieri')} · ATT ${_maxStat(ws, 'att')} · GIT ${_maxStat(ws, 'git')}` : '';
       cards = ws.map(w => renderCardSmall(w, false));
       empty = 'Nessun Guerriero in Avanscoperta: non può attaccare.';
     } else if (zone === 'village') {
       const bs = _villageBuildings(p);
-      const done = bs.filter(b => b.completed).length;
       title = `Villaggio di ${p.name}`;
-      subtitle = bs.length ? `${_plural(bs.length, 'Costruzione', 'Costruzioni')} · ${done} complet${done === 1 ? 'a' : 'e'}` : '';
       cards = bs.map(b => {
         const card = renderBuildingCard(b, false, null);
         if (App.cardHasDetail(b.instance_id, 'opponent')) card.style.cursor = 'pointer';
         card.addEventListener('click', () => App.onCardClick(b.instance_id, 'opponent'));
         return card;
       });
-      empty = 'Nessuna Costruzione.';
+      empty = 'Nessuna Costruzione nel Villaggio.';
     } else {
       const side = zone === 'bastion_left' ? 'left' : 'right';
       const b = _bastion(p, side);
       const walls = b.wall_count ?? 0;
       const ws = b.warriors || [];
       title = `Bastione ${side === 'left' ? 'Sinistro' : 'Destro'} di ${p.name}`;
-      subtitle = `${_plural(walls, 'Muro', 'Muri')} · DIF ${_maxStat(ws, 'dif')} · GIT ${_maxStat(ws, 'git')}` +
-        (_isTarget(state, p, side) ? ` · ${TARGET_TAG}` : '');
-      cards = [renderDeck('wall', walls), ...ws.map(w => renderCardSmall(w, false))];
+      // Come i miei: la pila dei Muri solo se ce ne sono
+      cards = [...(walls ? [renderDeck('wall', walls)] : []), ...ws.map(w => renderCardSmall(w, false))];
+      empty = 'Bastione vuoto.';
     }
-    showRegionSheet(title, subtitle, cards, empty, () => showOpponentRegion(playerId, zone));
+    showRegionSheet(title, regionStats(p, zone), cards, empty, () => showOpponentRegion(playerId, zone));
   }
 
-  // Finestra di una Regione (mia o di un avversario), come le schede del mobile:
-  // titolo, riga di riepilogo, minicarte o una nota se è vuota. È di sola lettura:
+  // Finestra di una Regione (mia o di un avversario, uguali), come le schede del
+  // mobile: titolo, statistiche (regionStats), minicarte o una nota se è vuota. È di sola lettura:
   // non si chiude quando la partita va avanti, `reopen` la ridisegna (refreshRegionSheet)
   let _regionReopen = null;
-  function showRegionSheet(title, subtitle, cards, empty, reopen = null) {
+  function showRegionSheet(title, stats, cards, empty, reopen = null) {
     _regionReopen = reopen;
     const body = el('div', { className: 'oppf' });
-    const row = el('div', { className: 'oppf-cards' });
-    if (cards.length === 0) row.appendChild(el('div', { className: 'oppf-empty' }, [empty]));
-    cards.forEach(c => row.appendChild(c));
-    body.appendChild(row);
+    body.appendChild(stats);
+    if (cards.length === 0) {
+      body.appendChild(el('div', { className: 'oppf-empty' }, [empty]));
+    } else {
+      const row = el('div', { className: 'oppf-cards' });
+      cards.forEach(c => row.appendChild(c));
+      body.appendChild(row);
+    }
 
     const overlay = document.getElementById('modal-overlay');
     const confirmBtn = document.getElementById('modal-confirm');
@@ -571,14 +593,11 @@ const Renderer = (() => {
     document.getElementById('modal-title').textContent = title;
     const modalBody = document.getElementById('modal-body');
     modalBody.innerHTML = '';
-    if (subtitle) modalBody.appendChild(el('p', { className: 'wpick-subtitle' }, [subtitle]));
     modalBody.appendChild(body);
     overlay.classList.remove('hidden');
 
-    confirmBtn.classList.add('hidden');
-    cancelBtn.classList.remove('hidden');
-    cancelBtn.textContent = 'Chiudi';
-    cancelBtn.onclick = () => {
+    // Niente «Chiudi»: la barra dei pulsanti la nasconde il CSS, si chiude con la ✕
+    document.getElementById('modal-close').onclick = () => {
       overlay.classList.add('hidden');
       CardPreview.hide();
     };
@@ -670,9 +689,9 @@ const Renderer = (() => {
     container.appendChild(_regionRecap(bastion.warriors, ['dif', 'git']));
   }
 
-  // Mazzo coperto (Muri, Vite, Carte Attive): il dorso della carta e, sotto la
+  // Mazzo coperto (Muri, Vite, Effetti): il dorso della carta e, sotto la
   // scritta, un riquadro marrone col numero di carte dentro un simbolo
-  // (quadrato per i Muri, cuore per le Vite, scintilla per le Carte Attive).
+  // (quadrato per i Muri, cuore per le Vite, scintilla per gli Effetti).
   // Ha la misura delle carte del mio campo.
   const DECK_SHAPES = {
     wall:   '<rect x="2.5" y="2.5" width="19" height="19" rx="3"/>',
@@ -877,37 +896,47 @@ const Renderer = (() => {
   }
 
   // Carta intera al centro dello schermo al passaggio del mouse sulle minicarte
-  // (mano e campo). Passando da una carta all'altra cambia senza sparire: l'uscita
-  // aspetta un attimo, e se si entra in un'altra carta viene annullata.
+  // (mano e campo), dopo una breve attesa.
   // Accanto, più piccole, le carte collegate (def.related, calcolato in app.js).
   const CardPreview = (() => {
     let node = null;
     const relNodes = [];
-    let hideTimer = null;
+    let showTimer = null;         // attesa prima di mostrare la carta
+    let hideTimer = null;         // chiusura rimandata, solo fra carte della mano
+    let shownInHand = false;      // la carta mostrata è in mano
+    const SHOW_DELAY = 500;
     let shownIid = null;          // carta mostrata
     let mouseX = 0, mouseY = 0;
 
     document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; }, { passive: true });
 
-    function hide() {
+    // Chiude la carta mostrata; l'attesa di una carta appena toccata resta
+    function hideShown() {
       clearTimeout(hideTimer);
       hideTimer = null;
       shownIid = null;
+      shownInHand = false;
       if (node) node.hidden = true;
       relNodes.forEach(n => { n.hidden = true; });
+    }
+
+    // Chiude tutto, attesa compresa (clic su una carta)
+    function hide() {
+      clearTimeout(showTimer);
+      showTimer = null;
+      hideShown();
     }
 
     function show(cardEl, def) {
       if (!window.matchMedia || !matchMedia('(hover: hover)').matches) return;
       if (!cardEl.isConnected || !cardEl.classList.contains('has-art')) return;
-      clearTimeout(hideTimer);
-      hideTimer = null;
       if (!node) {
         node = el('img', { className: 'hand-preview', alt: '' });
         node.hidden = true;
         document.body.appendChild(node);
       }
       shownIid = cardEl.dataset.instanceId;
+      shownInHand = !!cardEl.closest('#hand-cards');
       CardArt.showFull(node, def.id);
       node.alt = def.name;
       node.hidden = false;
@@ -962,11 +991,41 @@ const Renderer = (() => {
       }
     }
 
+    // L'anteprima compare solo se il mouse resta fermo sulla carta mezzo secondo,
+    // anche passando da una carta all'altra (la vecchia si chiude). Eccezione: in
+    // mano, con una carta della mano aperta, passando a un'altra cambia subito
+    // (l'uscita aspetta un attimo, e se si entra in un'altra carta della mano
+    // viene annullata). Allo scadere dell'attesa si cerca la carta sotto il mouse:
+    // il tavolo può essersi ridisegnato
     function bind(cardEl, def) {
-      cardEl.addEventListener('mouseenter', () => show(cardEl, def));
+      const isInHand = () => !!cardEl.closest('#hand-cards');  // bind avviene prima dell'inserimento
+      cardEl.addEventListener('mouseenter', () => {
+        const inHand = isInHand();
+        clearTimeout(showTimer);
+        showTimer = null;
+        if (inHand && shownInHand) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+          show(cardEl, def);
+          return;
+        }
+        const iid = cardEl.dataset.instanceId;
+        showTimer = setTimeout(() => {
+          showTimer = null;
+          const under = document.elementFromPoint(mouseX, mouseY);
+          const card = under && under.closest('.card.has-art');
+          if (card && card.dataset.instanceId === iid) show(card, def);
+        }, SHOW_DELAY);
+      });
       cardEl.addEventListener('mouseleave', () => {
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(hide, 80);
+        clearTimeout(showTimer);
+        showTimer = null;
+        if (isInHand() && shownInHand) {
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(hideShown, 80);
+        } else {
+          hideShown();
+        }
       });
       cardEl.addEventListener('click', hide);
     }
@@ -981,7 +1040,7 @@ const Renderer = (() => {
         if (shownIid !== iid) return;
         const under = document.elementFromPoint(mouseX, mouseY);
         const card = under && under.closest('.card.has-art');
-        if (!card || card.dataset.instanceId !== iid) { hide(); return; }
+        if (!card || card.dataset.instanceId !== iid) { hideShown(); return; }
         clearTimeout(hideTimer);
         hideTimer = null;
       });
@@ -1313,7 +1372,8 @@ const Renderer = (() => {
       noteEl.textContent = note || '';
       noteEl.classList.toggle('hidden', !note);
 
-      document.getElementById('card-img-close').onclick = () => overlay.classList.add('hidden');
+      // stopPropagation: la crocetta sta dentro la carta, il clic non deve girarla
+      document.getElementById('card-img-close').onclick = (e) => { e.stopPropagation(); overlay.classList.add('hidden'); };
       overlay.classList.remove('hidden');
       overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.add('hidden'); };
       _notifyShown('image');
@@ -1738,7 +1798,7 @@ const Renderer = (() => {
   function toast(message, type = '') {
     const t = el('div', { className: `toast${type ? ' ' + type : ''}` }, [message]);
     document.getElementById('toast-container').appendChild(t);
-    setTimeout(() => t.remove(), 3200);
+    setTimeout(() => t.remove(), 2500);
   }
 
   // ---------------------------------------------------------------------------
@@ -1888,6 +1948,7 @@ const Renderer = (() => {
     showBuildingPicker,
     showRegionPicker,
     showRegionSheet,
+    regionStats,
     refreshRegionSheet,
     renderWarriorCard,
     renderBuildingCard,

@@ -2339,6 +2339,31 @@ input {
 .wpick-stats { font-size: 0.74rem; color: var(--text-dim); margin-left: auto; white-space: nowrap; }
 .wpick-note { flex-basis: 100%; font-size: 0.72rem; color: var(--card-cream); font-style: italic; margin-top: 2px; }
 
+/* Finestre delle Regioni (mie e altrui, uguali): statistiche coi simboli del
+   campo (Board.statsRow), poi le carte o, se è vuota, una nota; tutto centrato */
+.region-stats { display: flex; justify-content: center; gap: 26px; padding: 2px 4px 8px; }
+.rs-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.region-stats .ov-dia, .region-stats .ov-wall, .region-stats .ov-tower { position: relative; }
+.region-stats .ov-dia { width: 30px; height: 30px; }
+.region-stats .ov-dia::before { border-width: 1.5px; }
+.region-stats .ov-dia b { font-size: 0.95rem; }
+.region-stats .ov-wall { width: 32px; height: 25px; }
+.region-stats .ov-wall b { font-size: 0.85rem; }
+.region-stats .ov-tower { width: 27px; height: 31px; }
+.region-stats .ov-tower b { font-size: 0.8rem; }
+.region-stats .ov-lbl { font-size: 0.62rem; }
+.sheet-note.region-empty { text-align: center; }
+/* Titolo centrato, nello stile dei nomi delle Regioni sulla tavola (.ov-title) */
+#sheet:has(#sheet-body > .region-stats) .sheet-title {
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: 0 1px 2px rgba(20, 10, 2, 0.8);
+}
+
 .sheet-note {
   font-size: 0.8rem;
   color: var(--text-dim);
@@ -2545,18 +2570,23 @@ input {
   pointer-events: none;
 }
 .toast {
+  --toast-bg: #3a2617;
+  --toast-ink: var(--text);
   max-width: 86vw;
-  background: var(--bevel-lines), var(--grain), #3a2617;
+  color: var(--toast-ink);
+  background: var(--bevel-lines), var(--grain), var(--toast-bg);
   border: 2px solid var(--frame-line);
   border-radius: 8px;
   box-shadow: var(--plate-shade), 0 6px 18px rgba(0, 0, 0, 0.5);
   padding: 9px 17px;
   font-size: 0.82rem;
-  animation: toast-in 0.3s var(--ease-out), toast-out 0.3s ease 2.9s forwards;
+  animation: toast-in 0.3s var(--ease-out), toast-out 0.3s ease 2.2s forwards;
 }
-.toast.error { border-color: var(--red); color: var(--red-light); }
-.toast.success { border-color: var(--green-light); color: var(--green-light); }
-.toast.info { border-color: var(--blue-light); }
+/* Il tipo di avviso lo dice il colore della lastra, non il bordo (il filo
+   resta scuro tutto intorno, anche sugli smussi) */
+.toast.error   { --toast-bg: #5a1d14; --toast-ink: #ffd9cc; }
+.toast.success { --toast-bg: #26401f; --toast-ink: #d8f0c8; }
+.toast.info    { --toast-bg: #1f3442; --toast-ink: #d6ecf8; }
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(-12px); }
   to   { opacity: 1; transform: none; }
