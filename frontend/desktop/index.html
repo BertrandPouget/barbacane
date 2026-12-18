@@ -268,41 +268,37 @@
           <div id="my-bastion-right" class="region bastion" data-side="right" data-label="Bastione D."></div>
           <div id="my-village"       class="region village"                   data-label="Villaggio"></div>
         </div>
-        <!-- Barra azioni: sotto il Villaggio, sopra la mano -->
+        <!-- Sotto il Villaggio, sopra la mano: il suggerimento della fase, al
+             centro come sul mobile (#dock) -->
         <div id="action-panel">
-          <button id="panel-toggle" aria-label="Apri/chiudi pannello azioni">
-            <span id="panel-toggle-label">▴ Azioni</span>
-          </button>
-          <h3>Azioni</h3>
-
-          <!-- Tre colonne: comandi a sinistra, Mana e Azioni al centro, pulsanti a destra -->
-          <div class="ap-left">
-          <!-- Banner della fase Azioni: il conto delle Azioni (le carte si giocano
-               trascinandole, girate col doppio clic per i Muri) -->
           <div id="action-banner" class="hidden">
             <div id="banner-turn-label" class="banner-label">Azione 1 di 2</div>
           </div>
-
           <div id="action-hint" class="hint"></div>
-          </div>
-
-          <div id="my-stats" class="player-stats">
-            <!-- Come sul mobile: rombo azzurro per le Azioni, gemma del Mana -->
-            <span id="my-actions" class="stat-gem-item"><span class="st-gem st-gem-act"><b id="my-actions-n">2</b></span>Azioni</span>
-            <span id="my-mana" class="stat-gem-item"><span class="st-gem"><b id="my-mana-n">0</b></span>Mana</span>
-          </div>
-
-          <div class="ap-right">
-          <button id="btn-horde"      class="btn btn-warning hidden">Orda</button>
-          <button id="btn-next-phase" class="btn btn-secondary hidden">Avanza Fase ›</button>
-          <button id="btn-battle"     class="btn btn-warning hidden">Attacca</button>
-          <button id="btn-end-turn"   class="btn btn-danger hidden">Fine Turno</button>
-          </div>
         </div>
 
         <div id="my-bottom-area">
           <div id="my-life-deck" class="region life-deck" data-label="Vite"></div>
           <div id="my-active-cards" class="region active-cards" data-label="Effetti" style="display:none"></div>
+
+          <!-- In basso a destra: Azioni e Mana sopra; Orda/Attacca (spade accese
+               o spente, come sul mobile) e il passo successivo del turno sotto -->
+          <div id="turn-controls">
+            <div id="my-stats">
+              <span id="my-actions" class="tc-item"><span class="st-gem st-gem-act"><b id="my-actions-n">2</b></span><span class="tc-lbl">Azioni</span></span>
+              <span id="my-mana" class="tc-item"><span class="st-gem"><b id="my-mana-n">0</b></span><span class="tc-lbl">Mana</span></span>
+            </div>
+            <div class="tc-row">
+              <div class="tc-sym-slot">
+                <button id="btn-horde"  class="tc-item tc-sym hidden" type="button"><span class="tc-sym-ico" data-swords="fan"></span><span class="tc-lbl">Orda</span></button>
+                <button id="btn-battle" class="tc-item tc-sym hidden" type="button"><span class="tc-sym-ico" data-swords="cross"></span><span class="tc-lbl">Attacca</span></button>
+              </div>
+              <div class="tc-steps">
+                <button id="btn-next-phase" class="btn btn-secondary hidden">Schieramento ›</button>
+                <button id="btn-end-turn"   class="btn btn-danger hidden">Fine Turno</button>
+              </div>
+            </div>
+          </div>
           <div id="my-right-panel">
             <div id="hand-area">
               <div id="hand-cards"></div>

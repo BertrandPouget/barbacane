@@ -226,21 +226,16 @@ const App = (() => {
       btn.addEventListener('click', () => editLobby('/lobby/bot_difficulty', { difficulty: btn.dataset.diff }));
     });
     document.getElementById('btn-end-turn').addEventListener('click', onEndTurn);
-    document.getElementById('btn-battle').addEventListener('click', onBattleClick);
-    document.getElementById('btn-horde').addEventListener('click', onHordeClick);
+    // Orda e Attacca: spenti, al clic dicono perché (data-why, da _refreshTurnControls)
+    [['btn-battle', onBattleClick], ['btn-horde', onHordeClick]].forEach(([id, fn]) =>
+      document.getElementById(id).addEventListener('click', (e) => {
+        const why = e.currentTarget.dataset.why;
+        if (why) Renderer.toast(why, 'error'); else fn();
+      }));
+    _drawSwords();
     document.getElementById('btn-next-phase').addEventListener('click', onNextPhase);
     document.getElementById('btn-abandon').addEventListener('click', onAbandonClick);
     bindBastionClickHandlers();
-
-    // Toggle pannello mobile
-    const panelToggle = document.getElementById('panel-toggle');
-    if (panelToggle) {
-      panelToggle.addEventListener('click', () => {
-        const panel = document.getElementById('action-panel');
-        const open = panel.classList.toggle('panel-open');
-        document.getElementById('panel-toggle-label').textContent = open ? '▾ Azioni' : '▴ Azioni';
-      });
-    }
 
     document.getElementById('join-code').addEventListener('input', e => {
       e.target.value = e.target.value.toUpperCase();
@@ -452,7 +447,7 @@ const App = (() => {
     '#top-opponents', '#left-strip', '#right-strip', '#battle-log > *',
     ['#phase-bar', 5], ['#game-header .btn', 5],
     ['#my-field .card', 3], ['#hand-cards .card', 3], '#my-life-deck',
-    ['#my-stats', 20], ['#action-panel .ap-right .btn', 20],
+    ['#turn-controls', 20],
   ];
 
   // Fine tutorial: stesso pannello, centrato a schermo spento, con un solo
@@ -1436,14 +1431,10 @@ const App = (() => {
     _applyWallFlips();
 
     const hide = id => document.getElementById(id).classList.add('hidden');
-    const show = id => document.getElementById(id).classList.remove('hidden');
 
     hide('action-banner');
-    hide('btn-horde');
-    hide('btn-next-phase');
-    hide('btn-battle');
-    hide('btn-end-turn');
     document.getElementById('action-hint').textContent = '';
+    _refreshTurnControls();
 
     if (!currentState) return;
     const isMyTurn = currentState.current_player_id === myPlayerId;
@@ -1500,21 +1491,67 @@ const App = (() => {
       } else {
         document.getElementById('action-hint').textContent = 'Nessuna azione rimasta.';
       }
-      show('btn-next-phase');
-      document.getElementById('btn-next-phase').textContent = 'Schieramento ›';
 
     } else if (phase === 'schieramento') {
       document.getElementById('action-hint').textContent = 'Sposta i Guerrieri e attiva le Orde.';
-      const hasHorde = player && player.available_hordes && player.available_hordes.length > 0;
-      if (hasHorde) show('btn-horde');
-      show('btn-next-phase');
-      document.getElementById('btn-next-phase').textContent = 'Battaglia ›';
 
     } else if (phase === 'battaglia') {
       document.getElementById('action-hint').textContent = 'Attacca un avversario o termina il turno.';
-      show('btn-battle');
-      show('btn-end-turn');
     }
+  }
+
+  // In basso a destra, come la riga delle risorse del mobile: il passo
+  // successivo del turno (Schieramento ›, Battaglia ›, Fine Turno) e, nella
+  // loro fase, Orda e Attacca. Sempre presenti; spenti quando ora non si può
+  function _refreshTurnControls() {
+    const ids = ['btn-next-phase', 'btn-end-turn', 'btn-horde', 'btn-battle'];
+    const btn = id => document.getElementById(id);
+    const phase = currentState && currentState.phase;
+    if (!phase || phase === 'end') { ids.forEach(id => btn(id).classList.add('hidden')); return; }
+
+    const player = currentState.players.find(p => p.id === myPlayerId);
+    const blocking = (currentState.pending_interactions || [])
+      .some(i => i.type === 'magiscudo_counter' || i.type === 'malcomune_discard');
+    const busy = currentState.current_player_id !== myPlayerId ? 'Non è il tuo turno'
+      : _myPendingInteraction(currentState) || blocking ? 'Prima va risolta la scelta in corso' : '';
+
+    const toEnd = phase === 'battaglia';
+    btn('btn-next-phase').classList.toggle('hidden', toEnd);
+    btn('btn-next-phase').textContent = phase === 'schieramento' ? 'Battaglia ›' : 'Schieramento ›';
+    btn('btn-end-turn').classList.toggle('hidden', !toEnd);
+    btn('btn-next-phase').disabled = btn('btn-end-turn').disabled = !!busy;
+
+    const sym = (id, show, why) => {
+      btn(id).classList.toggle('hidden', !show);
+      btn(id).classList.toggle('off', !!why);
+      btn(id).dataset.why = why;
+    };
+    const hordes = (player && player.available_hordes) || [];
+    sym('btn-horde', phase === 'schieramento', busy || (hordes.length === 0 ? 'Nessuna Orda da attivare' : ''));
+    sym('btn-battle', toEnd, busy
+      || (!(currentState.battles_remaining > 0) ? 'Hai già attaccato questo turno'
+      : !(player && (player.field.vanguard || []).length > 0) ? 'Non hai Guerrieri in Avanscoperta' : ''));
+  }
+
+  // Spade di Orda (tre a ventaglio, come sulle carte) e Attacca (due
+  // incrociate): lame chiare ed else dorate sopra la stessa sagoma in scuro, che
+  // fa da filo. Copia di drawSwords del mobile (mobile/app.js)
+  function _drawSwords() {
+    const sword = (top, w) =>
+      `<path class="bl" d="M12 ${top}L${12 + w} ${top + 2.4}V15H${12 - w}V${top + 2.4}Z"/>` +
+      `<g class="hl"><rect x="${12 - 1.7 * w}" y="15" width="${3.4 * w}" height="1.6"/>` +
+      `<rect x="11.25" y="16.6" width="1.5" height="3.6"/><circle cx="12" cy="21.3" r="1.45"/></g>`;
+    const SWORDS = {
+      fan: `<g transform="translate(12 12) scale(0.85) translate(-12 -12)">` +
+           `<g transform="rotate(-21 12 31)">${sword(2.6, 1.15)}</g>` +
+           `<g transform="rotate(21 12 31)">${sword(2.6, 1.15)}</g>${sword(0.6, 1.2)}</g>`,
+      cross: `<g transform="rotate(-42 12 12.5)">${sword(1.2, 1.3)}</g>` +
+             `<g transform="rotate(42 12 12.5)">${sword(1.2, 1.3)}</g>`,
+    };
+    document.querySelectorAll('#turn-controls [data-swords]').forEach(g => {
+      const d = SWORDS[g.dataset.swords];
+      g.innerHTML = `<svg viewBox="-1.2 -1.2 26.4 26.4" aria-hidden="true"><g class="rim">${d}</g>${d}</svg>`;
+    });
   }
 
   // ---------------------------------------------------------------------------

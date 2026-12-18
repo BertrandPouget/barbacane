@@ -47,8 +47,8 @@ const Renderer = (() => {
 
   const CARD_RATIO = 7 / 10;     // larghezza / altezza delle minicarte (280×400)
   const CARD_H_MIN = 90;
-  const CARD_H_MAX = 190;
-  const FIT_RESERVE = 12;        // margine per il pannello azioni che va a capo
+  const CARD_H_MAX = 200;
+  const FIT_RESERVE = 6;         // margine per il suggerimento della fase che va a capo
   let _fitKey = null;
 
   function _setCardSize(h) {
@@ -840,7 +840,9 @@ const Renderer = (() => {
     if (!n) return;
     const step = n > 1 ? Math.min(4, 14 / (n - 1)) : 0;  // apertura totale massima 14°
     const cardW = nodes[0].offsetWidth;
-    const avail = document.getElementById('hand-cards').clientWidth - 24;
+    // Al netto dei lati lasciati a Vite, Effetti e pulsanti (padding di #hand-cards)
+    const hand = document.getElementById('hand-cards'), hs = getComputedStyle(hand);
+    const avail = hand.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
     let shown = cardW * 0.74;  // parte di ogni carta non coperta dalla successiva
     if (n > 1 && cardW + (n - 1) * shown > avail) shown = Math.max(cardW * 0.3, (avail - cardW) / (n - 1));
     nodes.forEach((node, i) => {
@@ -1166,8 +1168,7 @@ const Renderer = (() => {
   function updateActionPanel(state, myPlayerId) {
     const isMyTurn = state.current_player_id === myPlayerId;
     document.getElementById('btn-end-turn').disabled = !isMyTurn;
-    document.getElementById('btn-battle').disabled   = !isMyTurn || state.battles_remaining <= 0;
-    // action-hint e banner sono gestiti da App._refreshActionUI()
+    // action-hint, Orda, Attacca e passo successivo sono gestiti da App._refreshActionUI()
   }
 
   function showTimerWarning(secondsLeft) {

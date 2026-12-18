@@ -75,6 +75,8 @@
   --bar-in: 22px;   /* rientro delle barre in alto dai lati dello schermo */
   /* facce della barra in alto e delle sue punte (::before della barra) */
 --bar-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0' y='0' width='100%25' height='100%25' fill='%23592a16'/%3E%3Csvg y='100%25' overflow='visible'%3E%3Crect x='0' y='-16' width='100%25' height='5' fill='%238d563a'/%3E%3Crect x='0' y='-16.35' width='100%25' height='.7' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Crect x='11' y='0' width='5' height='100%25' fill='%23612e19'/%3E%3Crect x='15.65' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3Csvg x='100%25' overflow='visible'%3E%3Crect x='-16' y='0' width='5' height='100%25' fill='%23874e32'/%3E%3Crect x='-16.35' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 11,-22 16,-22 16,-16' fill='%23612e19'/%3E%3Cpolygon points='0,0 16,-16 22,-16 22,-11' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='16' y2='-16' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='16,-22 16,-16 22,-16' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -11,-22 -16,-22 -16,-16' fill='%23874e32'/%3E%3Cpolygon points='0,0 -16,-16 -22,-16 -22,-11' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='-16' y2='-16' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='-16,-22 -16,-16 -22,-16' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3C/svg%3E");
+  /* finestra dal basso (#turn-controls): --bar-art capovolta, con la fascia chiara e le punte in alto */
+  --bar-art-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0' y='0' width='100%25' height='100%25' fill='%23592a16'/%3E%3Crect x='0' y='11' width='100%25' height='5' fill='%238d563a'/%3E%3Crect x='0' y='15.65' width='100%25' height='.7' fill='%234a2c15' fill-opacity='.55'/%3E%3Crect x='11' y='0' width='5' height='100%25' fill='%23612e19'/%3E%3Crect x='15.65' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3Csvg x='100%25' overflow='visible'%3E%3Crect x='-16' y='0' width='5' height='100%25' fill='%23874e32'/%3E%3Crect x='-16.35' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Cpolygon points='0,0 11,22 16,22 16,16' fill='%23612e19'/%3E%3Cpolygon points='0,0 16,16 22,16 22,11' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='16' y2='16' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='16,22 16,16 22,16' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3Csvg x='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -11,22 -16,22 -16,16' fill='%23874e32'/%3E%3Cpolygon points='0,0 -16,16 -22,16 -22,11' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='-16' y2='16' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='-16,22 -16,16 -22,16' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3C/svg%3E");
   /* Muro di pietra medievale appena accennato sotto la grana dello sfondo:
      pietre irregolari, per lo più larghe (poche alte due file o impilate), piastrella SVG
      ripetibile, solo forme (nessun filtro: va bene anche su Safari) */
@@ -862,9 +864,7 @@ input[type="number"]:focus { border-color: var(--border-gold); }
    relative più sotto. Il pulsante della musica ha la sua regola (MUSICA). */
 #game-header .btn,
 #game-header .hdr-pill,
-#my-stats,
-.ap-left > .btn,
-.ap-right > .btn,
+#turn-controls .btn,
 #btn-catalog-back,
 #bot-difficulty-header .btn,
 #multiplayer-header .btn,
@@ -889,9 +889,7 @@ input[type="number"]:focus { border-color: var(--border-gold); }
 }
 #game-header .btn::before,
 #game-header .hdr-pill::before,
-#my-stats::before,
-.ap-left > .btn::before,
-.ap-right > .btn::before,
+#turn-controls .btn::before,
 #btn-catalog-back::before,
 #bot-difficulty-header .btn::before,
 #multiplayer-header .btn::before,
@@ -908,20 +906,16 @@ input[type="number"]:focus { border-color: var(--border-gold); }
 }
 #game-header .btn,
 #game-header .hdr-pill,
-#my-stats,
-.ap-left > .btn,
-.ap-right > .btn { position: relative; }
+#turn-controls .btn { position: relative; }
 #game-header .btn { padding: 0 1rem; }
 #game-header .btn-abandon { --bt: var(--fr-red); --bt-ink: #fff0d8; }
 /* Turno e mazzo: riquadri informativi, nel marrone dell'interno delle finestre */
 #game-header .hdr-pill { --bt: var(--in-window); --bt-ink: var(--text); padding: 0 0.8rem; }
-#my-stats { --h: 34px; --c: 10px; --bt: var(--in-window); --bt-ink: var(--text); padding: 0 1.1rem; gap: 1.5rem; }
-.ap-left > .btn, .ap-right > .btn { --h: 34px; --c: 10px; padding: 0 1.1rem; }
-.ap-left > .btn-warning, .ap-right > .btn-warning { --bt: #8a5a20; --bt-ink: #fff0d8; }
-.ap-left > .btn-danger,  .ap-right > .btn-danger  { --bt: var(--fr-red); --bt-ink: #fff0d8; }
-.ap-left > .btn-primary, .ap-right > .btn-primary { --bt: var(--plate-gold); --bt-ink: #2a1604; }
+#turn-controls .btn { --h: 46px; --c: 13px; padding: 0 1.2rem; font-size: 1.1rem; }
+#turn-controls .btn-danger  { --bt: var(--fr-red); --bt-ink: #fff0d8; }
+#turn-controls .btn-primary { --bt: var(--plate-gold); --bt-ink: #2a1604; }
 /* Spenti: lastra piena più scura, non trasparente */
-.ap-left > .btn:disabled, .ap-right > .btn:disabled { opacity: 1; filter: none; --bt: #3a281c; --bt-ink: var(--text-dim); }
+#turn-controls .btn:disabled { opacity: 1; filter: none; --bt: #3a281c; --bt-ink: var(--text-dim); }
 #btn-catalog-back,
 #bot-difficulty-header .btn,
 #multiplayer-header .btn,
@@ -1509,6 +1503,10 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 #my-field > * { flex-shrink: 0; }
 
 #my-bottom-area {
+  /* Larghezza del pannello in basso a destra (#turn-controls); la mano lascia
+     libero ai due lati quanto il più largo tra lui e Vite + Effetti, così resta al centro */
+  --tc-w: 290px;
+  --hand-side: max(calc(var(--tc-w) + 20px), calc(2 * (var(--card-w-field) + 10px) + 6px));
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -1758,30 +1756,110 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   background: rgba(200, 168, 75, 0.08);
 }
 
-.player-stats {
+/* In basso a destra (dentro #my-bottom-area, sopra la mano): la barra in alto
+   capovolta (stesso materiale, punte in alto, come i fogli del mobile), attaccata al
+   fondo dello schermo. Dentro, come la riga delle risorse del mobile
+   (#statusbar), due righe centrate: Azioni e Mana sopra; sotto Orda
+   o Attacca e il passo successivo. I simboli hanno il numero dentro e la
+   scritta sotto, in un colore solo. Larga fissa (--tc-w): la mano le lascia
+   posto (--hand-side) */
+#turn-controls {
+  --sp: 11px;   /* come la barra in alto (--bar-art-up: punte di 11px, fascia di 5px) */
+  --sb: 11px;
+  --lw: 2px;
+  position: absolute;
+  right: calc(8px + var(--sp) + var(--lw));
+  bottom: 0;
+  z-index: 2;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: var(--tc-w);
+  padding: 12px 14px 8px;
   display: flex;
-  gap: 1.5rem;
-  font-size: 0.85rem;
-  padding: 4px 14px;
-  background: rgba(50, 22, 4, 0.78);
-  border: 1px solid rgba(160, 90, 30, 0.5);
-  border-radius: 20px;
-  align-self: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-shadow: 0 1px 3px rgba(10, 5, 0, 0.9);
 }
-
-/* Nella barra delle azioni: stessa misura dei pulsanti (.btn). Il numero sta
-   nel simbolo, come nella riga delle risorse del mobile (.st-gem) */
-#my-stats { font-size: 0.95rem; }
-.stat-gem-item { display: inline-flex; align-items: center; gap: 7px; }
-#my-mana    { color: var(--gold-light); }
-#my-actions { color: #f47e44; }  /* l'arancio del rombo delle Azioni (--hex-act) */
+#turn-controls::before,
+#turn-controls::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+#turn-controls::before {
+  inset: calc(-1 * var(--sp)) calc(-1 * var(--sp)) 0;
+  z-index: -1;
+  background: var(--grain), var(--bar-art-up) 0 0 / 100% 100% no-repeat;
+  clip-path: polygon(0 0, calc(var(--sp) + var(--sb)) var(--sp), calc(100% - var(--sp) - var(--sb)) var(--sp), 100% 0,
+                     calc(100% - var(--sp)) calc(var(--sp) + var(--sb)), calc(100% - var(--sp)) 100%,
+                     var(--sp) 100%, var(--sp) calc(var(--sp) + var(--sb)));
+}
+#turn-controls::after {
+  --o: calc(var(--sp) + var(--lw));
+  --ob: calc(var(--sb) + var(--lw));
+  inset: calc(-1 * var(--o)) calc(-1 * var(--o)) 0;
+  z-index: -2;
+  background: var(--frame-line);
+  clip-path: polygon(0 0, calc(var(--o) + var(--ob)) var(--o), calc(100% - var(--o) - var(--ob)) var(--o), 100% 0,
+                     calc(100% - var(--o)) calc(var(--o) + var(--ob)), calc(100% - var(--o)) 100%,
+                     var(--o) 100%, var(--o) calc(var(--o) + var(--ob)));
+}
+/* Un riquadro vero (non display: contents): il tutorial lo evidenzia */
+#my-stats { display: flex; }
+#my-stats > .tc-item { width: 76px; }
+.tc-row { align-self: stretch; min-height: 61px; display: flex; align-items: center; }   /* alta come con le spade: la finestra non cambia misura tra le fasi */
+.tc-sym-slot { width: 76px; display: flex; justify-content: center; }
+/* Senza spade (fase Azioni) il loro posto sparisce e il pulsante prende tutta la riga */
+.tc-sym-slot:not(:has(> :not(.hidden))) { display: none; }
+.tc-steps {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+/* Accanto alle spade: centrato su spade e scritta insieme (align-items della riga) */
+.tc-sym-slot:has(> :not(.hidden)) + .tc-steps { padding-left: 6px; }
+.tc-steps > .btn { width: 100%; }
+.tc-item {
+  /* senza altezza fissa: simbolo (44px) e scritta ci stanno senza uscire, così
+     le scritte delle due righe hanno la stessa distanza dal simbolo */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 4px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.tc-lbl { font-size: 0.85rem; line-height: 1; color: var(--text-dim); }
+/* Orda (Schieramento) e Attacca (Battaglia): spade senza fondo, lame chiare ed
+   else dorate col filo scuro (app.js → _drawSwords). Spenti: smorti e scuri,
+   al clic dicono perché */
+.tc-sym {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.tc-sym-ico svg { display: block; width: 44px; height: 44px; transition: transform 0.15s; }
+/* le spade lasciano vuoto il fondo del loro riquadro: la scritta sale quanto quella di Azioni e Mana */
+.tc-sym-ico svg { margin-bottom: -3px; }
+.tc-sym:not(.off):hover .tc-sym-ico svg { transform: scale(1.08); }
+.tc-sym-ico .bl { fill: #e6dcc6; }
+.tc-sym-ico .hl { fill: #c8963e; }
+.tc-sym-ico .rim * { fill: #2a1608; stroke: #2a1608; stroke-width: 1.3px; stroke-linejoin: round; }
+.tc-sym.off { cursor: default; }
+.tc-sym.off .tc-sym-ico { filter: saturate(0.25) brightness(0.55); }
 /* Mana: la gemma ottagonale delle carte stampate */
 .st-gem {
   --gem: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
   position: relative;
   isolation: isolate;
-  width: 25px;
-  height: 25px;
+  width: 40px;
+  height: 40px;
+  margin: 2px 0;  /* alta quanto il rombo e le spade, così le scritte sotto stanno in fila */
   display: grid;
   place-items: center;
   clip-path: var(--gem);
@@ -1790,15 +1868,15 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 .st-gem::before {
   content: '';
   position: absolute;
-  inset: 1.5px;
+  inset: 2px;
   z-index: -1;
   clip-path: var(--gem);
   background: var(--hex-mana);
 }
-.st-gem b { font-size: 0.88rem; font-weight: 800; color: var(--hex-ink); padding-top: 1px; }
+.st-gem b { text-shadow: none; font-size: 1.25rem; font-weight: 800; color: var(--hex-ink); padding-top: 1px; }
 /* Azioni: rombo arancio, distinto dalla stella azzurra delle Maghe */
-.st-gem-act { --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 28px; height: 28px; }
-.st-gem-act::before { inset: 2px; background: var(--hex-act); }
+.st-gem-act { --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 44px; height: 44px; margin: 0; }
+.st-gem-act::before { inset: 3px; background: var(--hex-act); }
 .st-gem-act b { color: #4a1405; }
 
 /* Mazzo delle Vite ed Effetti: solo il dorso con l'etichetta, senza il riquadro delle Regioni */
@@ -1823,10 +1901,10 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   padding: 0 4px 6px 4px;
 }
 
-/* Effetti — specchio simmetrico di .region.life-deck */
+/* Effetti: subito a destra delle Vite */
 .region.active-cards {
   position: absolute;
-  right: 8px;
+  left: calc(8px + var(--card-w-field) + 10px + 6px);
   bottom: 6px;
   height: calc(var(--card-h-field) + 30px);
   width: calc(var(--card-w-field) + 10px);
@@ -1855,7 +1933,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   align-items: flex-start;
   /* sopra: il badge del costo (la stella delle Magie sporge di più) anche con la
      carta sollevata dal passaggio del mouse */
-  padding: 18px 12px 14px;   /* il badge del costo sporge sopra la carta */
+  padding: 18px calc(var(--hand-side) + 8px) 14px;   /* il badge del costo sporge sopra la carta */
   justify-content: center;
   /* Altezza fissa (anche a mano vuota, altrimenti il campo scende e il mazzo
      delle Vite viene tagliato), calcolata sulle carte del campo: quelle in
@@ -2481,34 +2559,25 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 
 /* ==================== PANNELLO AZIONI ==================== */
 
-/* Tre colonne, le laterali larghe uguali: Mana e Azioni (#my-stats) stanno
-   esattamente al centro. Senza fondo: le lastre (risorse e pulsanti) bastano a
-   segnare le sezioni, come la riga delle risorse del mobile */
+/* Riga del suggerimento della fase, al centro sotto il campo come sul mobile
+   (#dock): Mana, Azioni e pulsanti stanno in basso a destra (#turn-controls) */
 #action-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  flex-direction: row;
+  display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 6px 1rem;
+  min-height: 24px;
+  padding: 2px 1rem;
   margin: 0;
   z-index: 2;
   flex-shrink: 0;
+  text-align: center;
 }
-
-#action-panel h3 { display: none; }
-.ap-left, .ap-right {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  min-width: 0;
+#action-hint {
+  font-size: 0.95rem;
+  color: var(--text);
+  text-shadow: 0 1px 3px rgba(10, 5, 0, 0.9);
 }
-.ap-right { justify-content: flex-end; }
-/* Pulsanti del pannello più bassi di quelli dei menu: lo spazio va alle carte */
-/* (misura e lastra dei pulsanti del pannello: vedi «Lastre» nell'HEADER GIOCO) */
-#action-hint { font-size: 0.95rem; }
 
 .hint {
   font-size: 0.75rem;
@@ -3156,7 +3225,8 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   #left-strip,
   #right-strip,
   #center-bar,
-  #action-panel { zoom: 0.9; }
+  #action-panel,
+  #turn-controls { zoom: 0.9; }
 }
 
 @media (max-width: 900px) {
@@ -3170,7 +3240,7 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   }
 }
 
-/* Mobile — pannello azioni diventa drawer dal basso */
+/* Schermi stretti */
 @media (max-width: 600px) {
   :root {
     --card-w: 62px;
@@ -3185,59 +3255,6 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   #left-strip, #right-strip { display: none !important; }
   #top-opponents { max-height: 35vh; overflow-y: auto; }
 
-  /* Cassetto dal basso: niente cornice a bastione */
-  #action-panel::before { display: none; }
-  #action-panel {
-    display: flex;  /* niente tre colonne: il pannello va a capo */
-    position: fixed;
-    left: 0; right: 0;
-    bottom: 0; top: auto;
-    width: 100%;
-    margin: 0;
-    background: rgba(28, 15, 4, 0.95);
-    border: none;
-    border-image: none;
-    border-top: 2px solid var(--border-gold);
-    border-radius: 14px 14px 0 0;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0 0.6rem 0.6rem;
-    max-height: 46px;
-    overflow: hidden;
-    transition: max-height 0.32s ease;
-    z-index: 80;
-  }
-
-  #action-panel.panel-open {
-    max-height: 65vh;
-    overflow-y: auto;
-  }
-
-  #panel-toggle {
-    display: flex;
-    order: -1;
-    width: 100%;
-    padding: 0.55rem 0;
-    background: transparent;
-    border: none;
-    color: var(--gold-light);
-    font-size: 0.88rem;
-    font-family: inherit;
-    cursor: pointer;
-    justify-content: center;
-    align-items: center;
-    gap: 0.4rem;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 0.3rem;
-  }
-
-  #action-panel h3 { display: none; }
-
-  #game-table {
-    margin-bottom: 46px;
-  }
-
   .btn-danger, .btn-warning { flex: 1; min-width: 80px; }
 
   #phase-bar, #hdr-deck { display: none; }
@@ -3245,7 +3262,6 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 
 }
 
-#panel-toggle { display: none; }
 
 /* ==================== CATALOGO CARTE ==================== */
 
