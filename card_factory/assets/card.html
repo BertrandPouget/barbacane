@@ -159,6 +159,11 @@ const symSvg=inner=>`<svg viewBox="0 0 24 24">${inner}</svg>`;
 const STAR_EMPTY=symSvg('<path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.8 5.7 21.2l1.7-7L2 9.5l7.1-.6z" fill="none" stroke="#4a2c15" stroke-width="1.5" stroke-linejoin="round"></path>');
 const STAR_FILLED=symSvg('<path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.8 5.7 21.2l1.7-7L2 9.5l7.1-.6z" fill="#4a2c15"></path>');
 const TOWER_PATH='M5 7 L5 4 L7 4 L7 6 L9 6 L9 4 L11 4 L11 6 L13 6 L13 4 L15 4 L15 6 L17 6 L17 4 L19 4 L19 7 L16.8 9 L16.3 14.5 L18.5 16.5 L19.5 20.5 L4.5 20.5 L5.5 16.5 L7.7 14.5 L7.2 9 Z';
+// Orda: tre spade a ventaglio, unite all'elsa (le laterali ruotano attorno a un punto sotto le else)
+const SWORD=(top,w)=>`<path d="M12 ${top}L${12+w} ${top+2.4}V15H${12-w}V${top+2.4}Z"/><rect x="${12-1.7*w}" y="15" width="${3.4*w}" height="1.6"/>`+
+  `<rect x="11.25" y="16.6" width="1.5" height="3.6"/><circle cx="12" cy="21.3" r="1.45"/>`;
+const SWORDS_FAN=`<g transform="rotate(-21 12 31)">${SWORD(2.6,1.15)}</g><g transform="rotate(21 12 31)">${SWORD(2.6,1.15)}</g>${SWORD(0.6,1.2)}`;
+const SWORDS=symSvg('<g fill="#4a2c15">'+SWORDS_FAN+'</g>');
 const TOWER_EMPTY=symSvg('<path d="'+TOWER_PATH+'" fill="none" stroke="#4a2c15" stroke-width="1.6" stroke-linejoin="round"></path>');
 
 // Sagome delle gemme (in unità del loro riquadro, ricavate da esagono.png e stella.png)
@@ -212,7 +217,7 @@ function infoRows(card){
 }
 function hordeBlock(card){
   return `<div class="panel effect">
-      <div class="divider"><span class="ln lnL"></span><img src="spade.png" alt=""><span class="ln lnR"></span></div>
+      <div class="divider"><span class="ln lnL"></span>${SWORDS}<span class="ln lnR"></span></div>
       <div class="bt"><span class="etext fit" data-max="33" data-min="20">${esc(card.horde_effect||'')}</span></div>
     </div>`;
 }

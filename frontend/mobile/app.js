@@ -1282,7 +1282,8 @@ const Mob = (() => {
     $('ticker').addEventListener('click', () => { haptic(); openLogSheet(); });
     tapNow($('st-next'));
     tapNow($('st-attack'));
-    $('st-attack').addEventListener('click', () => { haptic(); openBattleSheet(); });
+    tapNow($('dock-horde'));
+    drawSwords();
 
     bindCardPeek();
   }
@@ -1449,6 +1450,27 @@ const Mob = (() => {
       .find(i => i.type === 'magiscudo_counter' || i.type === 'malcomune_discard') || null;
   }
 
+  // Spade dei pulsanti Orde (tre a ventaglio, come sulle carte) e Attacca
+  // (due incrociate): lame chiare ed else dorate sopra la stessa sagoma in scuro, che fa da filo
+  function drawSwords() {
+    const sword = (top, w) =>
+      `<path class="bl" d="M12 ${top}L${12 + w} ${top + 2.4}V15H${12 - w}V${top + 2.4}Z"/>` +
+      `<g class="hl"><rect x="${12 - 1.7 * w}" y="15" width="${3.4 * w}" height="1.6"/>` +
+      `<rect x="11.25" y="16.6" width="1.5" height="3.6"/><circle cx="12" cy="21.3" r="1.45"/></g>`;
+    const SWORDS = {
+      // il ventaglio rimpicciolito, per occupare quanto le spade incrociate
+      fan: `<g transform="translate(12 12) scale(0.85) translate(-12 -12)">` +
+           `<g transform="rotate(-21 12 31)">${sword(2.6, 1.15)}</g>` +
+           `<g transform="rotate(21 12 31)">${sword(2.6, 1.15)}</g>${sword(0.6, 1.2)}</g>`,
+      cross: `<g transform="rotate(-42 12 12.5)">${sword(1.2, 1.3)}</g>` +
+             `<g transform="rotate(42 12 12.5)">${sword(1.2, 1.3)}</g>`,
+    };
+    document.querySelectorAll('[data-swords]').forEach(g => {
+      const d = SWORDS[g.dataset.swords];
+      g.innerHTML = `<svg viewBox="-1.2 -1.2 26.4 26.4" aria-hidden="true"><g class="rim">${d}</g>${d}</svg>`;
+    });
+  }
+
   // Riga sotto il campo: il suggerimento della fase e Rispondi; Orde, Attacca e
   // il passo successivo del turno stanno nella riga delle risorse
   function refreshDock() {
@@ -1456,7 +1478,7 @@ const Mob = (() => {
     const next = $('st-next');
     // Le carte della mano sono riusate tra un render e l'altro: si riaccendono qui
     document.querySelectorAll('#hand .card.unplayable').forEach(c => c.classList.remove('unplayable'));
-    if (!currentState) { dock.replaceChildren(); next.disabled = true; $('st-attack').hidden = true; $('dock-horde').classList.add('off'); $('dock-horde').disabled = true; return; }
+    if (!currentState) { dock.replaceChildren(); next.disabled = true; $('st-attack').hidden = true; $('dock-horde').hidden = true; return; }
     const my = me();
     const mine = isMyTurn();
     Render.phaseDimmed(!mine);
@@ -1486,20 +1508,22 @@ const Mob = (() => {
     next.className = 'dk-btn st-next' + (toEnd ? ' dk-danger'
       : !next.disabled && phase === 'action' && acts === 0 && slots === 0 ? ' dk-gold dk-pulse' : '');
     next.onclick = () => { haptic(); if (toEnd) confirmEndTurn(); else sendAction('next_phase', {}); };
-    // In Battaglia l'attacco sta accanto alla fine del turno, non sotto il campo
-    const attack = $('st-attack');
-    const canAttack = toEnd && mine && !blocking && !myAnswerPending() && canAttackNow();
-    attack.hidden = !toEnd;
-    attack.disabled = !canAttack;
-    attack.classList.toggle('dk-gold', canAttack);
-    // Orde da attivare nello Schieramento: tra il Mana e il passo successivo
+    // Tra il Mana e il passo successivo: Orde nello Schieramento, Attacca in
+    // Battaglia. Sempre presenti nella loro fase; spenti, al tocco dicono perché
+    const busy = !mine ? 'Non è il tuo turno'
+      : blocking || myAnswerPending() ? 'Prima va risolta la scelta in corso' : '';
+    const symButton = (btn, show, why, onClick) => {
+      btn.hidden = !show;
+      btn.classList.toggle('off', !!why);
+      btn.onclick = () => { haptic(); if (why) Toast.show(why, 'error'); else onClick(); };
+    };
     const hordes = (my && my.available_hordes) || [];
-    const horde = $('dock-horde');
-    const hordeOn = mine && !blocking && !myAnswerPending() && phase === 'schieramento' && hordes.length > 0;
-    horde.classList.toggle('off', !hordeOn);
-    horde.disabled = !hordeOn;
-    horde.lastChild.textContent = hordes.length > 1 ? `Orde (${hordes.length})` : 'Orda';
-    horde.onclick = () => { haptic(); openHordeSheet(); };
+    symButton($('dock-horde'), phase === 'schieramento',
+      busy || (hordes.length === 0 ? 'Nessuna Orda da attivare' : ''), openHordeSheet);
+    const attackWhy = busy
+      || (!(currentState.battles_remaining > 0) ? 'Nessun attacco rimasto in questo turno'
+      : !(my && (my.field.vanguard || []).length > 0) ? 'Nessun Guerriero in Avanscoperta' : '');
+    symButton($('st-attack'), toEnd, attackWhy, openBattleSheet);
 
     if (myAnswerPending()) {
       // Interazioni pendenti che mi riguardano → un solo pulsante che riapre lo sheet

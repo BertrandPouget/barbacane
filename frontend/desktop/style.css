@@ -2469,12 +2469,12 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 }
 .deck-life .deck-count span { margin-top: -1.5cqw; }  /* il cuore ha il centro un po' più in alto */
 
-/* Orda attiva: il fulmine nel tondo, uguale su desktop e mobile */
+/* Orda attiva: le tre spade a ventaglio (orda.svg), uguale su desktop e mobile */
 .card.horde-active::after {
   content: '';
   position: absolute;
-  top: -6px; right: -6px;
-  width: 18px; height: 18px;
+  top: -7px; right: -7px;
+  width: 22px; height: 22px;
   background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
   z-index: 3;
 }

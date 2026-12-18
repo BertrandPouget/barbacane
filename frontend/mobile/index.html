@@ -265,15 +265,18 @@
     </div>
   </main>
 
-  <!-- Riga delle risorse: Vite, Azioni, Mana, le Orde da attivare (solo nello
-       Schieramento) e il passo successivo del turno (Schieramento, Battaglia, Fine turno) -->
+  <!-- Riga delle risorse: Vite, Azioni, Mana, Orde/Attacca e il passo
+       successivo del turno (Schieramento, Battaglia, Fine turno) -->
   <div id="statusbar">
     <button id="st-lives" class="st-item" type="button" aria-label="Le tue Vite"><span class="st-heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22 10.5 20.6C5.2 15.8 1.5 12.5 1.5 8.4 1.5 5.1 4.1 2.5 7.4 2.5c1.8 0 3.6.9 4.6 2.3 1-1.4 2.8-2.3 4.6-2.3 3.3 0 5.9 2.6 5.9 5.9 0 4.1-3.7 7.4-9 12.2L12 22z"/></svg><b id="st-lives-n">0</b></span><span class="st-lbl">Vite</span></button>
     <div id="st-actions" class="st-item" role="img" aria-label="Azioni"><span class="st-gem st-gem-act"><b id="st-actions-n">0</b></span><span class="st-lbl">Azioni</span></div>
     <div id="st-mana" class="st-item" role="img" aria-label="Mana"><span class="st-gem"><b id="st-mana-n">0</b></span><span class="st-lbl">Mana</span></div>
-    <button id="dock-horde" class="st-item st-horde off" type="button" aria-label="Orde da attivare" disabled><span class="st-horde-ico"></span><span class="st-lbl">Orda</span></button>
+    <!-- Orde nello Schieramento, Attacca in Battaglia (spenti se non si può); vuoto nella fase Azione -->
+    <div class="st-sym-slot">
+      <button id="dock-horde" class="st-item st-sym" type="button" aria-label="Orde" hidden><span class="st-sym-ico" data-swords="fan"></span><span class="st-lbl">Orde</span></button>
+      <button id="st-attack" class="st-item st-sym" type="button" aria-label="Attacca" hidden><span class="st-sym-ico" data-swords="cross"></span><span class="st-lbl">Attacca</span></button>
+    </div>
     <div class="st-steps">
-      <button id="st-attack" class="dk-btn st-next" type="button" hidden><span>Attacca</span></button>
       <button id="st-next" class="dk-btn st-next" type="button" disabled><span>Schieramento ›</span></button>
     </div>
   </div>

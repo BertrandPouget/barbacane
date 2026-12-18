@@ -1044,16 +1044,15 @@ input {
   stroke-width: 1.4;
 }
 .st-heart b { position: relative; padding-bottom: 3px; font-size: 0.9rem; font-weight: 800; color: #fff2e6; text-shadow: none; }
-/* Orde da attivare: il fulmine nel tondo delle Orde attive, che pulsa. Nascosto
-   tiene il posto, così il passo successivo non si sposta */
-.st-horde.off { visibility: hidden; }
-.st-horde-ico {
-  width: 30px;
-  height: 30px;
-  background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
-  animation: dk-pulse 1.8s ease-in-out infinite;
-}
-.st-horde .st-lbl { color: var(--gold-light); }
+/* Orde (Schieramento) e Attacca (Battaglia): spade senza fondo, lame chiare ed
+   else dorate col filo scuro (app.js → drawSwords). Spenti: smorti e scuri */
+.st-sym-slot { min-width: 0; display: flex; justify-content: center; }
+.st-sym-slot > .st-item { flex: 1 1 0; }
+.st-sym-ico svg { display: block; width: 30px; height: 30px; }
+.st-sym-ico .bl { fill: #e6dcc6; }
+.st-sym-ico .hl { fill: #c8963e; }
+.st-sym-ico .rim * { fill: #2a1608; stroke: #2a1608; stroke-width: 2.2px; stroke-linejoin: round; }
+.st-sym.off .st-sym-ico { filter: saturate(0.25) brightness(0.55); }
 /* Mana: la gemma ottagonale delle carte stampate */
 .st-gem {
   --gem: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
@@ -1638,7 +1637,7 @@ input {
 }
 
 /* Carte in fila dentro uno sheet (Regioni, avversari): vanno a capo; il
-   margine lascia spazio al fulmine dell'Orda che sporge dall'angolo */
+   margine lascia spazio alle spade dell'Orda che sporgono dall'angolo */
 .sheet-cards {
   display: flex;
   flex-wrap: wrap;
@@ -1846,12 +1845,12 @@ input {
   -webkit-box-orient: vertical;
 }
 
-/* Orda attiva: il fulmine nel tondo, uguale su desktop e mobile */
+/* Orda attiva: le tre spade a ventaglio (orda.svg), uguale su desktop e mobile */
 .card.horde-active::after {
   content: '';
   position: absolute;
-  top: -6px; right: -6px;
-  width: 18px; height: 18px;
+  top: -7px; right: -7px;
+  width: 22px; height: 22px;
   background: url('/assets/images/icons/orda.svg') center / 100% 100% no-repeat;
   z-index: 3;
 }
