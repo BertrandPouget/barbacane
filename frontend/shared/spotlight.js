@@ -431,6 +431,12 @@ const Spotlight = (() => {
   // se `top` è l'id di un elemento, subito sotto di esso (che resta visibile).
   function placePanel(rects) {
     if (!panel) return;
+    // Altezza in pixel interi: con un'altezza frazionaria (dipende dal testo) la
+    // cornice a bastione (.menu-frame) finisce a metà pixel e gli angoli si
+    // sfasano dai lati. Minima e non fissa: se il testo cresce, il pannello pure.
+    panel.style.minHeight = '';
+    // (l'altezza calcolata, non quella a schermo: l'animazione d'entrata la rimpicciolisce)
+    panel.style.minHeight = `${Math.ceil(parseFloat(getComputedStyle(panel).height) - 0.01)}px`;
     const vw = window.innerWidth, vh = window.innerHeight;
     const pw = panel.offsetWidth, ph = panel.offsetHeight;
     const clampX = x => Math.max(EDGE, Math.min(vw - pw - EDGE, x));

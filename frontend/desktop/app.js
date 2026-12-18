@@ -66,7 +66,6 @@ const App = (() => {
     pendingJoinCode = Invite.takeFromURL();
     await loadCardDefs();
     bindLobbyUI();
-    bindSplashUI();
     bindHandDrag();
     _bindWallFlip();
     bindFieldDrag();
@@ -74,7 +73,7 @@ const App = (() => {
     ['create-name', 'join-name'].forEach(id => { document.getElementById(id).value = PlayerName.get(); });
     // Pagina ricaricata durante una partita: si torna subito al tavolo
     if (await resumeGame(SavedGame.load(false))) return;
-    Renderer.showScreen('splash');
+    showHome();
     refreshResumeButton();
   }
 
@@ -114,65 +113,12 @@ const App = (() => {
       `${kind}Turno ${state.turn} · contro ${others.join(', ')}`;
   }
 
-  // La splash mostra solo il logo: cliccandolo (primo gesto utente, sblocca
-  // anche l'audio) sale verso la sua posizione e appare il resto della lobby.
-  function bindSplashUI() {
-    const splash = document.getElementById('screen-splash');
-    if (!splash) return;
-    splash.addEventListener('click', enterFromSplash, { once: true });
-  }
-
-  function enterFromSplash() {
-    const splash = document.getElementById('screen-splash');
-    const lobby = document.getElementById('screen-lobby');
-    if (!splash || !lobby) return;
-
-    const splashLogo = document.getElementById('splash-logo');
-    const lobbyLogo = lobby.querySelector('.logo');
-    const container = lobby.querySelector('.lobby-container');
-    const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Impagina la lobby (ancora invisibile) per misurare dove deve atterrare il logo.
-    // Lo splash diventa un overlay fisso così non allunga la pagina falsando la misura.
-    container.classList.add('logo-hidden', 'reveal');
-    splash.classList.add('splash-flying');
-    lobby.classList.add('active');
-
-    const land = () => {
-      container.classList.remove('logo-hidden');
-      splash.classList.remove('splash-flying', 'splash-exit');
-      if (splashLogo) splashLogo.style.transform = '';
-      Renderer.showScreen('lobby');
-      if (pendingJoinCode) openJoinFromInvite();
-    };
-
-    const from = splashLogo ? splashLogo.getBoundingClientRect() : null;
-    const to = lobbyLogo ? lobbyLogo.getBoundingClientRect() : null;
-    // Se il logo non è caricato (fallback testuale) non c'è niente da far volare
-    if (reducedMotion || !from || !to || from.width === 0 || to.width === 0) {
-      land();
-      return;
-    }
-
-    const scale = to.width / from.width;
-    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
-    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
-
-    splash.classList.add('splash-exit');
-    requestAnimationFrame(() => {
-      splashLogo.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
-    });
-
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      land();
-    };
-    // Solo la fine del volo: col click il mouse lascia il logo e il suo bagliore
-    // (transizione di filter, 0.25s) finirebbe prima, facendolo atterrare a metà strada.
-    splashLogo.addEventListener('transitionend', e => { if (e.propertyName === 'transform') finish(); });
-    setTimeout(finish, 950); // rete di sicurezza se la transizione non parte
+  // Apertura: la home, con le voci che compaiono dal basso; un invito apre
+  // subito «Unisciti»
+  function showHome() {
+    document.querySelector('#screen-lobby .lobby-container').classList.add('reveal');
+    Renderer.showScreen('lobby');
+    if (pendingJoinCode) openJoinFromInvite();
   }
 
   async function loadCardDefs() {

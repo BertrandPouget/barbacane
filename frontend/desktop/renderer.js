@@ -1792,14 +1792,11 @@ const Renderer = (() => {
   // musica vive nella barra dell'header (rispettivamente prima di "Abbandona" e accanto al
   // titolo); altrove resta fisso in alto a destra. Con la cronaca aperta sta
   // nella sua intestazione, accanto alla ✕ (il pannello copre l'header).
-  const MUSIC_HOME_CLASSES = ['in-header', 'in-catalog-header', 'in-chronicle'];
+  const MUSIC_HOME_CLASSES = ['in-header', 'in-catalog-header', 'in-chronicle', 'as-gem'];
 
   function placeMusicToggle(name) {
     const btn = document.getElementById('btn-music-toggle');
     if (!btn) return;
-
-    // Nella splash c'è solo il logo da premere: il pulsante compare dopo.
-    btn.hidden = (name === 'splash');
 
     let target = null;
     let cls = null;
@@ -1818,6 +1815,10 @@ const Renderer = (() => {
     } else if (name === 'waiting') {
       target = document.getElementById('waiting-header');
       cls = 'in-catalog-header';
+    } else if (name === 'lobby') {
+      // In home è la gemma del Mana appoggiata sul tavolo, tra le carte
+      target = document.getElementById('home-modes');
+      cls = 'as-gem';
     }
     if (isChroniclePanelOpen()) {
       target = document.querySelector('#chronicle-panel .chronicle-head');

@@ -37,31 +37,23 @@
 <audio id="bgm-audio" src="/assets/sounds/Tower-Defense_Looping.ogg" loop preload="none"></audio>
 <button id="btn-music-toggle" class="music-toggle" aria-label="Attiva/disattiva musica" title="Musica">♪</button>
 
-<!-- ═══════════ SCHERMATA: SPLASH ═══════════ -->
-<section id="scr-splash" class="scr active">
-  <div class="splash-tap">
-    <!-- Il titolo principale della pagina è il logo, con l'alt uguale al <title>: se l'h1
-         dicesse solo "Barbacane", Google accorcerebbe il titolo del risultato di ricerca. -->
-    <h1 class="splash-heading"><img src="/assets/images/logos/logo.png" alt="Barbacane, uno dei giochi fantasy di tutti i tempi" class="splash-logo" id="splash-logo"
-         onerror="this.style.display='none'; document.getElementById('splash-title').classList.add('show')" /></h1>
-    <div class="splash-title-fallback" id="splash-title">BARBACANE</div>
-  </div>
-</section>
-
 <!-- ═══════════ SCHERMATA: LOBBY ═══════════ -->
-<section id="scr-lobby" class="scr" data-nosnippet>
+<section id="scr-lobby" class="scr active">
   <div class="lobby-scroll">
+    <!-- Il titolo principale della pagina è il logo, con l'alt uguale al <title>: se l'h1
+         dicesse solo "Barbacane", Google accorcerebbe il titolo del risultato di ricerca.
+         Sta fuori da data-nosnippet, che copre solo le voci. -->
     <div class="lobby-hero">
-      <img src="/assets/images/logos/logo.png" alt="Barbacane" class="lobby-logo"
+      <h1 class="logo-heading"><img src="/assets/images/logos/logo.png" alt="Barbacane, uno dei giochi fantasy di tutti i tempi" class="lobby-logo"
            onload="document.querySelector('.lobby-title').style.display='none'"
-           onerror="this.style.display='none'" />
+           onerror="this.style.display='none'" /></h1>
       <div class="lobby-title">BARBACANE</div>
     </div>
 
     <!-- Le voci della home: carte del gioco aperte a ventaglio come una mano.
          Minicarta (.mc-*) con la cornice di cardart.js (CardArt.decorateHome),
          la descrizione al posto della fascia delle Caratteristiche -->
-    <div id="home-modes" class="home-modes">
+    <div id="home-modes" class="home-modes" data-nosnippet>
       <!-- Partita in corso salvata nel browser (session.js): compare solo se è ancora
            in gioco, come prima carta della mano -->
       <button id="btn-resume" class="home-card mc home-resume" hidden>
@@ -88,6 +80,9 @@
         <span class="mc-illus"><img src="/card_images/mini/faust.webp" alt="" draggable="false" /></span>
         <span class="hc-text">Tutte le carte del gioco, da sfogliare con calma.</span>
       </button>
+      <!-- Gemme sul tavolo: la stella porta al codice su GitHub (la gemma del Mana è
+           il pulsante della musica, che placeMusicToggle sposta qui in home) -->
+      <a id="gh-gem" class="home-gem gh-gem" href="https://github.com/BertrandPouget/barbacane" target="_blank" rel="noopener" aria-label="Il codice di Barbacane su GitHub" title="Barbacane su GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
     </div>
   </div>
 </section>
@@ -245,7 +240,7 @@
   </header>
 
   <!-- Pannello del Tutorial: si piazza accanto alla zona evidenziata (spotlight.js) -->
-  <div id="tutorial-panel" class="tut-panel menu-frame menu-frame-small" hidden>
+  <div id="tutorial-panel" class="tut-panel menu-frame" hidden>
     <div id="tutorial-panel-progress" class="tut-panel-progress"></div>
     <div id="tutorial-panel-title" class="tut-panel-title"></div>
     <div id="tutorial-panel-text" class="tut-panel-text"></div>

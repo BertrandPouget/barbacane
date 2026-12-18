@@ -81,77 +81,20 @@ const Mob = (() => {
     bindLobbyUI();
     bindGameChrome();
     Spotlight.keepVisible(['tb-leave']);  // nel tutorial «Esci» resta scoperto
-    bindSplashUI();
     ['in-create-name', 'in-join-name'].forEach(id => { $(id).value = PlayerName.get(); });
     const resumed = await tryResume();
     if (!resumed) {
-      Screens.show('splash');
+      showHome();
       refreshResumeButton();
     }
   }
 
-  // La splash mostra solo il logo: toccandolo (primo gesto utente, sblocca
-  // anche l'audio) sale verso la sua posizione e appare il resto della lobby.
-  function bindSplashUI() {
-    const splash = $('scr-splash');
-    if (!splash) return;
-    splash.addEventListener('click', enterFromSplash, { once: true });
-  }
-
-  function enterFromSplash() {
-    const splash = $('scr-splash');
-    const lobby = $('scr-lobby');
-    if (!splash || !lobby) return;
-
-    const splashLogo = $('splash-logo');
-    const lobbyLogo = lobby.querySelector('.lobby-logo');
-    const scroll = lobby.querySelector('.lobby-scroll');
-    const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Impagina la lobby (ancora invisibile) per misurare dove deve atterrare il logo.
-    // Lo splash diventa un overlay fisso così non allunga la pagina falsando la misura.
-    scroll.classList.add('logo-hidden', 'reveal');
-    splash.classList.add('splash-flying');
-    lobby.classList.add('active');
-
-    const land = () => {
-      scroll.classList.remove('logo-hidden');
-      splash.classList.remove('splash-flying');
-      if (splashLogo) splashLogo.style.transform = '';
-      Screens.show('lobby');
-      if (pendingJoinCode) openJoinFromInvite();
-    };
-
-    const from = splashLogo ? splashLogo.getBoundingClientRect() : null;
-    // La lobby entra con scr-in, che la fa salire di qualche px: misurata adesso
-    // risulterebbe più in basso di dove si ferma, e il logo atterrerebbe con uno
-    // scatto. Si misura senza l'animazione, che poi riparte da capo.
-    lobby.style.animation = 'none';
-    const to = lobbyLogo ? lobbyLogo.getBoundingClientRect() : null;
-    lobby.style.animation = '';
-    // Se il logo non è caricato (fallback testuale) non c'è niente da far volare
-    if (reducedMotion || !from || !to || from.width === 0 || to.width === 0) {
-      land();
-      return;
-    }
-
-    const scale = to.width / from.width;
-    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
-    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
-
-    requestAnimationFrame(() => {
-      splashLogo.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
-    });
-
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      land();
-    };
-    // Solo la fine del volo: un'altra transizione del logo non deve farlo atterrare prima
-    splashLogo.addEventListener('transitionend', e => { if (e.propertyName === 'transform') finish(); });
-    setTimeout(finish, 950); // rete di sicurezza se la transizione non parte
+  // Apertura: la home, con le voci che compaiono dal basso; un invito apre
+  // subito «Unisciti»
+  function showHome() {
+    $('scr-lobby').querySelector('.lobby-scroll').classList.add('reveal');
+    Screens.show('lobby');
+    if (pendingJoinCode) openJoinFromInvite();
   }
 
   async function loadCardDefs() {

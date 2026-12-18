@@ -70,14 +70,11 @@ const Screens = {
 // In partita, nel catalogo e nelle schermate di scelta il pulsante
 // musica vive nell'header della schermata (rispettivamente prima di "Esci" e
 // speculare a "←"); altrove resta fisso in alto a destra, come sul desktop.
-const MUSIC_HOME_CLASSES = ['in-header', 'in-catalog-header'];
+const MUSIC_HOME_CLASSES = ['in-header', 'in-catalog-header', 'as-gem'];
 
 function placeMusicToggle(name) {
   const btn = $('btn-music-toggle');
   if (!btn) return;
-
-  // Nella splash c'è solo il logo da toccare: il pulsante compare dopo.
-  btn.hidden = (name === 'splash');
 
   let target = null;
   let cls = null;
@@ -96,6 +93,10 @@ function placeMusicToggle(name) {
   } else if (name === 'wait') {
     target = $('wait-head');
     cls = 'in-catalog-header';
+  } else if (name === 'lobby') {
+    // In home è la gemma del Mana appoggiata sul tavolo, tra le carte
+    target = $('home-modes');
+    cls = 'as-gem';
   }
 
   if (target) {
