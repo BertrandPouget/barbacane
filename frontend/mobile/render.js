@@ -426,7 +426,9 @@ const Render = (() => {
     if (!n) return;
     const step = n > 1 ? Math.min(4, 14 / (n - 1)) : 0;  // apertura totale massima 14°
     const cardW = nodes[0].offsetWidth;
-    const avail = $('hand').clientWidth - 24;
+    // al netto del padding di #hand (lo spazio per i badge del costo ai lati)
+    const hand = $('hand'), hs = getComputedStyle(hand);
+    const avail = hand.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
     let shown = cardW * 0.76;  // parte di ogni carta non coperta dalla successiva
     if (n > 1 && cardW + (n - 1) * shown > avail) shown = Math.max(4, (avail - cardW) / (n - 1));
     nodes.forEach((node, i) => {

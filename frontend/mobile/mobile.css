@@ -107,6 +107,8 @@
   --bar-in: 12px;   /* rientro delle barre in alto dai lati dello schermo */
   /* facce della barra in alto e delle sue punte (::before della barra) */
 --bar-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0' y='0' width='100%25' height='100%25' fill='%23592a16'/%3E%3Csvg y='100%25' overflow='visible'%3E%3Crect x='0' y='-12' width='100%25' height='4' fill='%238d563a'/%3E%3Crect x='0' y='-12.35' width='100%25' height='.7' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Crect x='8' y='0' width='4' height='100%25' fill='%23612e19'/%3E%3Crect x='11.65' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3Csvg x='100%25' overflow='visible'%3E%3Crect x='-12' y='0' width='4' height='100%25' fill='%23874e32'/%3E%3Crect x='-12.35' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 8,-16 12,-16 12,-12' fill='%23612e19'/%3E%3Cpolygon points='0,0 12,-12 16,-12 16,-8' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='12' y2='-12' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='12,-16 12,-12 16,-12' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -8,-16 -12,-16 -12,-12' fill='%23874e32'/%3E%3Cpolygon points='0,0 -12,-12 -16,-12 -16,-8' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='-12' y2='-12' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='-12,-16 -12,-12 -16,-12' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3C/svg%3E");
+  /* riga delle risorse (#statusbar): punte ai quattro angoli, fascia chiara in cima e in fondo */
+  --bar-art-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0' y='0' width='100%25' height='100%25' fill='%23592a16'/%3E%3Crect x='0' y='8' width='100%25' height='4' fill='%238d563a'/%3E%3Crect x='0' y='11.65' width='100%25' height='.7' fill='%234a2c15' fill-opacity='.55'/%3E%3Csvg y='100%25' overflow='visible'%3E%3Crect x='0' y='-12' width='100%25' height='4' fill='%238d563a'/%3E%3Crect x='0' y='-12.35' width='100%25' height='.7' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Crect x='8' y='0' width='4' height='100%25' fill='%23612e19'/%3E%3Crect x='11.65' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3Csvg x='100%25' overflow='visible'%3E%3Crect x='-12' y='0' width='4' height='100%25' fill='%23874e32'/%3E%3Crect x='-12.35' y='0' width='.7' height='100%25' fill='%234a2c15' fill-opacity='.55'/%3E%3C/svg%3E%3Cpolygon points='0,0 8,16 12,16 12,12' fill='%23612e19'/%3E%3Cpolygon points='0,0 12,12 16,12 16,8' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='12' y2='12' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='12,16 12,12 16,12' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3Csvg x='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -8,16 -12,16 -12,12' fill='%23874e32'/%3E%3Cpolygon points='0,0 -12,12 -16,12 -16,8' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='-12' y2='12' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='-12,16 -12,12 -16,12' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3Csvg x='0' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 8,-16 12,-16 12,-12' fill='%23612e19'/%3E%3Cpolygon points='0,0 12,-12 16,-12 16,-8' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='12' y2='-12' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='12,-16 12,-12 16,-12' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3Csvg x='100%25' y='100%25' overflow='visible'%3E%3Cpolygon points='0,0 -8,-16 -12,-16 -12,-12' fill='%23874e32'/%3E%3Cpolygon points='0,0 -12,-12 -16,-12 -16,-8' fill='%238d563a'/%3E%3Cline x1='0' y1='0' x2='-12' y2='-12' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.6'/%3E%3Cpolyline points='-12,-16 -12,-12 -16,-12' fill='none' stroke='%234a2c15' stroke-width='.7' stroke-opacity='.55'/%3E%3C/svg%3E%3C/svg%3E");
   /* Muro di pietra medievale appena accennato sotto la grana dello sfondo:
      pietre irregolari, per lo più larghe (poche alte due file o impilate), piastrella SVG
      ripetibile, solo forme (nessun filtro: va bene anche su Safari) */
@@ -1007,17 +1009,52 @@ input {
 }
 
 /* Sotto il campo: Vite, Azioni, Mana, Orde (solo se ce n'è da attivare) e il passo successivo.
-   Senza fondo né divisori: ogni sezione si riconosce dal suo simbolo o pulsante */
+   In una finestra del materiale della barra in alto, accorciata ai lati
+   (--bar-in), con le punte ai quattro angoli: sagoma e facce in ::before (--bar-art-up),
+   filo scuro in ::after, come il pannello in basso del desktop (#turn-controls) */
 #statusbar {
+  --sp: 8px;   /* misure di --bar-art-up: punte di 8px, fasce di 4px */
+  --sb: 8px;
+  --lw: 1.5px;
   flex: 0 0 auto;
   position: relative;
   z-index: 2;
+  isolation: isolate;
+  /* sopra le Regioni e sotto il suggerimento della fase (#dock): stessa
+     distanza, contata dalla punta delle punte */
+  margin: calc(var(--sp) + var(--lw) + 6px) var(--bar-in);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 15%)) minmax(0, 38%);
   justify-content: center;
   align-items: center;
-  padding: 5px 10px;
+  padding: 8px 10px 7px;
   text-shadow: 0 1px 3px rgba(10, 5, 0, 0.9);
+}
+#statusbar::before,
+#statusbar::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+#statusbar::before {
+  inset: calc(-1 * var(--sp));
+  z-index: -1;
+  background: var(--grain), var(--bar-art-up) 0 0 / 100% 100% no-repeat;
+  clip-path: polygon(0 0, calc(var(--sp) + var(--sb)) var(--sp), calc(100% - var(--sp) - var(--sb)) var(--sp), 100% 0,
+                     calc(100% - var(--sp)) calc(var(--sp) + var(--sb)), calc(100% - var(--sp)) calc(100% - var(--sp) - var(--sb)), 100% 100%,
+                     calc(100% - var(--sp) - var(--sb)) calc(100% - var(--sp)), calc(var(--sp) + var(--sb)) calc(100% - var(--sp)), 0 100%,
+                     var(--sp) calc(100% - var(--sp) - var(--sb)), var(--sp) calc(var(--sp) + var(--sb)));
+}
+#statusbar::after {
+  --o: calc(var(--sp) + var(--lw));
+  --ob: calc(var(--sb) + var(--lw));
+  inset: calc(-1 * var(--o));
+  z-index: -2;
+  background: var(--frame-line);
+  clip-path: polygon(0 0, calc(var(--o) + var(--ob)) var(--o), calc(100% - var(--o) - var(--ob)) var(--o), 100% 0,
+                     calc(100% - var(--o)) calc(var(--o) + var(--ob)), calc(100% - var(--o)) calc(100% - var(--o) - var(--ob)), 100% 100%,
+                     calc(100% - var(--o) - var(--ob)) calc(100% - var(--o)), calc(var(--o) + var(--ob)) calc(100% - var(--o)), 0 100%,
+                     var(--o) calc(100% - var(--o) - var(--ob)), var(--o) calc(var(--o) + var(--ob)));
 }
 #statusbar > * { pointer-events: auto; }
 .st-item {
@@ -1035,8 +1072,8 @@ input {
 .st-lbl { font-size: 0.66rem; line-height: 1; color: var(--text-dim); }
 /* Passo successivo; in Battaglia affiancato da Attacca. Selettori doppi: le
    regole di .dk-btn stanno più in basso e li scavalcherebbero */
-/* Centrato sui simboli, non sulla sezione: sotto ha lo spazio della scritta (.st-lbl + gap) */
-.st-steps { min-width: 0; display: flex; align-items: center; gap: 4px; margin-left: 6px; align-self: stretch; padding-bottom: calc(0.66rem + 2px); }
+/* Centrato su simbolo e scritta insieme, come un oggetto solo */
+.st-steps { min-width: 0; display: flex; align-items: center; gap: 4px; margin-left: 6px; align-self: stretch; }
 #statusbar .st-next { flex: 1 1 0; min-width: 0; height: 34px; }
 .st-steps > .st-next[hidden] { display: none; }
 .st-steps > .st-next > span { padding: 0 4px; font-size: clamp(0.72rem, 3.3vw, 0.86rem); }
@@ -1232,17 +1269,18 @@ input {
 
 /* Fascia sopra la tavola per il nome di chi sta di fronte (una riga: nome e Vite) */
 @property --band { syntax: '<length>'; inherits: true; initial-value: 0px; }
-/* Il campo scivola sotto le cornici di intestazione e risorse, nella parte
-   trasparente del loro bordo (sotto e sopra il tratto dorato) */
+/* Il campo scivola in alto sotto l'intestazione, nella parte trasparente del
+   suo bordo. La tavola sta in fondo, non al centro: la sua distanza dalla
+   finestra delle risorse è sempre la stessa (lo spazio in più va sopra) */
 #field {
   flex: 1 1 0;
   min-height: 0;
-  margin: -11px 0;
+  margin: -11px 0 0;
   position: relative;
   z-index: 1;
   container-type: size;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
 }
 #board {
@@ -1252,8 +1290,12 @@ input {
   margin-top: var(--band);
   /* 390 × 420 unità di tavola (board.js W×H) */
   /* Ai lati 16px per i nomi dei vicini, in verticale (board.js: seatLabelStyle) */
-  width: min(100cqw - 32px, (100cqh - var(--band)) * 0.9286);
+  --bw: min(100cqw - 32px, (100cqh - var(--band)) * 0.9286);
+  width: var(--bw);
   aspect-ratio: 390 / 420;
+  /* sotto le mie Regioni la tavola ha ~9 unità vuote (rientri GAP_SEAT + GAP di
+     board.js): le si lascia sporgere, così conta il bordo delle Regioni */
+  margin-bottom: calc(var(--bw) * -9 / 390);
   container-type: inline-size;        /* i numeri si misurano sulla tavola (cqw) */
 }
 #board > svg {
@@ -1898,7 +1940,9 @@ input {
   /* La mano non scorre: fanHand sovrappone le carte quanto serve per starci tutte */
   overflow: hidden;
   touch-action: none;  /* il dito sulla mano sfoglia le carte (bindCardPeek) */
-  padding: 12px 12px 0;  /* sopra: badge del costo (la stella sporge di più) anche con la carta sollevata */
+  /* sopra: badge del costo (la stella sporge di più) anche con la carta sollevata;
+     ai lati: il badge della prima carta, inclinata dal ventaglio, sporge a sinistra */
+  padding: 12px 24px 0;
   /* Solo il bordo in fondo della carta esce dallo schermo (vedi --hand-h) */
   box-sizing: border-box;
   height: var(--hand-h);
