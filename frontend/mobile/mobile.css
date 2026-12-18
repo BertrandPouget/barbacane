@@ -197,6 +197,22 @@ input {
 
 /* ═══════════════════════ SCINTILLE DI FORGIA ═══════════════════════ */
 
+/* Bordo in alto dell'app installata (iOS 26/27): la barra di stato prende il
+   colore del primo elemento fisso, largo quanto lo schermo, che sta in cima al
+   centro; se non lo trova (o trova il canvas delle scintille, trasparente) la
+   sfoca stirando ciò che c'è sotto. Questa striscia è quell'elemento: dà il
+   colore del tavolo senza disegnare nulla (background-clip: text, nessun testo). */
+#top-edge {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 12px;
+  z-index: 2147483647;
+  pointer-events: none;
+  background-color: var(--bg-table);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
 #sparks-canvas {
   position: fixed;
   inset: 0;
@@ -3467,7 +3483,7 @@ button.menu-frame:active,
   /* Appena sopra la mano (stessa altezza di #hand), un po' sotto il dito */
   bottom: calc(var(--hand-h) - 10px);
   translate: -50% 0;
-  width: min(74vw, 290px, calc((100vh - var(--hand-h)) * 744 / 1040));
+  width: min(74vw, 290px, calc((100dvh - var(--hand-h)) * 744 / 1040));
   height: auto;
   z-index: 300;
   border-radius: 4.3% / 3.08%;  /* smussatura delle carte */

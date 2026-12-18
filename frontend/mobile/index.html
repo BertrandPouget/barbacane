@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#140d08" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- Niente apple-mobile-web-app-status-bar-style "black-translucent": da iOS 27 l'app
+       installata sfoca il bordo in alto e accorcia il viewport (le carte della home
+       escono in basso). Senza, la pagina parte sotto la barra di stato. Vedi #top-edge. -->
   <title>Barbacane, uno dei giochi fantasy di tutti i tempi</title>
   <meta name="description" content="Un gioco di carte fantasy per più giocatori: costruisci i tuoi Bastioni, schiera Guerrieri goblin e lancia Magie. Vince l'ultimo che resta in piedi." />
   <link rel="canonical" href="https://barbacane.quest/" />
@@ -33,6 +35,7 @@
 </head>
 <body>
 
+<div id="top-edge" aria-hidden="true"></div>
 <canvas id="sparks-canvas"></canvas>
 <audio id="bgm-audio" src="/assets/sounds/Tower-Defense_Looping.ogg" loop preload="none"></audio>
 <button id="btn-music-toggle" class="music-toggle" aria-label="Attiva/disattiva musica" title="Musica">♪</button>
