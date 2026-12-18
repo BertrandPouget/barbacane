@@ -3481,7 +3481,7 @@ const App = (() => {
     if (!myPlayer) return;
     const buildings = (myPlayer.field.village.buildings || []).filter(b => !b.assigned_warrior);
     Renderer.showRegionSheet('Il tuo Villaggio', Renderer.regionStats(myPlayer, 'village'),
-      buildings.map(b => Renderer.renderBuildingCard(b, true, myPlayer.ethereal_complete || null)),
+      buildings.map(b => Renderer.lyingSlot(Renderer.renderBuildingCard(b, true, myPlayer.ethereal_complete || null))),
       'Nessuna Costruzione nel Villaggio. Giocale dalla mano nella fase Azioni.',
       showVillageContents);
   }

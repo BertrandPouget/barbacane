@@ -106,9 +106,10 @@ const Render = (() => {
     return div;
   }
 
+  // Incompleta: coricata (classe lying, vedi motion.js), con la gemma del costo dritta
   function buildingMini(b, ethereal) {
     const div = el('div', {
-      className: `card card-sm in-field${b.completed ? ' completed' : ''}${ethereal ? ' ethereal' : ''}`,
+      className: `card card-sm in-field${b.completed ? ' completed' : ' lying'}${ethereal ? ' ethereal' : ''}`,
       dataset: { type: 'building', instanceId: b.instance_id, baseId: b.base_card_id },
     });
     div.appendChild(el('div', { className: 'card-name' }, [b.name || b.base_card_id]));
@@ -116,6 +117,15 @@ const Render = (() => {
     // Minicarta con la torre piena o vuota
     CardArt.attach(div, Mob.getCardDef(b.instance_id), b);
     return div;
+  }
+
+  // Costruzione incompleta (classe lying): coricata dentro un contenitore
+  // orizzontale che le tiene il posto nella fila (.lying-slot nel CSS)
+  function lyingSlot(card) {
+    if (!card.classList.contains('lying')) return card;
+    const slot = el('div', { className: 'lying-slot' });
+    slot.appendChild(card);
+    return slot;
   }
 
 
@@ -607,6 +617,7 @@ const Render = (() => {
     fanHand,
     warriorMini,
     buildingMini,
+    lyingSlot,
     deckNode,
     activeEffectItems,
     cardTextHTML,

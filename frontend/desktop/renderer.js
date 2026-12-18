@@ -555,7 +555,7 @@ const Renderer = (() => {
         const card = renderBuildingCard(b, false, null);
         if (App.cardHasDetail(b.instance_id, 'opponent')) card.style.cursor = 'pointer';
         card.addEventListener('click', () => App.onCardClick(b.instance_id, 'opponent'));
-        return card;
+        return lyingSlot(card);
       });
       empty = 'Nessuna Costruzione nel Villaggio.';
     } else {
@@ -727,8 +727,17 @@ const Renderer = (() => {
     const row = _regionCardsRow(container);
     // Le Costruzioni assegnate a un Guerriero (es. Trono) sono mostrate sul Guerriero, non qui
     (village.buildings || []).filter(b => !b.assigned_warrior).forEach(b => {
-      row.appendChild(renderBuildingCard(b, true, etherealComplete));
+      row.appendChild(lyingSlot(renderBuildingCard(b, true, etherealComplete)));
     });
+  }
+
+  // Costruzione incompleta (classe lying): coricata dentro un contenitore
+  // orizzontale che le tiene il posto nella fila (.lying-slot nel CSS)
+  function lyingSlot(card) {
+    if (!card.classList.contains('lying')) return card;
+    const slot = el('div', { className: 'lying-slot' });
+    slot.appendChild(card);
+    return slot;
   }
 
   function renderLifeCards(player) {
@@ -1083,9 +1092,10 @@ const Renderer = (() => {
     return div;
   }
 
+  // Incompleta: coricata (classe lying, vedi motion.js), con la gemma del costo dritta
   function renderBuildingCard(building, inField, etherealComplete) {
     const isEtherealComplete = etherealComplete === building.instance_id;
-    const div = el('div', { className: `card card-sm in-field${building.completed ? ' completed' : ''}${isEtherealComplete ? ' ethereal' : ''}`,
+    const div = el('div', { className: `card card-sm in-field${building.completed ? ' completed' : ' lying'}${isEtherealComplete ? ' ethereal' : ''}`,
       dataset: { type: 'building', instanceId: building.instance_id, baseId: building.base_card_id }
     });
 
@@ -1952,6 +1962,7 @@ const Renderer = (() => {
     refreshRegionSheet,
     renderWarriorCard,
     renderBuildingCard,
+    lyingSlot,
     renderWallStack,
     showCardPicker,
     cardMeta,

@@ -81,6 +81,15 @@ const Motion = (() => {
     return { rect: { left: cx - w / 2, top: cy - h / 2, width: w, height: h }, tilt: { x, y, a } };
   }
 
+  /*
+   * Costruzione incompleta in campo: sta coricata (classe "lying", girata di 90°
+   * dal CSS), ma la gemma del costo resta dritta. Nei fantasmi la rotazione CSS
+   * è spenta (la fa la trasformazione del volo), e la gemma è raddrizzata da
+   * _fly mentre la carta gira.
+   */
+  const LIE_DEG = 90;
+  const _lie = el => (el.classList.contains('lying') ? LIE_DEG : 0);
+
   /** Fotografa posizione e aspetto delle carte dentro `root`. */
   function snapshot(root) {
     const items = new Map();
@@ -94,8 +103,8 @@ const Motion = (() => {
       if (!iid || !pose || items.has(iid)) return;
       const node = el.cloneNode(true);
       node.style.opacity = '';  // la carta può essere nascosta da un volo ancora in corso
-      if (drops.has(iid)) items.set(iid, { rect: drops.get(iid), tilt: null, node });
-      else items.set(iid, { rect: pose.rect, tilt: pose.tilt, node });
+      if (drops.has(iid)) items.set(iid, { rect: drops.get(iid), tilt: null, lie: 0, node });
+      else items.set(iid, { rect: pose.rect, tilt: pose.tilt, lie: _lie(el), node });
     });
     return items;
   }
@@ -130,11 +139,19 @@ const Motion = (() => {
   const NO_TILT = { x: 0, y: 0, a: 0 };
   function _toward(from, to, t = 1, fromTilt = null, toTilt = null) {
     const f = fromTilt || NO_TILT, g = toTilt || NO_TILT;
-    const dx = (to.left + to.width / 2 - from.left - from.width / 2) * t + f.x + (g.x - f.x) * t;
-    const dy = (to.top + to.height / 2 - from.top - from.height / 2) * t + f.y + (g.y - f.y) * t;
+    let dx = (to.left + to.width / 2 - from.left - from.width / 2) * t + f.x + (g.x - f.x) * t;
+    let dy = (to.top + to.height / 2 - from.top - from.height / 2) * t + f.y + (g.y - f.y) * t;
     const a = f.a + (g.a - f.a) * t;
     const s = Math.max(0.15, Math.min(to.width / from.width, to.height / from.height));
-    return `translate(${dx}px, ${dy}px) rotate(${a}deg) scale(${1 + (s - 1) * t})`;
+    const sc = 1 + (s - 1) * t;
+    // Il fantasma ruota attorno al suo angolo in alto a sinistra (transform-origin
+    // 0 0 nei CSS): si compensa, così gira attorno al centro (conta per i 90° di
+    // una Costruzione che si corica)
+    const rad = a * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+    const hx = from.width / 2 * sc, hy = from.height / 2 * sc;
+    dx += hx - (hx * cos - hy * sin);
+    dy += hy - (hx * sin + hy * cos);
+    return `translate(${dx}px, ${dy}px) rotate(${a}deg) scale(${sc})`;
   }
 
   function _hide(el) {
@@ -142,11 +159,18 @@ const Motion = (() => {
     return () => { el.style.opacity = ''; };
   }
 
-  function _fly(ghostNode, from, to, { duration, delay = 0, fadeOut = false, onDone, fromTilt = null, toTilt = null }) {
+  function _fly(ghostNode, from, to, { duration, delay = 0, fadeOut = false, onDone, fromTilt = null, toTilt = null,
+                                       fromLie = 0, toLie = 0 }) {
     const g = _ghost(ghostNode, from);
     const at = t => _toward(from, to, t, fromTilt, toTilt);
+    // La gemma del costo gira al contrario della carta che si corica (o si
+    // rialza), così resta dritta
+    g.querySelectorAll('.mc-gem').forEach(gem => {
+      gem.animate([{ rotate: `${-fromLie}deg` }, { rotate: `${-toLie}deg` }],
+        { duration, delay, easing: EASE, fill: 'both' });
+    });
     // Chi sparisce resta ben visibile per gran parte del volo e sfuma solo all'arrivo
-    const keyframes = fadeOut ? [
+    let keyframes = fadeOut ? [
       { transform: at(0), opacity: 1 },
       { transform: at(0.75), opacity: 1, offset: 0.7 },
       { transform: at(1), opacity: 0 },
@@ -154,6 +178,18 @@ const Motion = (() => {
       { transform: at(0), opacity: 1 },
       { transform: at(1), opacity: 1 },
     ];
+    // Con una rotazione ampia (Costruzione che si corica) la compensazione del
+    // centro in _toward non è lineare: più fotogrammi, o il centro sbanderebbe
+    const turn = Math.abs(((toTilt || NO_TILT).a) - ((fromTilt || NO_TILT).a));
+    if (turn > 10) {
+      const N = 12;
+      keyframes = Array.from({ length: N + 1 }, (_, i) => {
+        const o = i / N;
+        if (!fadeOut) return { transform: at(o), opacity: 1, offset: o };
+        const t = o <= 0.7 ? o * 0.75 / 0.7 : 0.75 + (o - 0.7) / 0.3 * 0.25;
+        return { transform: at(t), opacity: o <= 0.7 ? 1 : 1 - (o - 0.7) / 0.3, offset: o };
+      });
+    }
     const anim = g.animate(keyframes, { duration, delay, easing: EASE, fill: 'both' });
     let done = false;
     const finish = () => {
@@ -174,6 +210,7 @@ const Motion = (() => {
    * opts.sourceFor(iid, el) → elemento da cui far entrare una carta nuova (o null)
    * opts.targetFor(iid)     → elemento verso cui far volare una carta sparita (o null)
    * opts.onLand(el)         → chiamata quando una carta arriva su quell'elemento
+   * opts.lieFor(iid)        → 90 se la carta sparita va coricata (Costruzione incompleta), o 0
    */
   function play(before, root, opts = {}) {
     _finishRunning();
@@ -200,7 +237,8 @@ const Motion = (() => {
         // Il fantasma ha l'aspetto di prima (es. la carta in mano) e atterra
         // sulla carta nuova, che compare quando arriva.
         const reveal = _hide(el);
-        _fly(prev.node, prev.rect, rect, { duration: MOVE_MS, onDone: reveal, fromTilt: prev.tilt, toTilt: tilt });
+        _fly(prev.node, prev.rect, rect, { duration: MOVE_MS, onDone: reveal, fromTilt: prev.tilt, toTilt: tilt,
+          fromLie: prev.lie, toLie: _lie(el) });
         return;
       }
 
@@ -217,7 +255,7 @@ const Motion = (() => {
         const reveal = _hide(el);
         const g = el.cloneNode(true);
         g.style.opacity = '';
-        _fly(g, from, rect, { duration: ENTER_MS, delay, onDone: reveal, toTilt: tilt });
+        _fly(g, from, rect, { duration: ENTER_MS, delay, onDone: reveal, toTilt: tilt, toLie: _lie(el) });
       } else {
         el.animate([
           { transform: 'scale(0.6)', opacity: 0 },
@@ -236,8 +274,11 @@ const Motion = (() => {
         const w = prev.rect.width * 0.35;
         const h = prev.rect.height * 0.35;
         const to = { left: target.left + target.width / 2 - w / 2, top: target.top + target.height / 2 - h / 2, width: w, height: h };
+        // Si corica volando, se arriva coricata dove non si vede (Villaggio del mobile)
+        const lie = opts.lieFor ? opts.lieFor(iid) : 0;
         _fly(prev.node, prev.rect, to, {
           duration: LEAVE_MS, fadeOut: true, fromTilt: prev.tilt,
+          toTilt: lie ? { x: 0, y: 0, a: lie } : null, fromLie: prev.lie, toLie: lie,
           onDone: () => { if (opts.onLand && targetEl.isConnected) opts.onLand(targetEl); },
         });
       } else {

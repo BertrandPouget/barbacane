@@ -1643,12 +1643,28 @@ input {
 .sheet-cards .card { cursor: pointer; }
 /* Minicarte dei riassunti (Villaggio, Bastioni, avversari): più grandi delle
    carte del campo, sempre almeno 4 per riga */
+.sheet-cards { --sheet-card-w: min(84px, calc((100vw - 60px) / 4)); }
 .sheet-cards .card-sm {
-  width: min(84px, calc((100vw - 60px) / 4));
+  width: var(--sheet-card-w);
   min-width: 0;
   height: auto;
   aspect-ratio: 7 / 10;
 }
+/* Costruzione incompleta: coricata, con la gemma del costo dritta. La carta
+   conserva le sue misure (testi e simboli in cqw) e gira dentro un contenitore
+   orizzontale (.lying-slot, Render.lyingSlot) che le tiene il posto. Nei
+   fantasmi delle transizioni la rotazione la fa motion.js. */
+.lying-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  align-self: center;  /* in fila con le carte dritte, a metà della loro altezza */
+  width: calc(var(--sheet-card-w) * 10 / 7);
+  height: var(--sheet-card-w);
+}
+.card.lying:not(.motion-ghost) { rotate: 90deg; flex-shrink: 0; }
+.card.lying:not(.motion-ghost) .mc-gem { rotate: -90deg; }
 
 /* Carta in campo: nascondi descrizione, ingrandisci stats */
 .card-sm.in-field .card-effect { display: none; }

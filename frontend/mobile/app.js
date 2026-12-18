@@ -2431,7 +2431,7 @@ const Mob = (() => {
         // Bordo bianco: completabile gratis (Prodigio di Velocemento)
         const mini = Render.buildingMini(b, my.ethereal_complete === b.instance_id);
         mini.addEventListener('click', () => { haptic(); openBuildingSheet(b.instance_id); });
-        row.appendChild(mini);
+        row.appendChild(Render.lyingSlot(mini));
       });
       body.push(row);
     }
@@ -2987,7 +2987,7 @@ const Mob = (() => {
         haptic();
         openEnemyBuildingSheet(b.instance_id, playerId, () => openOpponentSheet(playerId));
       });
-      villageRow.appendChild(row);
+      villageRow.appendChild(Render.lyingSlot(row));
     });
     if (buildings.length > 0) body.push(villageRow);
     else body.push(el('div', { className: 'sheet-note' }, ['Nessuna Costruzione.']));
@@ -3044,7 +3044,7 @@ const Mob = (() => {
           haptic();
           openEnemyBuildingSheet(b.instance_id, playerId, reopen);
         });
-        return mini;
+        return Render.lyingSlot(mini);
       })) : regionEmpty('Nessuna Costruzione nel Villaggio.'));
 
     } else {
@@ -3704,6 +3704,12 @@ const Mob = (() => {
         const where = Motion.locate(state, myPlayerId, iid);
         const id = MOTION_TILES[where];
         return id ? $(id) : null;
+      },
+      // Costruzione giocata incompleta: si corica volando verso il Villaggio
+      lieFor: (iid) => {
+        const p = state.players.find(x => x.id === myPlayerId);
+        const b = p && ((p.field.village || {}).buildings || []).find(x => x.instance_id === iid);
+        return b && !b.completed && !b.assigned_warrior ? 90 : 0;
       },
       // Le Regioni sono sagome SVG: si illuminano invece dell'impulso dei riquadri
       onLand: (el) => (el instanceof SVGElement ? Board.flash(el) : Motion.pulse(el)),

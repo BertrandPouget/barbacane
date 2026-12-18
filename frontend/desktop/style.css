@@ -2022,6 +2022,22 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
   border-left-color: var(--gold);
   border-top: 3px solid var(--green);
 }
+/* Costruzione incompleta in campo: coricata, con la gemma del costo dritta. La
+   carta conserva le sue misure (testi e simboli in cqw) e gira dentro un
+   contenitore orizzontale (.lying-slot, renderBuildingCard) che le tiene il
+   posto. Nei fantasmi delle transizioni la rotazione la fa motion.js. Le carte
+   coricate (#my-field, .oppf-cards) sono grandi --card-w-field × --card-h-field. */
+.lying-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: center;  /* in fila con le carte dritte, a metà della loro altezza */
+  width: var(--card-h-field);
+  height: var(--card-w-field);
+}
+.card.lying:not(.motion-ghost) { rotate: 90deg; flex-shrink: 0; }
+.card.lying:not(.motion-ghost) .mc-gem { rotate: -90deg; }
 
 .card-name {
   font-weight: bold;
