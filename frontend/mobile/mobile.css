@@ -1941,8 +1941,8 @@ input {
   overflow: hidden;
   touch-action: none;  /* il dito sulla mano sfoglia le carte (bindCardPeek) */
   /* sopra: badge del costo (la stella sporge di più) anche con la carta sollevata;
-     ai lati: il badge della prima carta, inclinata dal ventaglio, sporge a sinistra */
-  padding: 12px 24px 0;
+     a sinistra qualche px in più: il badge della prima carta, inclinata dal ventaglio, sporge */
+  padding: 12px 12px 0 18px;
   /* Solo il bordo in fondo della carta esce dallo schermo (vedi --hand-h) */
   box-sizing: border-box;
   height: var(--hand-h);
