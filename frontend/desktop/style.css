@@ -193,8 +193,9 @@ body::before {
                      calc(100% - var(--d)) 100%, var(--d) 100%, 0 calc(100% - var(--d)), 0 var(--d));
 }
 .music-toggle:hover { opacity: 1; transform: scale(1.08); }
-.music-toggle.muted { color: var(--brown-light); }
 .music-toggle[hidden] { display: none; }
+/* Sul desktop è l'ingranaggio delle impostazioni (il nome .music-toggle è storico) */
+.music-toggle .gear-ico { width: 52%; height: 52%; fill: currentColor; display: block; }
 
 /* In partita il pulsante si inserisce nella barra dell'header, a destra di "Abbandona" */
 .music-toggle.in-header {
@@ -226,6 +227,133 @@ body::before {
   --h: 30px;
   font-size: 0.85rem;
 }
+
+/* ==================== IMPOSTAZIONI ==================== */
+
+/* Finestra aperta dall'ingranaggio: sopra a tutto, anche al pulsante stesso */
+#settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 410;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#settings-overlay.hidden { display: none !important; }
+/* Cornice da 28px come le altre finestre (.panel la porterebbe a 34: la punta
+   in alto a destra uscirebbe dall'angolo smussato della ✕) */
+#settings-box { --frame-size: 28px; --row: 38px; width: 360px; gap: 1rem; }
+#settings-box h2 { font-size: 1.4rem; }
+/* La ✕ rossa sull'angolo in alto a destra, sopra la punta (come in #modal-close) */
+#settings-close {
+  padding: 0;   /* .panel .btn lo allargherebbe */
+  left: auto;
+  top: calc(var(--fd) - var(--frame-size, 28px) - 19px);
+  right: calc(var(--fd) - var(--frame-size, 28px) - 19px);
+}
+/* Nomi a sinistra, comandi a destra, righe alte quanto la nota: ogni riga va
+   dallo stesso bordo sinistro allo stesso bordo destro */
+.settings-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-auto-rows: var(--row);
+  align-items: center;
+  gap: 0.75rem 1.2rem;
+}
+.settings-grid > [hidden] { display: none; }
+.settings-lbl { color: var(--text); font-size: 1.05rem; }
+.settings-grid > .switch { justify-self: end; }
+
+/* Musica: la nota, nuda, accende e spegne (spenta: attenuata e barrata da
+   una riga di divieto); accanto la barra del volume, che si spegne con la musica */
+.settings-music { display: flex; align-items: center; gap: 0.9rem; min-width: 0; }
+.settings-note {
+  position: relative;
+  flex: none;
+  width: var(--row);
+  height: var(--row);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-light);
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+.settings-note:hover { scale: 1.08; }
+.settings-note.muted { color: rgba(201, 162, 39, 0.4); }   /* --brown-light attenuato */
+.settings-note.muted::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 65%;
+  border-radius: 2px;
+  background: var(--brown-light);
+  box-shadow: 0 0 0 1px var(--frame-line);
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.settings-range:disabled { opacity: 0.35; cursor: default; }
+
+/* Cursore del volume: binario incassato come i pozzetti, pomello d'oro */
+.panel input.settings-range {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+.settings-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--frame-line);
+  border-radius: 5px;
+  background: #22150c;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 235, 200, 0.12);
+}
+.settings-range::-moz-range-track {
+  height: 8px;
+  border: 1px solid var(--frame-line);
+  border-radius: 5px;
+  background: #22150c;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 235, 200, 0.12);
+}
+.settings-range::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--gold); }
+.settings-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;   /* (8 − 18) / 2 − 1 di bordo del binario */
+  border: 1px solid #4a2c15;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.settings-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #4a2c15;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.settings-range:enabled:hover::-webkit-slider-thumb,
+.settings-range:enabled:focus-visible::-webkit-slider-thumb { background: var(--gold-light); }
+.settings-range:enabled:hover::-moz-range-thumb,
+.settings-range:enabled:focus-visible::-moz-range-thumb { background: var(--gold-light); }
+.panel input.settings-range:focus { box-shadow: none; outline: none; }
 
 /* ==================== LOBBY ==================== */
 
@@ -315,10 +443,10 @@ body::before {
 #btn-mode-play { --rot: -9deg; --dy: calc(var(--w) * 0.07); }
 #btn-tutorial  { --rot: 0deg;  --dy: 0px; }
 #btn-catalog   { --rot: 9deg;  --dy: calc(var(--w) * 0.07); }
-.home-modes:has(> .home-resume:not(.hidden)) #btn-resume    { --rot: -13deg; --dy: calc(var(--w) * 0.13); }
+.home-modes:has(> .home-resume:not(.hidden)) #btn-resume    { --rot: -13deg; --dy: calc(var(--w) * 0.17); }
 .home-modes:has(> .home-resume:not(.hidden)) #btn-mode-play { --rot: -4.5deg; --dy: calc(var(--w) * 0.02); }
 .home-modes:has(> .home-resume:not(.hidden)) #btn-tutorial  { --rot: 4.5deg;  --dy: calc(var(--w) * 0.02); }
-.home-modes:has(> .home-resume:not(.hidden)) #btn-catalog   { --rot: 13deg;  --dy: calc(var(--w) * 0.13); }
+.home-modes:has(> .home-resume:not(.hidden)) #btn-catalog   { --rot: 13deg;  --dy: calc(var(--w) * 0.17); }
 /* Nomi corti: più grandi di quelli delle carte (7cqw, tarati su KAISER JOSEPH) */
 .home-card .mc-name > span { font-size: 9cqw; }
 .home-card .mc-school { font-size: 6.4cqw; }
@@ -340,7 +468,7 @@ body::before {
 /* Gemme sul tavolo della home: le gemme di costo delle carte stampate
    (card_factory/assets/esagono.png e stella.png, copiate ridotte in
    assets/images/ui/), col contorno ripassato dal filo scuro come in card.html.
-   La gemma del Mana è il pulsante della musica (placeMusicToggle → .as-gem);
+   La gemma del Mana è l'ingranaggio delle impostazioni (placeMusicToggle → .as-gem);
    la stella delle Magie porta al codice su GitHub. Appoggiate storte (--gr). */
 .home-modes { position: relative; }
 .home-gem,
@@ -371,10 +499,8 @@ body::before {
 .music-toggle.as-gem {
   --gem-ink: var(--hex-ink);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' overflow='visible'%3E%3Cpolygon points='29.3,0.0 70.7,0.0 100.0,29.3 100.0,70.7 70.7,100.0 29.3,100.0 0.0,70.7 0.0,29.3' fill='none' stroke='%234a2c15' stroke-width='3' stroke-linejoin='miter'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat, url('/assets/images/ui/gem-mana.png') 0 0 / 100% 100% no-repeat;
-  font-size: calc(var(--g) * 0.46);   /* stesso ♪ degli altri pulsanti della musica: peso normale */
 }
-/* Musica spenta: la gemma resta del suo colore, si attenua solo il ♪ */
-.music-toggle.as-gem.muted { --gem-ink: rgba(90, 45, 6, 0.45); }
+.music-toggle.as-gem .gear-ico { width: 44%; height: 44%; }
 .gh-gem {
   --gem-ink: #1c2c38;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' overflow='visible'%3E%3Cpolygon points='50.0,0.0 69.0,24.8 100.0,35.1 82.0,63.7 83.3,100.0 50.0,89.0 16.7,100.0 18.0,63.7 0.0,35.1 31.0,24.8' fill='none' stroke='%234a2c15' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat, url('/assets/images/ui/gem-star.png') 0 0 / 100% 100% no-repeat;

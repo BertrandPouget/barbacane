@@ -1859,8 +1859,8 @@ const Renderer = (() => {
     placeMusicToggle(name);
   }
 
-  // In partita, nel catalogo e nelle schermate di scelta il pulsante
-  // musica vive nella barra dell'header (rispettivamente prima di "Abbandona" e accanto al
+  // In partita, nel catalogo e nelle schermate di scelta l'ingranaggio delle
+  // impostazioni (#btn-music-toggle) vive nella barra dell'header (rispettivamente prima di "Abbandona" e accanto al
   // titolo); altrove resta fisso in alto a destra. Con la cronaca aperta sta
   // nella sua intestazione, accanto alla ✕ (il pannello copre l'header).
   const MUSIC_HOME_CLASSES = ['in-header', 'in-catalog-header', 'in-chronicle', 'as-gem'];

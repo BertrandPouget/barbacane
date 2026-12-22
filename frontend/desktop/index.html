@@ -47,7 +47,27 @@
 
 <canvas id="sparks-canvas"></canvas>
 <audio id="bgm-audio" src="/assets/sounds/Tower-Defense_Looping.ogg" loop preload="none"></audio>
-<button id="btn-music-toggle" class="music-toggle" aria-label="Attiva/disattiva musica" title="Musica">♪</button>
+<!-- Ingranaggio delle impostazioni (id storico: placeMusicToggle lo sposta di schermata in schermata) -->
+<button id="btn-music-toggle" class="music-toggle" aria-label="Impostazioni" title="Impostazioni" aria-haspopup="dialog"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.94 9.96 L22.85 10.21 L22.85 13.79 L19.94 14.04 L19.06 16.17 L20.94 18.41 L18.41 20.94 L16.17 19.06 L14.04 19.94 L13.79 22.85 L10.21 22.85 L9.96 19.94 L7.83 19.06 L5.59 20.94 L3.06 18.41 L4.94 16.17 L4.06 14.04 L1.15 13.79 L1.15 10.21 L4.06 9.96 L4.94 7.83 L3.06 5.59 L5.59 3.06 L7.83 4.94 L9.96 4.06 L10.21 1.15 L13.79 1.15 L14.04 4.06 L16.17 4.94 L18.41 3.06 L20.94 5.59 L19.06 7.83Z M15.4 12a3.4 3.4 0 1 0-6.8 0a3.4 3.4 0 1 0 6.8 0Z"/></svg></button>
+
+<!-- ===== IMPOSTAZIONI (finestra aperta dall'ingranaggio) ===== -->
+<div id="settings-overlay" class="hidden" data-nosnippet>
+  <div id="settings-box" class="panel menu-frame" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <button id="settings-close" class="btn card-close" title="Chiudi" aria-label="Chiudi le impostazioni"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
+    <h2 id="settings-title">Impostazioni</h2>
+    <!-- Musica: la nota accende e spegne, la barra regola il volume (spenta con la musica) -->
+    <!-- Griglia a due colonne: nomi a sinistra, comandi a destra, stessi bordi per ogni riga -->
+    <div class="settings-grid">
+      <span class="settings-lbl">Musica</span>
+      <div class="settings-music">
+        <button type="button" id="settings-music-on" class="settings-note muted" role="switch" aria-checked="false" aria-label="Accendi o spegni la musica">♪</button>
+        <input type="range" id="settings-volume" class="settings-range" min="0" max="100" step="10" aria-label="Volume della musica" disabled />
+      </div>
+      <span class="settings-lbl settings-fs">Schermo intero</span>
+      <input type="checkbox" id="settings-fullscreen" class="switch settings-fs" role="switch" aria-label="Schermo intero" />
+    </div>
+  </div>
+</div>
 
 <!-- ===== SCHERMATA: LOBBY ===== -->
 <div id="screen-lobby" class="screen active">
@@ -92,7 +112,7 @@
         <span class="hc-text">Tutte le carte del gioco, da sfogliare con calma.</span>
       </button>
       <!-- Gemme sul tavolo: la stella porta al codice su GitHub (la gemma del Mana è
-           il pulsante della musica, che placeMusicToggle sposta qui in home) -->
+           l'ingranaggio delle impostazioni, che placeMusicToggle sposta qui in home) -->
       <a id="gh-gem" class="home-gem gh-gem" href="https://github.com/BertrandPouget/barbacane" target="_blank" rel="noopener" aria-label="Il codice di Barbacane su GitHub" title="Barbacane su GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
     </div>
   </div>

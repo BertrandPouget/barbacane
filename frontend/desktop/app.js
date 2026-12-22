@@ -73,9 +73,87 @@ const App = (() => {
     }, true);
   }
 
+  // ---------------------------------------------------------------------------
+  // Impostazioni (ingranaggio): musica, volume, schermo intero
+  // ---------------------------------------------------------------------------
+
+  // Schermo intero con la Fullscreen API, col prefisso webkit per Safari: funziona
+  // in ogni browser che la offre. Il tasto F11 del browser è un'altra cosa e la
+  // pagina non lo vede, quindi l'interruttore segue solo questo.
+  function _fullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function _fullscreenEnabled() {
+    return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  }
+  function _setFullscreen(on) {
+    const root = document.documentElement;
+    let p = null;
+    if (on && !_fullscreenElement()) {
+      p = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' })
+        : root.webkitRequestFullscreen ? root.webkitRequestFullscreen() : null;
+    } else if (!on && _fullscreenElement()) {
+      p = document.exitFullscreen ? document.exitFullscreen()
+        : document.webkitExitFullscreen ? document.webkitExitFullscreen() : null;
+    }
+    if (p && p.catch) p.catch(() => {
+      Renderer.toast('Il browser non ha concesso lo schermo intero', 'error');
+      _syncSettings();
+    });
+  }
+
+  function _syncSettings() {
+    const on = BgMusic.isOn();
+    const note = document.getElementById('settings-music-on');
+    note.classList.toggle('muted', !on);
+    note.setAttribute('aria-checked', String(on));
+    const vol = document.getElementById('settings-volume');
+    vol.value = BgMusic.getVolume();
+    vol.disabled = !on;
+    document.getElementById('settings-fullscreen').checked = !!_fullscreenElement();
+  }
+
+  function _openSettings() {
+    _syncSettings();
+    document.getElementById('settings-overlay').classList.remove('hidden');
+  }
+  function _closeSettings() {
+    document.getElementById('settings-overlay').classList.add('hidden');
+  }
+
+  function _bindSettings() {
+    const overlay = document.getElementById('settings-overlay');
+    document.getElementById('btn-music-toggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      _openSettings();
+    });
+    document.getElementById('settings-close').addEventListener('click', _closeSettings);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) _closeSettings(); });
+    // In cattura: l'Esc non deve arrivare anche alle finestre aperte sotto
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || overlay.classList.contains('hidden')) return;
+      e.stopImmediatePropagation();
+      _closeSettings();
+    }, true);
+
+    document.getElementById('settings-music-on').addEventListener('click', () => BgMusic.setOn(!BgMusic.isOn()));
+    document.getElementById('settings-volume').addEventListener('input', (e) => BgMusic.setVolume(+e.target.value));
+
+    if (_fullscreenEnabled()) {
+      document.getElementById('settings-fullscreen').addEventListener('change', (e) => _setFullscreen(e.target.checked));
+      // Si esce anche con Esc: l'interruttore segue lo stato vero
+      document.addEventListener('fullscreenchange', _syncSettings);
+      document.addEventListener('webkitfullscreenchange', _syncSettings);
+    } else {
+      document.querySelectorAll('#settings-box .settings-fs').forEach(el => { el.hidden = true; });
+    }
+    BgMusic.onChange(_syncSettings);
+  }
+
   async function init() {
     Sparks.init();
-    BgMusic.init();
+    BgMusic.init({ toggle: false });   // l'ingranaggio apre le impostazioni (_bindSettings)
+    _bindSettings();
     _suppressTooltips();
     pendingJoinCode = Invite.takeFromURL();
     await loadCardDefs();
