@@ -99,7 +99,7 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 3. Targeting in **entrambi** i client, sempre con i **selettori comuni** (desktop `Renderer.show*Picker`, mobile `pick*`), mai liste fatte a mano.
 4. Bot (`engine/bot/play.py`): bersagli di una Magia in `_spell_options` (senza, il Bot non la gioca), nuovo modo di giocare una carta in `_candidates`, nuovo pending in `_settle_interaction`; poi riaddestrare i pesi.
 5. Tutorial: la carta compare negli script?
-6. Grafica: `card_factory/images/<id>.png` → `python card_factory/2_generate_cards.py <id>` (genera full, preview, mini; tutto committato). `images/` non è versionata: se manca, lo script sovrascrive le carte senza illustrazione.
+6. Grafica: `card_factory/images/<id>.png` → `python card_factory/2_generate_cards.py <id>` (genera full, preview, mini; tutto committato). `images/` non è versionata: se manca il PNG, lo script usa l'illustrazione di ripiego (Patrizio), che è giusta per le carte che non ne hanno una loro (es. Estrattore) ma ne cancella una vera. Una modifica al testo va rigenerata su tutte le carte toccate.
 7. Regola cambiata → `assets/rules/rules.md`.
 
 ## Persistenza e deploy
