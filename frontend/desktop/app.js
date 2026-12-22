@@ -2323,14 +2323,7 @@ const App = (() => {
     const onDiscard = null;
 
     const title = def ? def.name : (fieldWarrior ? (fieldWarrior.name || instanceId) : instanceId);
-    let baseId = def ? def.id : null;
-    let fallbackBaseId = null;
-    // Easter egg: mostra l'illustrazione alternativa dell'Obelisco quando la
-    // costruzione è completa, con fallback sulla carta ufficiale se manca.
-    if (baseId === 'obelisco' && fieldBuilding && fieldBuilding.completed) {
-      baseId = 'obelisco_completo';
-      fallbackBaseId = 'obelisco';
-    }
+    const baseId = def ? def.id : null;
 
     // Frecce di navigazione per le carte in mano
     let navOptions = null;
@@ -2346,7 +2339,7 @@ const App = (() => {
       }
     }
 
-    Renderer.showCardDetail(title, bodyHTML, actionLabel, onAction, onDiscard, extraButtons, navOptions, baseId, fallbackBaseId);
+    Renderer.showCardDetail(title, bodyHTML, actionLabel, onAction, onDiscard, extraButtons, navOptions, baseId);
   }
 
   // Perché la carta in mano ora non si può giocare (Mana/Maghe, dal server), o null

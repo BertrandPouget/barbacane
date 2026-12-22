@@ -1268,7 +1268,7 @@ const Renderer = (() => {
     fn(mode);
   }
 
-  function showCardDetail(title, bodyHTML, actionLabel, onAction, onDiscard, extraButtons = [], navOptions = null, baseCardId = null, fallbackBaseCardId = null) {
+  function showCardDetail(title, bodyHTML, actionLabel, onAction, onDiscard, extraButtons = [], navOptions = null, baseCardId = null) {
     const overlay = document.getElementById('card-detail-overlay');
 
     function _setupNav(prevId, nextId) {
@@ -1394,19 +1394,7 @@ const Renderer = (() => {
       const imgUrl = CardArt.imageUrl('full', baseCardId);
       const probe = new window.Image();
       probe.onload = () => _showImageMode(imgUrl);
-      probe.onerror = () => {
-        // Easter egg (es. obelisco_completo): se l'immagine alternativa manca,
-        // torna alla carta ufficiale invece di scadere a modalità testo.
-        if (fallbackBaseCardId) {
-          const fallbackUrl = CardArt.imageUrl('full', fallbackBaseCardId);
-          const fallbackProbe = new window.Image();
-          fallbackProbe.onload = () => _showImageMode(fallbackUrl);
-          fallbackProbe.onerror = () => _showTextMode();
-          fallbackProbe.src = fallbackUrl;
-        } else {
-          _showTextMode();
-        }
-      };
+      probe.onerror = () => _showTextMode();
       probe.src = imgUrl;
     } else {
       _showTextMode();

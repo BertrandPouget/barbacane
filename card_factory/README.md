@@ -64,10 +64,7 @@ Apre `assets/card.html` in un browser headless (Playwright). Per ogni carta pass
 
 Una carta senza illustrazione in `images/` viene generata lo stesso, con l'illustrazione di Patrizio come segnaposto.
 
-Oltre alle carte di `cards.json` lo script genera due immagini che non sono carte da gioco, e quindi non stanno nel JSON (le aggiunge `lib/cards_data.py`):
-
-- `retro`, il dorso delle carte;
-- `obelisco_completo`, l'Obelisco con un'illustrazione alternativa (`images/obelisco_completo.png`), che il gioco mostra quando un Obelisco viene completato.
+Oltre alle carte di `cards.json` lo script genera il `retro`, il dorso delle carte: non è una carta da gioco, quindi non sta nel JSON (lo aggiunge `lib/cards_data.py`).
 
 Le carte sono salvate in WebP a qualità 90: a vista non si distinguono dal PNG, ma pesano circa 200 KB invece di 1,2 MB. Conviene restare alla scala 1, perché i file di `output/full/` sono versionati e scaricati dai giocatori; per la stampa c'è lo [Step 3](#step-3--pdf-di-stampa).
 
