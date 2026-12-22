@@ -20,7 +20,7 @@ const Renderer = (() => {
     document.getElementById('hdr-turn').textContent = `Turno ${state.turn}`;
     renderPhaseBar(state.phase);
     document.getElementById('hdr-current-player').textContent =
-      `Il turno di: ${getPlayerName(state, state.current_player_id)}`;
+      `Tocca a ${getPlayerName(state, state.current_player_id)}`;
     document.getElementById('hdr-deck-n').textContent = state.deck_count;
 
     const myPlayer = state.players.find(p => p.id === myPlayerId);

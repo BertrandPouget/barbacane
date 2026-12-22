@@ -1065,7 +1065,7 @@ const App = (() => {
           const name = currentState
             ? ((currentState.players.find(p => p.id === msg.player_id) || {}).name || msg.player_id)
             : msg.player_id;
-          Renderer.toast(`Turno di ${name} (${msg.seconds}s)`, 'info');
+          Renderer.toast(`Tocca a ${name} (${msg.seconds}s)`, 'info');
         }
       }
     });
@@ -1125,13 +1125,16 @@ const App = (() => {
     // a fine turno (Granaio) prima del banner del giocatore successivo
     const turnChanged = prevTurnPlayer !== state.current_player_id && !state.winner_id;
     const myTurnStarts = turnChanged && state.current_player_id === myPlayerId;
-    Dice.fromState(state, myPlayerId, cardDefs, { silent: !action, delay: myTurnStarts ? 1700 : 0 });
+    // Nuovo turno di gioco: prima il segnaturno, poi il banner (e i miei tiri dopo entrambi)
+    const roundStarts = turnChanged && !state.tutorial && prevState && state.turn > prevState.turn;
+    const dialMs = roundStarts ? TurnDial.duration(state.turn) : 0;
+    Dice.fromState(state, myPlayerId, cardDefs, { silent: !action, delay: myTurnStarts ? dialMs + 1700 : 0 });
     if (turnChanged) {
-      if (myTurnStarts) _showTurnBanner(state);
-      else Dice.afterRolls(() => {
-        // Nel frattempo il turno può essere già passato oltre
-        if (currentState.current_player_id === state.current_player_id) _showTurnBanner(state);
-      });
+      // Nel frattempo il turno può essere già passato oltre
+      const banner = () => { if (currentState.current_player_id === state.current_player_id) _showTurnBanner(state); };
+      const announce = () => (roundStarts ? TurnDial.play(state.turn, banner) : banner());
+      if (myTurnStarts) announce();
+      else Dice.afterRolls(announce);
     }
 
     if (result) {
@@ -1246,6 +1249,12 @@ const App = (() => {
     chronicleSeenId = Chronicle.lastId(state);
     Renderer.renderChronicle(state, myPlayerId, cardDefs);
     Dice.fromState(state, myPlayerId, cardDefs, { silent: true });
+    // Partita appena iniziata (in cronaca solo l'apertura del turno): segnaturno sul primo turno
+    if (!state.tutorial && !state.winner_id && state.turn === 1 && Chronicle.entries(state).every(e => e.kind === 'turn')) {
+      TurnDial.play(1, () => {
+        if (currentState && currentState.game_id === state.game_id && currentState.current_player_id === state.current_player_id) _showTurnBanner(currentState);
+      });
+    }
     rememberGame(state);
     CardArt.preload(Object.keys(cardDefs));
     _refreshActionUI();
@@ -1473,8 +1482,8 @@ const App = (() => {
     banner.classList.add('hidden');
     void banner.offsetWidth;  // forza il replay dell'animazione
     document.getElementById('turn-banner-text').textContent = state.current_player_id === myPlayerId
-      ? 'Il tuo turno'
-      : `Il turno di ${player ? player.name : state.current_player_id}`;
+      ? 'Tocca a te'
+      : `Tocca a ${player ? player.name : state.current_player_id}`;
     banner.classList.toggle('subtle', state.current_player_id !== myPlayerId);
     banner.classList.remove('hidden');
     turnBannerTimer = setTimeout(() => banner.classList.add('hidden'), 1950);

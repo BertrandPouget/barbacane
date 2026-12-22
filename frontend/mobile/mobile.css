@@ -2720,6 +2720,35 @@ input {
   100% { opacity: 0; transform: scale(0.96) translateY(-10px); }
 }
 
+/* ==================== SEGNATURNO ==================== */
+/* Il quadrante di inizio turno (frontend/shared/turndial.js): compare al
+   centro, la spada avanza di uno spicchio e lo illumina, poi sparisce */
+#turn-dial {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(10, 5, 2, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+#turn-dial[hidden] { display: none; }
+#turn-dial.shown { opacity: 1; }
+#turn-dial.shown.leaving { opacity: 0; transition-duration: 0.35s; }
+#turn-dial .td-dial {
+  width: min(72vw, 48dvh, 340px);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.6));
+  transform: scale(0.82);
+  transition: transform 0.35s cubic-bezier(.3, 1.4, .5, 1);
+}
+#turn-dial.shown .td-dial { transform: none; }
+#turn-dial svg { display: block; width: 100%; height: auto; }
+#turn-dial .td-light { fill: rgba(255, 226, 170, 0.34); opacity: 0; transition: opacity 0.35s ease-out; }
+#turn-dial .td-light.on { opacity: 1; }
+
 /* ═══════════════════════ FINE PARTITA ═══════════════════════ */
 
 #scr-over { align-items: center; justify-content: center; text-align: center; }

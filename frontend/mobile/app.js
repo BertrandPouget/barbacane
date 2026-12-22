@@ -1078,6 +1078,12 @@ const Mob = (() => {
     Render.game(state, myPlayerId);
     applyWallFlips();
     refreshDock();
+    // Partita appena iniziata (in cronaca solo l'apertura del turno): segnaturno sul primo turno
+    if (!state.tutorial && !state.winner_id && state.turn === 1 && Chronicle.entries(state).every(e => e.kind === 'turn')) {
+      TurnDial.play(1, () => {
+        if (currentState && currentState.game_id === state.game_id && currentState.current_player_id === state.current_player_id) _showTurnBanner(state.current_player_id);
+      });
+    }
     _openPendingSheets(state);
     if (state.winner_id && !isTutorial) showGameOver(state);
     // Tutorial: aggiornata per ultima, così un eventuale sheet di completamento
@@ -1112,14 +1118,27 @@ const Mob = (() => {
     );
   }
 
+  function _showTurnBanner(playerId) {
+    if (playerId === myPlayerId) {
+      TurnBanner.show('Tocca a te');
+      haptic(40);
+    } else {
+      TurnBanner.show(`Tocca a ${playerName(playerId)}`, true);
+    }
+  }
+
   function onStateUpdate(state, action, result) {
     if (leavingGame) return;
     const prevTurnPlayer = _lastTurnPlayer;
+    const prevTurn = currentState && currentState.game_id === state.game_id ? currentState.turn : null;
     currentState = state;
     _lastTurnPlayer = state.current_player_id;
 
     const turnChanged = prevTurnPlayer !== state.current_player_id && !state.winner_id;
     const myTurnStarts = turnChanged && state.current_player_id === myPlayerId;
+    // Nuovo turno di gioco: prima il segnaturno, poi il banner (e i miei tiri dopo entrambi)
+    const roundStarts = turnChanged && !state.tutorial && prevTurn != null && state.turn > prevTurn;
+    const dialMs = roundStarts ? TurnDial.duration(state.turn) : 0;
 
     // Le carte si spostano con una transizione invece di ricomparire di colpo
     const screen = $('scr-game');
@@ -1131,16 +1150,14 @@ const Mob = (() => {
     // Banner al cambio turno. I miei tiri di D10: a inizio del mio turno
     // (Estrattore) dopo il banner, a fine turno (Granaio) prima del banner
     // del giocatore successivo
-    Dice.fromState(state, myPlayerId, cardDefs, { silent: !action, delay: myTurnStarts ? 1700 : 0 });
-    if (myTurnStarts) {
-      TurnBanner.show('Il tuo turno');
-      haptic(40);
-    } else if (turnChanged) {
+    Dice.fromState(state, myPlayerId, cardDefs, { silent: !action, delay: myTurnStarts ? dialMs + 1700 : 0 });
+    if (turnChanged) {
       const nextId = state.current_player_id;
-      Dice.afterRolls(() => {
-        // Nel frattempo il turno può essere già passato oltre
-        if (currentState.current_player_id === nextId) TurnBanner.show(`Il turno di ${playerName(nextId)}`, true);
-      });
+      // Nel frattempo il turno può essere già passato oltre
+      const banner = () => { if (currentState.current_player_id === nextId) _showTurnBanner(nextId); };
+      const announce = () => (roundStarts ? TurnDial.play(state.turn, banner) : banner());
+      if (myTurnStarts) announce();
+      else Dice.afterRolls(announce);
     }
 
     // Esiti dell'azione
@@ -1530,7 +1547,7 @@ const Mob = (() => {
       items.push(hint('Devi rispondere prima di continuare.'),
         mkBtn('Rispondi', 'dk-gold dk-pulse', () => _openPendingSheets(currentState)));
     } else if (!mine) {
-      items.push(wait(`Turno di ${playerName(currentState.current_player_id)}`));
+      items.push(wait(`Tocca a ${playerName(currentState.current_player_id)}`));
     } else if (blocking) {
       const what = blocking.type === 'magiscudo_counter' ? 'Magiscudo' : 'Malcomune';
       items.push(wait(`In attesa di ${playerName(blocking.player_id)} (${what})`));

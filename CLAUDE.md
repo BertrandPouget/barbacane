@@ -52,7 +52,8 @@ frontend/          Servito su /; nella radice solo manifest, robots, sitemap
   desktop/         Client desktop (index.html, app.js, renderer.js, style.css)
   mobile/          Client mobile (modulo Mob), ui.js (sheet, toast), board.js (campo a triangoli)
   shared/          Moduli comuni ai due client: ws, spotlight, sparks, audio, chronicle, session, dice,
-                   cardart (minicarte), motion (transizioni), drag (giocare le carte trascinandole)
+                   cardart (minicarte), motion (transizioni), drag (giocare le carte trascinandole),
+                   turndial (segnaturno di inizio turno)
 assets/            Servito su /assets: data/ (cards.json, test_cards.json), images/, sounds/, rules/
 card_factory/      Grafica carte (vedi suo README) → output/full, output/preview, output/mini, serviti su /card_images
 bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights.json
@@ -82,7 +83,7 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 
 - **Instance id** = `{base_card_id}_{n}` (`get_base_card_id()` lo inverte); mano, Vite, Muri, mazzo e scarti contengono instance id.
 - Testo con `&` iniziale (`*_is_additive`) si somma al Base. `mini_name` in `cards.json` è solo per le minicarte del client.
-- **Parametri di gioco nel codice**, non in un config: Mana in `mana_for_turn`, 2 Azioni e pesca a 6 in `game.py`, 3 Vite in `create_game`.
+- **Parametri di gioco nel codice**, non in un config: Mana in `mana_for_turn` (ricopiato in `MANA` di `frontend/shared/turndial.js`), 2 Azioni e pesca a 6 in `game.py`, 3 Vite in `create_game`.
 - `public_state` nasconde agli avversari mano, Vite, Muri, risorse e gran parte di `active_effects` (whitelist): un nuovo effetto visibile va aggiunto lì.
 
 ## Effetti delle carte
