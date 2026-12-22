@@ -33,9 +33,9 @@ from engine.effects import (
     EFFECT_REGISTRY,
     _reassign_buildings,
     _unassign_building,
-    _d10_event,
+    _die_event,
+    _roll_die,
 )
-import random as _random
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +272,7 @@ def _apply_spell_post_effects(
     instance_id: str,
     result: dict,
 ) -> None:
-    """Applica gli effetti post-Magia: Araminta (ritorno in mano), Obelisco (D10), Evelyn (recast)."""
+    """Applica gli effetti post-Magia: Araminta (ritorno in mano), Obelisco (dado), Evelyn (recast)."""
     araminta_eff = next(
         (e for e in player.active_effects
          if e.get("type") == "araminta_spell_return"
@@ -289,15 +289,15 @@ def _apply_spell_post_effects(
     if not result.get("returned_to_hand"):
         for b_inst in player.field.village.buildings:
             if b_inst.base_card_id == "obelisco":
-                roll = _random.randint(1, 10)
-                threshold = 6 if b_inst.completed else 8
+                roll = _roll_die()
+                threshold = 4 if b_inst.completed else 5
                 returned = roll >= threshold
                 if returned:
                     if instance_id in state.discard_pile:
                         state.discard_pile.remove(instance_id)
                     player.hand.append(instance_id)
                     result["returned_to_hand"] = True
-                _d10_event(state, "obelisco", player.id, roll,
+                _die_event(state, "obelisco", player.id, roll,
                            threshold=threshold, returned=returned)
                 break
 

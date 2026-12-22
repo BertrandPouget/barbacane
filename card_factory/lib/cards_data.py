@@ -26,8 +26,8 @@ OBELISCO_COMPLETO_CARD = {
     "cost": 1,
     "cost_type": "mana",
     "completion_cost": 2,
-    "base_effect": "Dopo aver usato una Magia, lancia un D10. Se esce almeno 8, la Magia torna nella tua mano.",
-    "complete_effect": "Dopo aver usato una Magia, lancia un D10. Se esce almeno 6, la Magia torna nella tua mano.",
+    "base_effect": "Dopo aver usato una Magia, lancia un dado. Se esce almeno 5, la Magia torna nella tua mano.",
+    "complete_effect": "Dopo aver usato una Magia, lancia un dado. Se esce almeno 4, la Magia torna nella tua mano.",
     "effect_id": "obelisco_effect",
 }
 

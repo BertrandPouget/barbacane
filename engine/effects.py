@@ -42,18 +42,18 @@ def apply_effect(effect_id: str, state: GameState, player: Player, **kwargs) -> 
 # Helper interni
 # ---------------------------------------------------------------------------
 
-def _roll_d10() -> int:
-    return random.randint(1, 10)
+def _roll_die() -> int:
+    return random.randint(1, 6)
 
 
-def _d10_event(state: GameState, card: str, player_id: str, roll: int, **extra) -> None:
-    """Registra un tiro di D10 in `recent_events`. `roll_id` permette ai client
+def _die_event(state: GameState, card: str, player_id: str, roll: int, **extra) -> None:
+    """Registra un tiro di dado in `recent_events`. `roll_id` permette ai client
     di animare ogni tiro una volta sola: durante il turno di un Bot lo stesso
     evento arriva in più aggiornamenti di stato. `log_at` e `turn` collocano il
     tiro nella cronaca: il Granaio tira a fine turno, prima della pesca e
     dell'intestazione del turno successivo."""
     state.recent_events.append({
-        "type": "d10", "card": card, "player_id": player_id, "roll": roll,
+        "type": "die", "card": card, "player_id": player_id, "roll": roll,
         "roll_id": uuid.uuid4().hex[:12], "log_at": len(state.log), "turn": state.turn,
         **extra,
     })
@@ -232,7 +232,7 @@ def saracinesca_effect(state: GameState, player: Player, completed: bool = False
 
 @register_effect("estrattore_effect")
 def estrattore_effect(state: GameState, player: Player, completed: bool = False, **kwargs) -> dict:
-    """Base: roll D10, se ≥6 gain +1 mana. Complete: gain +1 mana automaticamente."""
+    """Base: lancia un dado, se ≥4 gain +1 mana. Complete: gain +1 mana automaticamente."""
     if completed:
         player.mana_remaining += 1
         bonus = _apply_scrigno_bonus(player, 1)
@@ -244,15 +244,15 @@ def estrattore_effect(state: GameState, player: Player, completed: bool = False,
         })
         return {"mana_gained": total}
     else:
-        roll = _roll_d10()
-        gained = 1 if roll >= 6 else 0
+        roll = _roll_die()
+        gained = 1 if roll >= 4 else 0
         if gained:
             player.mana_remaining += gained
             bonus = _apply_scrigno_bonus(player, gained)
             total = gained + bonus
         else:
             total = 0
-        _d10_event(state, "estrattore", player.id, roll,
+        _die_event(state, "estrattore", player.id, roll,
                    mana_gained=total, triggered=bool(gained))
         return {"roll": roll, "mana_gained": total}
 
@@ -266,7 +266,7 @@ def granaio_effect(state: GameState, player: Player, completed: bool = False, **
 @register_effect("fucina_effect")
 def fucina_effect(state: GameState, player: Player, completed: bool = False, **kwargs) -> dict:
     """
-    Base: dopo la 2a azione, roll D10, se ≥6 gain extra action.
+    Base: dopo la 2a azione, lancia un dado, se ≥4 gain extra action.
     Complete: sempre gain 3a azione.
     Questo è passivo/attivo - store come active_effect sul giocatore, verificato in actions.py.
     """
@@ -411,10 +411,10 @@ def scrigno_effect(state: GameState, player: Player, completed: bool = False, **
 @register_effect("obelisco_effect")
 def obelisco_effect(state: GameState, player: Player, completed: bool = False, **kwargs) -> dict:
     """
-    Passivo: dopo aver usato una Magia, roll D10. Se ≥8 (base) o ≥6 (complete), la Magia torna in mano.
+    Passivo: dopo aver usato una Magia, lancia un dado. Se ≥5 (base) o ≥4 (complete), la Magia torna in mano.
     Handled directly in play_spell via building check.
     """
-    return {"passive": True, "threshold": 6 if completed else 8}
+    return {"passive": True, "threshold": 4 if completed else 5}
 
 
 @register_effect("cardo_effect")

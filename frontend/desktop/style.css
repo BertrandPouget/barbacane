@@ -3923,7 +3923,7 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
   width: min(380px, calc(100vw - 2rem));
 }
 
-/* ==================== LANCIO DEL D10 ==================== */
+/* ==================== LANCIO DEL DADO ==================== */
 /* Finestra di dice.js: nome della carta, motivo del lancio, dado 3D (canvas)
    ed esito. Stesso stile delle finestre di gioco. Un clic la chiude subito. */
 .dice-overlay {

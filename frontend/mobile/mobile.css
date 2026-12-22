@@ -3413,7 +3413,7 @@ body.dragging-card #tutorial-panel { opacity: 0; pointer-events: none; }
 .card-read-card img { display: block; width: 100%; height: 100%; }
 .card-read { width: min(100%, 440px); flex: 0 0 auto; }
 
-/* ═══════════════════════ LANCIO DEL D10 ═══════════════════════ */
+/* ═══════════════════════ LANCIO DEL DADO ═══════════════════════ */
 /* Finestra di dice.js: nome della carta, motivo del lancio, dado 3D (canvas)
    ed esito. Stesso stile delle finestre di gioco. Un clic la chiude subito. */
 .dice-overlay {

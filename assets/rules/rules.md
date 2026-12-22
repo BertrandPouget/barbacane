@@ -9,7 +9,7 @@ Il gioco si svolge in un mondo fantastico popolato di Umani, Elfi, Nani e Maghe,
 
 Passando alle regole di base, Barbacane è un gioco da tavolo che ci piace definire ‘periferico’. L’intero campo da gioco si costituisce infatti di quattro Regioni che si sviluppano intorno a un nucleo, che rappresenta la vostra risorsa più preziosa. Il nucleo in sé non è propriamente parte del gioco e può essere identificato da quello che preferite. Noi consigliamo una birra.
 
-In dotazione troverete anche un D10, che svolge due funzioni: tiene traccia del turno corrente e viene utilizzato da alcune carte che richiedono un tiro.
+In dotazione troverete anche un dado, utilizzato da alcune carte che richiedono un tiro, e un segnaturno, che tiene traccia del turno corrente e del Mana disponibile in quel turno.
 
 Durante la partita pescherete e giocherete varie carte. Sulla base della posizione e dell’orientamento di tali carte si andrà a formare pian piano il campo da gioco. L’obiettivo sarà quindi quello di creare Bastioni e Guerrieri in grado di difendere il vostro nucleo e allo stesso tempo distruggere quello degli altri.
 

@@ -673,7 +673,7 @@ def _dispatch(state, player_id: str, action: str, params: dict) -> dict:
         raise ActionError(f"Azione sconosciuta: {action}")
     result = handlers[action]()
 
-    # Fucina base: after 2nd action used, roll D10 for possible 3rd action
+    # Fucina base: after 2nd action used, roll a die for possible 3rd action
     if action in _ACTION_CONSUMING:
         player = state.get_player(player_id)
         if player and state.current_player.id == player_id:
@@ -731,9 +731,12 @@ def _tutorial_prev_action(state, player_id: str) -> dict:
 # _BOT_STEP_SECONDS: pausa tra una mossa e la successiva.
 _BOT_THINK_SECONDS = 1.0
 _BOT_STEP_SECONDS = 1.1
-# Durata della finestra del D10 nei client (frontend/shared/dice.js): il Bot aspetta
+# Durata della finestra del dado nei client (frontend/shared/dice.js): il Bot aspetta
 # che i dadi di fine turno dell'umano (Granaio) siano finiti prima di muovere.
-_BOT_DICE_SECONDS = 4.0
+_BOT_DICE_SECONDS = 4.6
+# Durata del segnaturno nei client (DURATION in frontend/shared/turndial.js):
+# compare quando inizia un nuovo turno di gioco, fino al turno 10.
+_BOT_DIAL_SECONDS = 2.7
 _bot_turns_running: set = set()
 _bot_tasks: set = set()
 
@@ -769,11 +772,22 @@ async def _play_bot_turn(game_id: str) -> None:
         state = load_game(game_id)
         if state is None or state.winner_id or not state.is_bot(state.current_player.id):
             return
-        # Tiri di D10 dell'umano appena arrivati al tavolo (prima del calcolo,
+        # Tiri di dado dell'umano appena arrivati al tavolo (prima del calcolo,
         # che non svuota recent_events ma ci aggiunge i tiri del Bot)
         human_rolls = sum(1 for ev in state.recent_events
-                          if ev.get("type") == "d10" and ev.get("roll_id")
+                          if ev.get("type") == "die" and ev.get("roll_id")
                           and not state.is_bot(ev.get("player_id")))
+        # Il Bot apre il turno di gioco e non ha ancora mosso (dopo l'intestazione
+        # del suo turno, in cronaca, al più i tiri di inizio turno): nei client
+        # sta girando il segnaturno
+        opener = state.first_player_index
+        while not state.players[opener].is_alive:
+            opener = (opener + 1) % len(state.players)
+        head = next((i for i in range(len(state.chronicle) - 1, -1, -1)
+                     if state.chronicle[i].get("kind") == "turn"), None)
+        new_round = (state.current_player.id == state.players[opener].id and state.turn <= 10
+                     and head is not None and state.chronicle[head].get("player_id") == state.current_player.id
+                     and all(e.get("kind") != "action" for e in state.chronicle[head + 1:]))
         # Già raccontati e inviati: svuotati, così un secondo Bot di fila non
         # li riconta né li rimanda
         state.recent_events = []
@@ -800,7 +814,8 @@ async def _play_bot_turn(game_id: str) -> None:
         played = True
         version = _game_versions.get(game_id, 0)
 
-        remaining = _BOT_THINK_SECONDS + human_rolls * _BOT_DICE_SECONDS - (loop.time() - started)
+        remaining = (_BOT_THINK_SECONDS + human_rolls * _BOT_DICE_SECONDS
+                     + (_BOT_DIAL_SECONDS if new_round else 0) - (loop.time() - started))
         if remaining > 0:
             await asyncio.sleep(remaining)
         for snap in steps:

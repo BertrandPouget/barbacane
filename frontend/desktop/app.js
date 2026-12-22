@@ -1121,7 +1121,7 @@ const App = (() => {
     Motion.play(before, table, _motionOptions(state, prevState));
     _animateOpponents(prevState, state);
 
-    // I miei tiri di D10: a inizio del mio turno (Estrattore) dopo il banner,
+    // I miei tiri di dado: a inizio del mio turno (Estrattore) dopo il banner,
     // a fine turno (Granaio) prima del banner del giocatore successivo
     const turnChanged = prevTurnPlayer !== state.current_player_id && !state.winner_id;
     const myTurnStarts = turnChanged && state.current_player_id === myPlayerId;

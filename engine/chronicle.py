@@ -2,7 +2,7 @@
 Cronaca della partita: racconta in italiano cosa succede al tavolo.
 
 Il motore registra le mosse in `state.log` (ActionLog) e le loro conseguenze
-in `state.recent_events` (D10, Danni da Magia, Orde...). `sync()` trasforma
+in `state.recent_events` (dadi, Danni da Magia, Orde...). `sync()` trasforma
 ciò che non è ancora stato raccontato in voci di `state.chronicle`, una volta
 sola, e aggiorna le statistiche del riepilogo di fine partita.
 
@@ -336,7 +336,7 @@ def _tell_event(state: GameState, ev: Dict[str, Any]) -> None:
     t, card, pid = ev.get("type"), ev.get("card"), ev.get("player_id")
     who = _p(pid)
 
-    if t == "d10":
+    if t == "die":
         roll = ev.get("roll")
         if card == "estrattore":
             outcome = f"+{ev.get('mana_gained', 1)} Mana" if ev.get("triggered") else "niente Mana"
@@ -349,7 +349,7 @@ def _tell_event(state: GameState, ev: Dict[str, Any]) -> None:
             outcome = "un'Azione in più" if ev.get("extra_action") else "nessuna Azione in più"
         else:
             outcome = ""
-        _add(state, "event", pid, f"{who} · {_c(card)}: D10 = {roll}, {outcome}.".replace(", .", "."),
+        _add(state, "event", pid, f"{who} · {_c(card)}: dado = {roll}, {outcome}.".replace(", .", "."),
              turn=ev.get("turn"))
 
     elif t == "mana":

@@ -1147,7 +1147,7 @@ const Mob = (() => {
     applyWallFlips();
     Motion.play(before, screen, _motionOptions(state));
 
-    // Banner al cambio turno. I miei tiri di D10: a inizio del mio turno
+    // Banner al cambio turno. I miei tiri di dado: a inizio del mio turno
     // (Estrattore) dopo il banner, a fine turno (Granaio) prima del banner
     // del giocatore successivo
     Dice.fromState(state, myPlayerId, cardDefs, { silent: !action, delay: myTurnStarts ? dialMs + 1700 : 0 });

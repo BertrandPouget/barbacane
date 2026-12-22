@@ -182,12 +182,13 @@ const TurnDial = (() => {
     const k = turn - 1;
     el.querySelectorAll('.td-light').forEach(p => p.classList.remove('on'));
     el.classList.remove('leaving');
-    _aim(secAngle(k - 1), false);
+    // Al primo turno la spada è già sull'1: si accende solo lo spicchio
+    _aim(secAngle(k === 0 ? 0 : k - 1), false);
     el.hidden = false;
     void el.offsetWidth;   // riparte l'animazione di comparsa
     el.classList.add('shown');
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    at(T_MOVE, () => _aim(secAngle(k), true));
+    if (k > 0) at(T_MOVE, () => _aim(secAngle(k), true));
     at(T_LIGHT, () => { const p = el.querySelector(`.td-light[data-k="${k}"]`); if (p) p.classList.add('on'); });
     at(T_OUT, () => el.classList.add('leaving'));
     at(DURATION, () => { el.hidden = true; el.classList.remove('shown', 'leaving'); done(); });

@@ -46,7 +46,7 @@ from engine.actions import (
     decimo_take_error,
     giulio_search_error,
 )
-from engine.effects import _apply_scrigno_bonus, _d10_event
+from engine.effects import _apply_scrigno_bonus, _die_event, _roll_die
 from engine import chronicle
 
 
@@ -278,11 +278,11 @@ def _trigger_building_end(state: GameState, player: Player) -> int:
 
     bonus = len(complete_granai)
     for _ in base_granai:
-        roll = random.randint(1, 10)
-        triggered = roll >= 6
+        roll = _roll_die()
+        triggered = roll >= 4
         if triggered:
             bonus += 1
-        _d10_event(state, "granaio", player.id, roll, triggered=triggered)
+        _die_event(state, "granaio", player.id, roll, triggered=triggered)
     return bonus
 
 
@@ -352,11 +352,11 @@ def check_fucina_after_action(state: GameState, player: Player) -> Optional[dict
     player.active_effects.append({"type": "fucina_base_triggered", "expires": "end_of_turn"})
     rolls = []
     for _ in base_fucine:
-        roll = random.randint(1, 10)
-        extra = roll >= 6
+        roll = _roll_die()
+        extra = roll >= 4
         if extra:
             player.actions_remaining += 1
-        _d10_event(state, "fucina", player.id, roll, extra_action=extra)
+        _die_event(state, "fucina", player.id, roll, extra_action=extra)
         rolls.append({"roll": roll, "extra_action": extra})
     return {"fucina_rolls": rolls}
 
