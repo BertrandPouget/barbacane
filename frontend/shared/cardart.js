@@ -26,12 +26,24 @@ const CardArt = (() => {
   const MAGE_SCHOOLS = { anatema: 'Anatemi', sortilegio: 'Sortilegi', incantesimo: 'Incantesimi' };
   const _cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
 
+  // Versione delle immagini delle carte, messa dal server negli HTML (main.py):
+  // con il ?v= il browser le tiene in cache senza richiederle a ogni visita.
+  // Ogni indirizzo di un'immagine di carta costruito nel JS passa da qui.
+  const versionMeta = document.querySelector('meta[name="card-images-version"]');
+  const IMAGES_V = versionMeta ? versionMeta.content : '';
+
+  /** Indirizzo di un'immagine di card_factory/output/: kind = full, preview o mini. */
+  function imageUrl(kind, baseId) {
+    const url = `/card_images/${kind}/${encodeURIComponent(baseId)}.webp`;
+    return IMAGES_V ? `${url}?v=${IMAGES_V}` : url;
+  }
+
   function previewUrl(baseId) {
-    return `/card_images/preview/${encodeURIComponent(baseId)}.webp`;
+    return imageUrl('preview', baseId);
   }
 
   function miniUrl(baseId) {
-    return `/card_images/mini/${encodeURIComponent(baseId)}.webp`;
+    return imageUrl('mini', baseId);
   }
 
   /** Mostra in `img` l'anteprima della carta, ricordando quando è arrivata. */
@@ -50,7 +62,7 @@ const CardArt = (() => {
    */
   const fullLoaded = new Set();
   function showFull(img, baseId) {
-    const full = `/card_images/full/${encodeURIComponent(baseId)}.webp`;
+    const full = imageUrl('full', baseId);
     img.dataset.cardId = baseId;
     if (fullLoaded.has(full)) { img.src = full; img.style.visibility = ''; return; }
     const preview = previewUrl(baseId);
@@ -370,5 +382,5 @@ const CardArt = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorateHome);
   else decorateHome();
 
-  return { miniUrl, setPreview, showFull, attach, attachAssigned, flipWall, update, handInfo, preload };
+  return { imageUrl, miniUrl, setPreview, showFull, attach, attachAssigned, flipWall, update, handInfo, preload };
 })();

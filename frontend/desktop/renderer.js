@@ -701,7 +701,7 @@ const Renderer = (() => {
 
   function renderDeck(kind, count) {
     const div = el('div', { className: `card card-sm in-field deck deck-${kind}`, dataset: { type: 'deck' } });
-    div.appendChild(el('img', { className: 'deck-back', alt: '', draggable: 'false', src: '/card_images/mini/retro.webp' }));
+    div.appendChild(el('img', { className: 'deck-back', alt: '', draggable: 'false', src: CardArt.imageUrl('mini', 'retro') }));
     const badge = el('div', { className: 'deck-count' });
     badge.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${DECK_SHAPES[kind]}</svg>`;
     badge.appendChild(el('span', {}, [String(count)]));
@@ -1157,7 +1157,7 @@ const Renderer = (() => {
 
   function motionBackNode() {
     return el('div', { className: 'card motion-back' }, [
-      el('img', { className: 'deck-back', alt: '', src: '/card_images/mini/retro.webp' }),
+      el('img', { className: 'deck-back', alt: '', src: CardArt.imageUrl('mini', 'retro') }),
     ]);
   }
 
@@ -1391,14 +1391,14 @@ const Renderer = (() => {
     }
 
     if (baseCardId) {
-      const imgUrl = `/card_images/full/${baseCardId}.webp`;
+      const imgUrl = CardArt.imageUrl('full', baseCardId);
       const probe = new window.Image();
       probe.onload = () => _showImageMode(imgUrl);
       probe.onerror = () => {
         // Easter egg (es. obelisco_completo): se l'immagine alternativa manca,
         // torna alla carta ufficiale invece di scadere a modalità testo.
         if (fallbackBaseCardId) {
-          const fallbackUrl = `/card_images/full/${fallbackBaseCardId}.webp`;
+          const fallbackUrl = CardArt.imageUrl('full', fallbackBaseCardId);
           const fallbackProbe = new window.Image();
           fallbackProbe.onload = () => _showImageMode(fallbackUrl);
           fallbackProbe.onerror = () => _showTextMode();

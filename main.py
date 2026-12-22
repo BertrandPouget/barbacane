@@ -8,9 +8,10 @@ import hashlib
 import logging
 import os
 import re
+from urllib.parse import parse_qs
 from fastapi import FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from server.storage import init_db, cleanup_games
@@ -102,15 +103,56 @@ _CARD_IMAGES_DIR  = os.path.join(os.path.dirname(__file__), "card_factory", "out
 # della visita precedente finche' non gli si svuota la cache a mano: banale da
 # fare su desktop (Ctrl+F5), scomodo su mobile e impossibile da chiedere a chi
 # gioca. CSS e JS vengono quindi serviti con un ?v=<impronta di frontend/> che
-# cambia da solo a ogni modifica; immagini, audio e dati con un Cache-Control
-# che impone la rivalidazione (ETag -> 304 quando il file non e' cambiato).
+# cambia da solo a ogni modifica. Le immagini delle carte, numerose e riscaricate
+# a ogni visita, hanno a loro volta un ?v=<impronta di card_factory/output/>:
+# negli HTML e nei CSS lo aggiunge il server, nel JS CardArt.imageUrl (che legge
+# la versione dal <meta name="card-images-version"> messo qui negli HTML).
+# Audio, dati e immagini senza ?v= hanno un Cache-Control che impone la
+# rivalidazione (ETag -> 304 quando il file non e' cambiato).
 
 _VERSIONED_REF = re.compile(r'\b(href|src)="(?!https?:|//|data:)([^"?#]+\.(?:css|js))"')
+_CARD_IMAGE_REF = re.compile(r"""(?<=["'(])(/card_images/[^"'()?#]+\.webp)(?=["')])""")
+_LONG_CACHE = "public, max-age=31536000, immutable"
+
+# L'impronta delle carte e' sul contenuto, non sulle date: a ogni deploy Render
+# riclona il repository e le date cambiano tutte, mentre cosi' chi torna dopo un
+# deploy che non tocca le carte le ritrova in cache. Il contenuto si rilegge solo
+# quando nome, data o dimensione di un file cambiano.
+_card_version = {"stat": None, "hash": ""}
+
+
+def _card_images_version() -> str:
+    stats = []
+    for root, _dirs, files in os.walk(_CARD_IMAGES_DIR):
+        for name in files:
+            if name.endswith(".webp"):
+                path = os.path.join(root, name)
+                st = os.stat(path)
+                stats.append((path, st.st_mtime_ns, st.st_size))
+    stats.sort()
+    if stats != _card_version["stat"]:
+        h = hashlib.md5()
+        for path, _mtime, _size in stats:
+            h.update(os.path.relpath(path, _CARD_IMAGES_DIR).replace(os.sep, "/").encode())
+            with open(path, "rb") as f:
+                h.update(f.read())
+        _card_version.update(stat=stats, hash=h.hexdigest()[:10] if stats else "")
+    return _card_version["hash"]
+
+
+def _version_card_images(text: str) -> str:
+    """Aggiunge ?v= agli indirizzi delle immagini delle carte in un HTML o un CSS."""
+    v = _card_images_version()
+    return _CARD_IMAGE_REF.sub(rf"\1?v={v}", text) if v else text
 
 
 def _asset_version() -> str:
-    """Impronta di frontend/ (nome + mtime + dimensione di ogni file)."""
-    h = hashlib.md5()
+    """Impronta di frontend/ (nome + mtime + dimensione di ogni file) e delle carte.
+
+    Le carte ci entrano perche' i CSS, tenuti in cache a lungo, contengono
+    indirizzi di carte con la loro versione: se cambiano le carte, cambia il CSS.
+    """
+    h = hashlib.md5(_card_images_version().encode())
     for root, _dirs, files in os.walk(_FRONTEND_DIR):
         for name in sorted(files):
             try:
@@ -130,15 +172,23 @@ def _serve_html(path: str, status_code: int = 200) -> HTMLResponse:
     with open(path, encoding="utf-8") as f:
         html = f.read()
     html = _VERSIONED_REF.sub(rf'\1="\2?v={_asset_version()}"', html)
+    html = _version_card_images(html)
+    meta = f'  <meta name="card-images-version" content="{_card_images_version()}" />\n</head>'
+    html = html.replace("</head>", meta, 1)
     return HTMLResponse(html, status_code=status_code, headers={"Cache-Control": "no-cache"})
 
 
 class _RevalidatingStatic(StaticFiles):
-    """StaticFiles che chiede al browser di rivalidare prima di riusare la copia in cache."""
+    """StaticFiles che chiede al browser di rivalidare prima di riusare la copia in cache.
 
-    def file_response(self, *args, **kwargs):
-        response = super().file_response(*args, **kwargs)
-        response.headers["Cache-Control"] = "no-cache"
+    Una richiesta con ?v= (le immagini delle carte) indica gia' la versione del
+    file: quella resta in cache a lungo.
+    """
+
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        versioned = "v" in parse_qs(scope.get("query_string", b"").decode("latin-1"))
+        response.headers["Cache-Control"] = _LONG_CACHE if versioned else "no-cache"
         return response
 
 
@@ -176,7 +226,11 @@ async def serve_spa(request: Request, full_path: str = ""):
         # Un ?v= nell'URL identifica gia' questa versione del file: puo' restare
         # in cache a lungo, e una modifica arriva con un ?v= diverso. Senza ?v=
         # (richiesta diretta, link vecchio) si ricade sulla rivalidazione.
-        cache = "public, max-age=31536000, immutable" if request.query_params.get("v") else "no-cache"
+        cache = _LONG_CACHE if request.query_params.get("v") else "no-cache"
+        if full_path.endswith(".css"):
+            with open(candidate, encoding="utf-8") as f:
+                css = _version_card_images(f.read())
+            return Response(css, media_type="text/css", headers={"Cache-Control": cache})
         return FileResponse(candidate, headers={"Cache-Control": cache})
     # Altrimenti il client desktop. Un indirizzo inesistente mostra comunque il gioco,
     # ma con 404: con 200 Google lo prenderebbe per una copia della home, e chi cerca

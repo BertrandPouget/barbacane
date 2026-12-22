@@ -745,7 +745,7 @@ const Mob = (() => {
         img.onerror = () => {
           if (!img.dataset.fallback) {
             img.dataset.fallback = '1';
-            img.src = `/card_images/full/${def.id}.webp`;
+            img.src = CardArt.imageUrl('full', def.id);
             return;
           }
           cell.innerHTML = '';

@@ -140,7 +140,7 @@ const Render = (() => {
 
   function deckNode(kind, count) {
     const div = el('div', { className: `card card-sm in-field deck deck-${kind}`, dataset: { type: 'deck' } });
-    div.appendChild(el('img', { className: 'deck-back', alt: '', draggable: 'false', src: '/card_images/mini/retro.webp' }));
+    div.appendChild(el('img', { className: 'deck-back', alt: '', draggable: 'false', src: CardArt.imageUrl('mini', 'retro') }));
     const badge = el('div', { className: 'deck-count' });
     badge.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${DECK_SHAPES[kind]}</svg>`;
     badge.appendChild(el('span', {}, [String(count)]));
@@ -536,7 +536,7 @@ const Render = (() => {
 
   /**
    * Vista carta per lo sheet: immagine con flip verso il testo, o solo flashcard.
-   * Ritorna un Node. Prova a caricare /card_images/full/{baseId}.webp.
+   * Ritorna un Node. Prova a caricare la carta piena (card_images/full).
    */
   // Immagini carta caricate almeno una volta: per queste la vista carta viene
   // costruita subito, senza il flash della flashcard testuale in attesa della rete.
@@ -546,7 +546,7 @@ const Render = (() => {
     if (!baseId || _imgLoaded.has(baseId)) return;
     const i = new Image();
     i.onload = () => _imgLoaded.add(baseId);
-    i.src = `/card_images/full/${baseId}.webp`;
+    i.src = CardArt.imageUrl('full', baseId);
   }
 
   function cardViewNode(def, ctx = {}) {
@@ -567,7 +567,7 @@ const Render = (() => {
     // resta solo se la chiamata la chiede (ctx.textBack)
     if (!ctx.textBack) {
       back.classList.add('flip-back-img');
-      back.appendChild(el('img', { alt: 'Retro carta', draggable: 'false', src: '/card_images/full/retro.webp' }));
+      back.appendChild(el('img', { alt: 'Retro carta', draggable: 'false', src: CardArt.imageUrl('full', 'retro') }));
     } else {
       back.innerHTML = textHTML;
     }
@@ -584,12 +584,12 @@ const Render = (() => {
 
     if (_imgLoaded.has(def.id)) {
       img.onerror = () => { wrap.innerHTML = ''; wrap.appendChild(textOnly); };
-      img.src = `/card_images/full/${def.id}.webp`;
+      img.src = CardArt.imageUrl('full', def.id);
       showFlip();
     } else {
       img.onload = showFlip;
       img.onerror = () => { /* resta la flashcard testuale */ };
-      img.src = `/card_images/full/${def.id}.webp`;
+      img.src = CardArt.imageUrl('full', def.id);
       wrap.appendChild(textOnly);
     }
     return wrap;
