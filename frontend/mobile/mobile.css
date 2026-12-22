@@ -1951,7 +1951,10 @@ input {
 /* Carte in mano con le proporzioni della minicarta (280×400): l'altezza è
    quella della mano, la larghezza ne deriva. */
 #hand .card {
-  height: var(--card-h-hand);
+  /* --hand-fit (fanHand) le rimpicciolisce se sono molte: scendono per mostrare
+     sempre la stessa parte della carta sopra il fondo dello schermo */
+  height: calc(var(--card-h-hand) * var(--hand-fit, 1));
+  margin-top: calc(var(--card-h-hand) * 0.9 * (1 - var(--hand-fit, 1)));
   width: auto;
   min-width: 0;
   aspect-ratio: 7 / 10;
@@ -1969,17 +1972,17 @@ input {
 .hand-card .card-cost-badge.star { left: -9px; }
 #hand .card .card-name { font-size: 0.74rem; }
 #hand .card .card-species { font-size: 0.6rem; }
-/* Carta sotto il dito mentre si sfoglia la mano (bindCardPeek in app.js) */
+/* Carta sotto il dito mentre si sfoglia la mano (bindCardPeek in app.js): sale
+   ma resta al suo posto nel ventaglio (niente z-index), così scorrendo il dito
+   entra subito nella carta seguente. */
 #hand .card.peeked {
   translate: 0 calc(var(--fan-y, 0px) - 10px);
-  z-index: 10;
   border-color: var(--gold);
 }
 /* Mentre si sfoglia, la carta toccata per prima resta :active per tutto il tocco */
 #hand.peeking .card:active:not(.peeked) { transform: none; border-color: transparent; }
 #hand .card:active {
   transform: translateY(-4px);
-  z-index: 10;
   border-color: var(--gold);
 }
 #hand .card.wall-marked:active { border-color: #8a6a20; }
@@ -2006,6 +2009,9 @@ input {
   border-width: 1px;
   background: transparent;
   container-type: inline-size;  /* testi e simboli si misurano sulla larghezza della carta */
+  /* Angoli del contorno evidenziato come quelli della minicarta (5.7cqw): in %
+     perché i cqw qui si misurerebbero sul contenitore esterno (7:10 → 4% in verticale) */
+  border-radius: 5.7% / 4%;
 }
 /* A riposo nessun bordo (basta la cornice della minicarta), oro pieno se evidenziata */
 /* Sulla minicarta nessun bordo spesso dei tipi (es. Costruzione completata):

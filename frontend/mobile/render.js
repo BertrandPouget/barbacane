@@ -420,15 +420,26 @@ const Render = (() => {
   // scendono un poco, lungo un arco. Rotate/translate stanno in proprietà CSS
   // separate da transform, che resta libero per :active e animazioni (motion.js,
   // che legge l'inclinazione per i fantasmi). La mano non scorre: se le carte non
-  // ci stanno in larghezza si sovrappongono quanto serve.
+  // ci stanno in larghezza si sovrappongono quanto serve, ma se dovessero coprirsi
+  // più di HAND_MIN_SHOWN prima si rimpiccioliscono (--hand-fit, fino a HAND_MIN_FIT),
+  // altrimenti di ognuna resterebbe visibile solo una striscia.
+  const HAND_MIN_SHOWN = 0.5, HAND_MIN_FIT = 0.75;
+  let handFit = 1;
   function fanHand(nodes = [...document.querySelectorAll('#hand .card')]) {
     const n = nodes.length;
     if (!n) return;
     const step = n > 1 ? Math.min(4, 14 / (n - 1)) : 0;  // apertura totale massima 14°
-    const cardW = nodes[0].offsetWidth;
     // al netto del padding di #hand (lo spazio per i badge del costo ai lati)
     const hand = $('hand'), hs = getComputedStyle(hand);
     const avail = hand.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
+    const fullW = nodes[0].offsetWidth / handFit;  // a grandezza piena
+    let fit = n > 1 ? avail / (fullW * (1 + (n - 1) * HAND_MIN_SHOWN)) : 1;
+    fit = Math.max(HAND_MIN_FIT, Math.min(1, fit));
+    if (fit !== handFit) {
+      handFit = fit;
+      hand.style.setProperty('--hand-fit', fit.toFixed(4));
+    }
+    const cardW = fullW * fit;
     let shown = cardW * 0.76;  // parte di ogni carta non coperta dalla successiva
     if (n > 1 && cardW + (n - 1) * shown > avail) shown = Math.max(4, (avail - cardW) / (n - 1));
     nodes.forEach((node, i) => {

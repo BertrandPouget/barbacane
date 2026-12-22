@@ -835,17 +835,35 @@ const Renderer = (() => {
   // separate da transform, che resta libero per hover e animazioni (motion.js,
   // che legge l'inclinazione per i fantasmi). Le carte si sovrappongono di più
   // se non ci stanno in larghezza: va ricalcolato quando cambia la loro misura.
+  // Se dovessero coprirsi più di HAND_MIN_SHOWN, prima si rimpiccioliscono
+  // (--hand-fit, fino a HAND_MIN_FIT): con le carte grandi dello schermo intero
+  // altrimenti di ognuna resterebbe visibile solo una striscia.
+  const HAND_MIN_SHOWN = 0.42, HAND_MIN_FIT = 0.8;
+  let _handFit = 1;
   function fanHand(nodes = Array.from(document.querySelectorAll('#hand-cards .card'))) {
     const n = nodes.length;
     if (!n) return;
     const step = n > 1 ? Math.min(4, 14 / (n - 1)) : 0;  // apertura totale massima 14°
-    const cardW = nodes[0].offsetWidth;
+    // Misure a grandezza piena, al netto del rimpicciolimento in corso
+    const fullW = nodes[0].offsetWidth / _handFit, fullH = nodes[0].offsetHeight / _handFit;
     // Al netto dei lati lasciati a Vite, Effetti e pulsanti (padding di #hand-cards)
     const hand = document.getElementById('hand-cards'), hs = getComputedStyle(hand);
+    const width = hand.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
     // Ruotate sul fondo, le carte ai lati sporgono in alto verso l'esterno: quel
     // tratto si toglie dallo spazio, altrimenti finiscono sotto #turn-controls
-    const swing = nodes[0].offsetHeight * Math.sin((n - 1) / 2 * step * Math.PI / 180);
-    const avail = hand.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight) - 2 * swing;
+    const sinSwing = Math.sin((n - 1) / 2 * step * Math.PI / 180);
+    const fitFor = f => width - 2 * fullH * f * sinSwing >= fullW * f * (1 + (n - 1) * HAND_MIN_SHOWN);
+    let fit = 1;
+    if (n > 1 && !fitFor(1)) {
+      fit = width / (fullW * (1 + (n - 1) * HAND_MIN_SHOWN) + 2 * fullH * sinSwing);
+      fit = Math.max(HAND_MIN_FIT, Math.min(1, fit));
+    }
+    if (fit !== _handFit) {
+      _handFit = fit;
+      hand.style.setProperty('--hand-fit', fit.toFixed(4));
+    }
+    const cardW = fullW * fit;
+    const avail = width - 2 * fullH * fit * sinSwing;
     let shown = cardW * 0.74;  // parte di ogni carta non coperta dalla successiva
     if (n > 1 && cardW + (n - 1) * shown > avail) shown = Math.max(cardW * 0.3, (avail - cardW) / (n - 1));
     nodes.forEach((node, i) => {
