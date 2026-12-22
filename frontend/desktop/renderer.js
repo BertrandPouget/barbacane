@@ -842,7 +842,10 @@ const Renderer = (() => {
     const cardW = nodes[0].offsetWidth;
     // Al netto dei lati lasciati a Vite, Effetti e pulsanti (padding di #hand-cards)
     const hand = document.getElementById('hand-cards'), hs = getComputedStyle(hand);
-    const avail = hand.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
+    // Ruotate sul fondo, le carte ai lati sporgono in alto verso l'esterno: quel
+    // tratto si toglie dallo spazio, altrimenti finiscono sotto #turn-controls
+    const swing = nodes[0].offsetHeight * Math.sin((n - 1) / 2 * step * Math.PI / 180);
+    const avail = hand.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight) - 2 * swing;
     let shown = cardW * 0.74;  // parte di ogni carta non coperta dalla successiva
     if (n > 1 && cardW + (n - 1) * shown > avail) shown = Math.max(cardW * 0.3, (avail - cardW) / (n - 1));
     nodes.forEach((node, i) => {

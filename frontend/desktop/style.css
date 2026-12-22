@@ -1630,9 +1630,10 @@ body.chronicle-open #card-detail-overlay { z-index: 330; }
 
 #my-bottom-area {
   /* Larghezza del pannello in basso a destra (#turn-controls); la mano lascia
-     libero ai due lati quanto il più largo tra lui e Vite + Effetti, così resta al centro */
+     libero ai due lati quanto il più largo tra lui (cornice compresa, che sporge
+     a sinistra) e Vite + Effetti, così resta al centro */
   --tc-w: 290px;
-  --hand-side: max(calc(var(--tc-w) + 20px), calc(2 * (var(--card-w-field) + 10px) + 6px));
+  --hand-side: max(calc(var(--tc-w) + 32px), calc(2 * (var(--card-w-field) + 10px) + 6px));
   display: flex;
   flex-direction: row;
   align-items: stretch;
