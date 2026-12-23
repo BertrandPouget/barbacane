@@ -7,8 +7,8 @@
  * facce, stesso muro, stesse gemme.
  *
  * TurnDial.play(turn, onDone): mostra l'avanzamento verso `turn` e poi chiama
- * onDone. Dal turno 11 in poi la spada resterebbe ferma su «10+»: non compare
- * e onDone parte subito.
+ * onDone. Dal turno 11 in poi la spada resta ferma su «10+» e si riaccende
+ * solo lo spicchio, come al primo turno sull'1.
  */
 const TurnDial = (() => {
   const N = 10;
@@ -175,27 +175,29 @@ const TurnDial = (() => {
 
   function play(turn, onDone) {
     const done = typeof onDone === 'function' ? onDone : () => {};
-    if (!turn || turn > N) { done(); return; }
+    if (!turn) { done(); return; }
     _ensure();
     timers.forEach(clearTimeout);
     timers = [];
-    const k = turn - 1;
+    const k = Math.min(turn, N) - 1;
+    const still = turn === 1 || turn > N;   // la spada non si muove: già sullo spicchio
     el.querySelectorAll('.td-light').forEach(p => p.classList.remove('on'));
     el.classList.remove('leaving');
-    // Al primo turno la spada è già sull'1: si accende solo lo spicchio
-    _aim(secAngle(k === 0 ? 0 : k - 1), false);
+    // Al primo turno (sull'1) e dopo il decimo (su «10+») la spada è già al
+    // suo posto: si accende solo lo spicchio
+    _aim(secAngle(still ? k : k - 1), false);
     el.hidden = false;
     void el.offsetWidth;   // riparte l'animazione di comparsa
     el.classList.add('shown');
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    if (k > 0) at(T_MOVE, () => _aim(secAngle(k), true));
+    if (!still) at(T_MOVE, () => _aim(secAngle(k), true));
     at(T_LIGHT, () => { const p = el.querySelector(`.td-light[data-k="${k}"]`); if (p) p.classList.add('on'); });
     at(T_OUT, () => el.classList.add('leaving'));
     at(DURATION, () => { el.hidden = true; el.classList.remove('shown', 'leaving'); done(); });
   }
 
   /** Durata dell'animazione per `turn` (0 se non compare). */
-  function duration(turn) { return turn && turn <= N ? DURATION : 0; }
+  function duration(turn) { return turn ? DURATION : 0; }
 
   return { play, duration };
 })();
