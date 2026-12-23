@@ -1658,29 +1658,23 @@ def evelyn_horde(state: GameState, player: Player, **kwargs) -> dict:
 
 @register_effect("polemarco_horde")
 def polemarco_horde(state: GameState, player: Player, warrior_iid: Optional[str] = None, **kwargs) -> dict:
-    """Questa carta (polemarco) ottiene +1 ATT per ogni Umano in campo."""
-    from engine.cards import get_card, WarriorCard
-
-    umani = sum(
-        1 for w in player.all_warriors()
-        if isinstance(get_card(w.base_card_id), WarriorCard)
-        and getattr(get_card(w.base_card_id), "species", None) == "umano"
-    )
+    """Questa carta (polemarco) ottiene +1 ATT per ogni Guerriero del giocatore in campo."""
+    guerrieri = len(player.all_warriors())
 
     w = _find_warrior(player, warrior_iid)
     if w:
-        _grant_horde_stats(player, w, att=umani)
+        _grant_horde_stats(player, w, att=guerrieri)
         state.recent_events.append({
             "type": "horde", "card": "polemarco",
             "player_id": player.id, "target": w.instance_id,
-            "att_bonus": umani, "umani_count": umani,
+            "att_bonus": guerrieri, "guerrieri_count": guerrieri,
         })
-        return {"target": w.instance_id, "att_bonus": umani, "umani_count": umani}
+        return {"target": w.instance_id, "att_bonus": guerrieri, "guerrieri_count": guerrieri}
     state.recent_events.append({
         "type": "horde", "card": "polemarco",
-        "player_id": player.id, "umani_count": umani,
+        "player_id": player.id, "guerrieri_count": guerrieri,
     })
-    return {"umani_count": umani}
+    return {"guerrieri_count": guerrieri}
 
 
 @register_effect("decimo_horde")

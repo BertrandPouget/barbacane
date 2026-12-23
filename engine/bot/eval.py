@@ -48,7 +48,7 @@ WARRIORS = sorted(c.id for c in CARD_REGISTRY.values() if isinstance(c, WarriorC
 SPECIES = sorted({c.species for c in CARD_REGISTRY.values() if isinstance(c, WarriorCard)})
 
 # Effetti Orda che cambiano le Caratteristiche del Guerriero scelto (ATT, GIT, DIF).
-# Polemarco dipende dal numero di Umani: calcolato in _horde_configs.
+# Polemarco dipende dal numero di Guerrieri: calcolato in _horde_configs.
 _STAT_EFFECTS = {"patrizio_horde": (0, 2, 0), "orfeo_horde": (1, 0, 1), "polemarco_horde": None}
 
 # --- Nomi delle caratteristiche (l'ordine conta solo dentro questo modulo:
@@ -724,7 +724,7 @@ class Ctx:
             # troppo): il migliore secondo il peso del modello, contando ~0,15
             # per ogni punto di Caratteristica guadagnato dal Guerriero scelto.
             flag_w = self.model.flag
-            umani = len(by_species.get("umano", ()))
+            guerrieri = len(units)
             for sp, idxs in by_species.items():
                 if len(idxs) < 3:
                     continue
@@ -735,13 +735,13 @@ class Ctx:
                         continue
                     v = flag_w[e]
                     if e in _STAT_EFFECTS:
-                        delta = _STAT_EFFECTS[e] or (umani, 0, 0)
+                        delta = _STAT_EFFECTS[e] or (guerrieri, 0, 0)
                         v += 0.15 * sum(delta) + 0.01 * (stats0[i][1] if e == "patrizio_horde" else stats0[i][0])
                     if pick is None or v > pick[0]:
                         pick = (v, e, i)
                 if pick is not None:  # None: nessun effetto attivabile (tutti col Trono)
                     _, e, i = pick
-                    delta = (_STAT_EFFECTS[e] or (umani, 0, 0)) if e in _STAT_EFFECTS else None
+                    delta = (_STAT_EFFECTS[e] or (guerrieri, 0, 0)) if e in _STAT_EFFECTS else None
                     # L'Orda impegna tre Guerrieri: quello scelto e i due più
                     # deboli. Gli altri della Specie restano liberi di andare
                     # dove servono (un quarto nella stessa zona non dà nulla).

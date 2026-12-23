@@ -444,7 +444,7 @@ def _tell_horde(state: GameState, ev: Dict[str, Any]) -> None:
     elif card == "orfeo" and ev.get("target"):
         text = f"{_c(ev['target'])} ottiene +1 ATT e +1 DIF."
     elif card == "polemarco":
-        text = f"+{ev.get('att_bonus', 0)} ATT ({_n(ev.get('umani_count', 0), 'Umano', 'Umani')} in campo)."
+        text = f"+{ev.get('att_bonus', 0)} ATT ({_n(ev.get('guerrieri_count', 0), 'Guerriero', 'Guerrieri')} in campo)."
     else:
         return  # l'attivazione dell'Orda è già raccontata dalla voce di log
     _add(state, "event", pid, f"Orda di {_c(card)}: {text}")

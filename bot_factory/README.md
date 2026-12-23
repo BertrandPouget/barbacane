@@ -238,11 +238,11 @@ I tre livelli di `PROFILES` (in `engine/bot/play.py`) usano gli stessi pesi e di
 
 Il rumore è casuale e si aggiunge a ogni valutazione: un livello basso sbaglia in punti diversi a ogni partita, non ripete sempre lo stesso errore. Il rumore sceglie solo fra le mosse che fanno salire il valore dello stato, quindi nemmeno il Facile chiude il turno quando ha qualcosa di utile da fare.
 
-Percentuale di vittorie di ogni livello contro quello sotto, con i pesi attuali (660 partite a 2 giocatori):
+Percentuale di vittorie di ogni livello contro quello sotto, con i pesi attuali (330 partite a 2 giocatori):
 
 ```
-Difficile contro Normale   ██████████████░░░░░░  69%
-Normale   contro Facile    ██████████████████░░  89%
+Difficile contro Normale   ██████████████░░░░░░  68%
+Normale   contro Facile    ██████████████████░░  92%
 Facile    contro random    ██████████████░░░░░░  70%
 ```
 
@@ -254,13 +254,14 @@ Tempi, misurati su un solo processo: il Difficile impiega in media 51 ms a turno
 
 ## Cosa abbiamo imparato
 
-Le misure di questa sezione vengono dai giri di addestramento passati e non sono riproducibili con i pesi attuali.
+Le misure di questa sezione vengono dai giri di addestramento passati e, tranne l'ultima, non sono riproducibili con i pesi attuali.
 
 - **Un modello che prevede meglio non per forza gioca meglio.** La rete aveva una log-loss di controllo più bassa del lineare (0,45 contro 0,49 sullo stesso insieme), ma appena messa al suo posto perdeva: 35% di vittorie. Il motivo è che la ricerca sfrutta gli errori del modello: gli presenta stati diversi da quelli visti in addestramento, dove le sue stime sono meno affidabili, e sceglie proprio quelli che sopravvaluta. Si corregge con uno o due giri di self-play giocati con il modello nuovo (on-policy), così che impari anche dagli stati in cui lui stesso porta la partita: dopo, la rete batteva il lineare 62 a 38. È successo a ogni cambio di modello o di caratteristiche. Anche reti più grandi (48 e 64 neuroni) prevedevano meglio di quella da 32 ma non giocavano meglio.
 - **Il controllo va fatto su partite intere.** Gli stati di una stessa partita si somigliano e hanno tutti lo stesso esito. Estraendo gli stati di controllo uno per uno, la rete imparava a memoria le partite e la log-loss di controllo scendeva lo stesso: 0,41 dichiarata, ma 0,45 su partite mai viste. Con gli stessi dati, il controllo su partite intere e una L2 più forte hanno portato i nuovi pesi dal 46% al 61% di vittorie contro quelli di partenza. Le altre log-loss citate in questa sezione sono state misurate col vecchio metodo.
 - **Il self-play puro ristagna.** Il Bot migliorava contro sé stesso ma restava intorno al 60% contro il vecchio Difficile. Il salto al 70% è arrivato introducendo insieme avversari più vari (stili, versioni precedenti, meno rumore) e le caratteristiche per carta e per Specie, che permettono al modello di vedere, per esempio, che due Elfi sono a un passo da un'Orda o che una Recluta aspetta il suo Eroe. I giri successivi, senza altri cambiamenti, non hanno aggiunto nulla (49–54% contro il giro precedente).
 - **Le etichette sono rumorose.** Ogni stato riceve come etichetta l'esito finale della partita (un ritorno Monte Carlo), che dipende anche da tutto ciò che succede dopo. Bastano comunque, perché le partite sono corte: a 2 giocatori durano in media una decina di turni a testa.
-- **L'ultimo riaddestramento** (dopo le modifiche a Giulio, Arena e Vitalflusso, e con il controllo su partite intere) ha prodotto pesi che battono i precedenti 417 a 243 a 2 giocatori e vincono il 57% delle partite da soli contro tre a 4 giocatori. Un giro in più non ha aggiunto nulla (48%).
+- **Il riaddestramento dopo Giulio, Arena e Vitalflusso**, il primo con il controllo su partite intere, ha prodotto pesi che battono i precedenti 417 a 243 a 2 giocatori e vincono il 57% delle partite da soli contro tre a 4 giocatori. Un giro in più non ha aggiunto nulla (48%).
+- **Dopo un cambio di carta i pesi nuovi partono indietro.** Quando l'Orda di Polemarco è passata da «per ogni tuo Umano» a «per ogni tuo Guerriero», si è ripartiti dai pesi attuali con tre giri da 4000 partite. Il secondo giro (il primo on-policy) perdeva ancora contro i pesi di partenza (46%), che con l'aritmetica di `eval.py` già aggiornata giocavano bene anche la regola nuova; solo il terzo, addestrato su tutti e tre i giri, è arrivato alla pari (52%) ed è stato adottato. Con quei pesi l'Orda di Polemarco, prima quasi mai attivata (1% delle partite a 4 giocatori), si attiva nel 33% e chi la usa vince quanto chi usa le altre Orde: un controllo che conviene ripetere ogni volta che si rinforza una carta.
 
 **Limiti noti:** le misure sono tutte Bot contro Bot, nessuna contro giocatori umani. A 3–4 giocatori il valore è calcolato dal punto di vista di un solo giocatore e non tiene conto delle coalizioni. In partite di soli Difficili a 4 giocatori alcune non finiscono entro il limite di 240 turni (7 su 110 con i pesi attuali), perché i Bot si murano a vicenda; con un umano al tavolo non è stato misurato.
 
