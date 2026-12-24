@@ -1,0 +1,123 @@
+{
+  "rules": {
+    "size": 40,
+    "max_species": 2,
+    "min_recruits": 10,
+    "max_spells": 18,
+    "max_buildings": 24,
+    "min_mages_for_spells": 6,
+    "start_walls": {
+      "first": 1,
+      "others": 3
+    },
+    "late_mana": {
+      "bonus": 1,
+      "from_turn": 3,
+      "to_turn": 6
+    },
+    "max_copies": {
+      "recluta": 4,
+      "comune": 3,
+      "non_comune": 2,
+      "rara": 2
+    }
+  },
+  "themes": [
+    {
+      "id": "elfi",
+      "name": "Pioggia di Frecce",
+      "species": [
+        "elfo"
+      ],
+      "school": null,
+      "motto": "Colpire da dove non possono risponderti.",
+      "plan": "Guerrieri veloci e tanta Gittata: supera i Fossati, attacca presto e non dare tempo di costruire.",
+      "cards": {
+        "patrizio": 4, "giulio": 4, "decimo": 3, "san_patrizio": 2, "giulio_ii": 2, "pio_decimo": 1,
+        "ariete": 1, "catapulta": 1, "fossato": 1, "biblioteca": 3, "saracinesca": 3, "estrattore": 3,
+        "fucina": 3, "granaio": 3, "scrigno": 2, "arena": 3, "sorgiva": 1
+      }
+    },
+    {
+      "id": "nani",
+      "name": "Cantiere Perpetuo",
+      "species": [
+        "nano",
+        "umano"
+      ],
+      "school": null,
+      "motto": "Prima le fondamenta, poi le ossa altrui.",
+      "plan": "I Nani costruiscono a meno e senza Azioni, gli Umani tengono il fronte finché il Villaggio non è pronto.",
+      "cards": {
+        "reinhold": 4, "joseph": 4, "faust": 2, "orfeo": 4, "von_reinhold": 2, "kaiser_joseph": 2,
+        "doktor_faustus": 1, "orfeus": 2, "estrattore": 2, "scrigno": 1, "fucina": 1, "saracinesca": 3,
+        "ariete": 3, "catapulta": 3, "fossato": 3, "trono": 3
+      }
+    },
+    {
+      "id": "umani",
+      "name": "Legione",
+      "species": [
+        "umano"
+      ],
+      "school": null,
+      "motto": "Uno scudo da solo è un piatto.",
+      "plan": "Le Caratteristiche più alte del gioco: raduna l'Orda, tienila unita con Cardo e Decumano e sfonda.",
+      "cards": {
+        "orfeo": 4, "polemarco": 4, "eracle": 4, "orfeus": 2, "polemarcos": 2, "eracles": 2,
+        "ariete": 3, "saracinesca": 3, "trono": 3, "cardo": 3, "decumano": 3, "arena": 3,
+        "estrattore": 1, "catapulta": 3
+      }
+    },
+    {
+      "id": "anatemi",
+      "name": "Rogo",
+      "species": [
+        "maga",
+        "elfo"
+      ],
+      "school": "anatema",
+      "motto": "Le mura bruciano come tutto il resto.",
+      "plan": "Gli Anatemi sgretolano i Muri e tolgono i Guerrieri, gli Elfi passano dalla breccia.",
+      "cards": {
+        "araminta": 4, "evelyn": 2, "madeleine": 2, "patrizio": 3, "giulio": 2, "the_pyric": 2,
+        "san_patrizio": 2, "ardolancio": 3, "guerremoto": 2, "equipotenza": 3, "cuordipietra": 2, "malcomune": 1,
+        "incendifesa": 2, "cambiamente": 2, "ariete": 2, "obelisco": 2, "catapulta": 2, "biblioteca": 2
+      }
+    },
+    {
+      "id": "sortilegi",
+      "name": "Acque Vive",
+      "species": [
+        "maga",
+        "umano"
+      ],
+      "school": "sortilegio",
+      "motto": "Chi ha pazienza ha anche una Vita in più.",
+      "plan": "Sorgiva e Vitalflusso aggiungono Vite, gli altri Sortilegi spostano i Muri dove servono.",
+      "cards": {
+        "evelyn": 4, "araminta": 2, "madeleine": 2, "orfeo": 3, "eracle": 1, "the_briny": 2,
+        "orfeus": 2, "vitalflusso": 2, "arrampicarta": 3, "bastioncontrario": 2, "telecinesi": 2, "regicidio": 1,
+        "velocemento": 1, "sorgiva": 2, "obelisco": 1, "saracinesca": 3, "ariete": 3, "catapulta": 3,
+        "biblioteca": 1
+      }
+    },
+    {
+      "id": "incantesimi",
+      "name": "Mille Mani",
+      "species": [
+        "maga",
+        "elfo"
+      ],
+      "school": "incantesimo",
+      "motto": "Una carta tira l'altra.",
+      "plan": "Incantesimi che non costano Azioni, pescate e Mana extra: ogni turno fai più mosse degli altri.",
+      "cards": {
+        "madeleine": 4, "evelyn": 2, "araminta": 1, "patrizio": 3, "decimo": 2, "the_nemoral": 2,
+        "san_patrizio": 2, "pio_decimo": 1, "agilpesca": 3, "magiscudo": 1, "investimento": 2, "cercapersone": 2,
+        "plasmarmo": 1, "divinazione": 1, "ariete": 3, "catapulta": 2, "saracinesca": 3, "estrattore": 2,
+        "fucina": 1, "scrigno": 1, "biblioteca": 1
+      }
+    }
+  ]
+}

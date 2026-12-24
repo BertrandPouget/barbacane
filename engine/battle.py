@@ -276,7 +276,8 @@ def release_player_cards(state: GameState, player: Player) -> None:
         cards += [wall.instance_id for wall in bastion.walls]
     cards += [b.instance_id for b in player.field.village.buildings]
     # Il Trono sta sia nel Villaggio sia tra le carte assegnate al Guerriero
-    state.discard_pile.extend(dict.fromkeys(cards))
+    for iid in dict.fromkeys(cards):
+        state.discard(iid)
 
     player.hand = []
     player.life_cards = []
@@ -293,7 +294,7 @@ def release_player_cards(state: GameState, player: Player) -> None:
     player.pending_velocemento_prodigy = False
 
     if state.pending_search and state.pending_search.get("player_id") == player.id:
-        random.shuffle(state.deck)
+        random.shuffle(state.deck_of(player.id))
         state.pending_search = None
     state.pending_interactions = [
         i for i in state.pending_interactions if i.get("player_id") != player.id
@@ -337,13 +338,13 @@ def apply_damage_to_bastion(
     # Rimuovi i muri distrutti
     for wall in walls_to_destroy:
         bastion.walls.remove(wall)
-        state.discard_pile.append(wall.instance_id)
+        state.discard(wall.instance_id)
         walls_destroyed += 1
 
     # Se rimangono danni dopo aver esaurito i muri → perde 1 Vita (scarta la prima carta-vita)
     if remaining > 0 and defender.life_cards:
         lost_card = defender.life_cards.pop(0)
-        state.discard_pile.append(lost_card)
+        state.discard(lost_card)
         life_lost = 1
         # Ultima Vita: eliminato, le sue carte tornano
         # in gioco. In Battaglia succede prima dell'Orda di Eracle, che così non
@@ -404,7 +405,7 @@ def resolve_battle(
             chosen = random.sample(target_bastion.walls, n)
             for wall in chosen:
                 target_bastion.walls.remove(wall)
-                state.discard_pile.append(wall.instance_id)
+                state.discard(wall.instance_id)
             walls_discarded_guerremoto = n
 
     # Danni

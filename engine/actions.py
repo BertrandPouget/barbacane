@@ -281,8 +281,7 @@ def _apply_spell_post_effects(
         None,
     )
     if araminta_eff:
-        if instance_id in state.discard_pile:
-            state.discard_pile.remove(instance_id)
+        state.undiscard(instance_id)
         player.hand.append(instance_id)
         result["returned_to_hand"] = True
 
@@ -293,8 +292,7 @@ def _apply_spell_post_effects(
                 threshold = 4 if b_inst.completed else 5
                 returned = roll >= threshold
                 if returned:
-                    if instance_id in state.discard_pile:
-                        state.discard_pile.remove(instance_id)
+                    state.undiscard(instance_id)
                     player.hand.append(instance_id)
                     result["returned_to_hand"] = True
                 _die_event(state, "obelisco", player.id, roll,
@@ -499,7 +497,7 @@ def play_spell(
         _target_p = state.get_player(_target_pid)
         _already_immune = _target_p and any(e.get("type") == "spell_immune" for e in _target_p.active_effects)
         if _target_p and _target_p.is_alive and not _already_immune and _can_counter_magiscudo(_target_p):
-            state.discard_pile.append(instance_id)
+            state.discard(instance_id)
             state.pending_interactions.insert(0, {
                 "type": "magiscudo_counter",
                 "player_id": _target_p.id,
@@ -519,7 +517,7 @@ def play_spell(
     result = apply_effect(card.effect_id, state, player, prodigy=prodigy, **kwargs)
 
     # Scarta la Magia
-    state.discard_pile.append(instance_id)
+    state.discard(instance_id)
 
     _apply_spell_post_effects(state, player, card.cost, school, base_id, instance_id, result)
 
@@ -1219,7 +1217,7 @@ def eracle_destroy(
 
     _unassign_building(target, b)
     target.field.village.buildings.remove(b)
-    state.discard_pile.append(b.instance_id)
+    state.discard(b.instance_id)
     eracle_eff.pop("pending_defender", None)
 
     state.add_log(player_id, "eracle_destroy",

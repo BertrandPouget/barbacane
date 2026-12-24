@@ -20,11 +20,12 @@ def resolve_search(state, player_id: str, chosen_iid: Optional[str]) -> dict:
         raise ActionError("Non è la tua ricerca.")
     if not chosen_iid:
         import random as _random
-        _random.shuffle(state.deck)
+        _random.shuffle(state.deck_of(player_id))
         state.pending_search = None
         return {"cancelled": True}
 
-    if chosen_iid not in state.deck:
+    deck = state.deck_of(player_id)
+    if chosen_iid not in deck:
         raise ActionError("La carta scelta non è nel mazzo.")
 
     from engine.deck import get_base_card_id
@@ -45,8 +46,8 @@ def resolve_search(state, player_id: str, chosen_iid: Optional[str]) -> dict:
             raise ActionError("La carta scelta non soddisfa la condizione di ricerca.")
 
     import random as _random
-    state.deck.remove(chosen_iid)
-    _random.shuffle(state.deck)
+    deck.remove(chosen_iid)
+    _random.shuffle(deck)
 
     player = state.get_player(player_id)
     context = ps["context"]
@@ -94,7 +95,7 @@ def resolve_biblioteca(state, player_id: str, params: dict) -> dict:
         if discard_iid not in player.hand:
             raise ActionError("La carta scelta non è in mano.")
         player.hand.remove(discard_iid)
-        state.discard_pile.append(discard_iid)
+        state.discard(discard_iid)
         state.add_log(player_id, "biblioteca_discard", card=discard_iid)
         result["discarded"] = discard_iid
 
@@ -139,7 +140,7 @@ def resolve_agilpesca(state, player_id: str, params: dict) -> dict:
         raise ActionError("La carta scelta non è in mano.")
 
     player.hand.remove(discard_iid)
-    state.discard_pile.append(discard_iid)
+    state.discard(discard_iid)
     state.add_log(player_id, "agilpesca_discard", card=discard_iid)
     state.pending_interactions.pop(0)
     return {"discarded": discard_iid}
@@ -223,7 +224,7 @@ def resolve_magiscudo_counter(state, player_id: str, params: dict) -> dict:
         if not magiscudo_iid:
             raise ActionError("Non hai Magiscudo in mano.")
         defender.hand.remove(magiscudo_iid)
-        state.discard_pile.append(magiscudo_iid)
+        state.discard(magiscudo_iid)
         apply_effect("magiscudo_effect", state, defender, prodigy=True)
         state.recent_events.append({
             "type": "magiscudo_blocked",

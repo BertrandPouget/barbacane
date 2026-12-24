@@ -160,6 +160,9 @@ class Player(BaseModel):
     ethereal_complete: Optional[str] = None  # instance_id costruzione completabile gratis senza azione (Velocemento prodigio)
     pending_velocemento_buildings: List[str] = Field(default_factory=list)  # iids Costruzioni tra cui scegliere dopo Velocemento
     pending_velocemento_prodigy: bool = False  # se True, resolve_velocemento imposterà anche ethereal_complete
+    # Solo con i mazzi personali (GameState.personal_decks): mazzo e scarti propri
+    deck: List[str] = Field(default_factory=list)
+    discard_pile: List[str] = Field(default_factory=list)
 
     @computed_field
     @property
@@ -427,6 +430,11 @@ class ActionLog(BaseModel):
 # Stato di Gioco
 # ---------------------------------------------------------------------------
 
+# Mazzi personali: il numero di copia di un instance id dice di chi è la carta
+# ("patrizio_1002" è del giocatore al posto 1), così torna sempre nei suoi scarti.
+OWNER_SPAN = 1000
+
+
 class GameState(BaseModel):
     game_id: str
     turn: int = 1
@@ -434,8 +442,15 @@ class GameState(BaseModel):
     first_player_index: int = 0
     phase: str = "action"  # action | schieramento | battaglia | end
     players: List[Player]
+    # Mazzo e scarti comuni. Si passa sempre da deck_of / discards_of / discard,
+    # che con i mazzi personali usano invece quelli dei giocatori.
     deck: List[str] = Field(default_factory=list)     # instance_ids nel mazzo
     discard_pile: List[str] = Field(default_factory=list)
+    personal_decks: bool = False
+    # Mazzi personali: player_id -> {"name", "cards": {base_card_id: copie}} (per la rivincita)
+    deck_lists: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
+    # Partita della campagna: {"profile_id", "stage_id", "reward"} (engine/campaign.py)
+    campaign: Optional[Dict[str, Any]] = None
     log: List[ActionLog] = Field(default_factory=list)
     winner_id: Optional[str] = None
     battle_done_this_turn: bool = False
@@ -447,7 +462,7 @@ class GameState(BaseModel):
     tutorial: Optional[Dict[str, Any]] = None  # {"tutorial_id": str, "step_index": int, "completed": bool}
     bot_player_ids: List[str] = Field(default_factory=list)  # giocatori controllati dai Bot (partita di pratica)
     bot_difficulty: str = "normal"  # "easy" | "normal" | "hard", uguale per tutti i Bot
-    mode: Optional[str] = None  # "lobby" | "practice" | "tutorial" (None: partite salvate prima del campo)
+    mode: Optional[str] = None  # "lobby" | "practice" | "campaign" | "tutorial" (None: partite salvate prima del campo)
 
     # Cronaca della partita (engine/chronicle.py): frasi già pronte per i client,
     # costruite da `log` e `recent_events`. `chronicle_cursor` è la prima voce di
@@ -480,6 +495,34 @@ class GameState(BaseModel):
 
     def alive_players(self) -> List[Player]:
         return [p for p in self.players if p.is_alive]
+
+    # ----- mazzo e scarti: comuni o personali -----
+
+    def deck_of(self, player_id: str) -> List[str]:
+        """Il mazzo da cui pesca il giocatore (la lista vera: si può modificare)."""
+        return self.get_player(player_id).deck if self.personal_decks else self.deck
+
+    def discards_of(self, player_id: str) -> List[str]:
+        """Gli scarti che il giocatore rimescola quando finisce il mazzo."""
+        return self.get_player(player_id).discard_pile if self.personal_decks else self.discard_pile
+
+    def _pile_for(self, instance_id: str) -> List[str]:
+        if not self.personal_decks:
+            return self.discard_pile
+        return self.players[int(instance_id.rsplit("_", 1)[1]) // OWNER_SPAN].discard_pile
+
+    def discard(self, instance_id: str) -> None:
+        """Mette la carta negli scarti: quelli comuni o quelli del suo
+        proprietario, chiunque la controllasse."""
+        self._pile_for(instance_id).append(instance_id)
+
+    def undiscard(self, instance_id: str) -> bool:
+        """Riprende dagli scarti una carta appena scartata (False se non c'è)."""
+        pile = self._pile_for(instance_id)
+        if instance_id not in pile:
+            return False
+        pile.remove(instance_id)
+        return True
 
     def mana_for_turn(self, turn: int) -> int:
         """Mana assegnato al giocatore in base al numero di turno."""

@@ -24,7 +24,8 @@ from engine.models import (
     BuildingInstance,
 )
 from engine.cards import CARD_REGISTRY, get_card, WarriorCard, SpellCard, BuildingCard
-from engine.deck import build_deck, draw_cards, get_base_card_id
+from engine.deck import build_deck, build_personal_deck, draw_cards, get_base_card_id, make_wall_instance
+from engine.deckbuilding import RULES
 from engine.effects import apply_effect
 from engine.battle import (
     resolve_battle, get_valid_attack_targets, battle_building_bonus, fossato_block_message, release_player_cards,
@@ -55,7 +56,8 @@ from engine import chronicle
 # ---------------------------------------------------------------------------
 
 def create_game(player_names: List[str], game_id: Optional[str] = None,
-                player_ids: Optional[List[str]] = None) -> GameState:
+                player_ids: Optional[List[str]] = None,
+                decks: Optional[List[Dict[str, Any]]] = None) -> GameState:
     """
     Crea e inizializza una nuova partita.
     - Mescola il mazzo
@@ -63,6 +65,8 @@ def create_game(player_names: List[str], game_id: Optional[str] = None,
     - Sceglie casualmente il primo giocatore
     `player_ids` (opzionale) fissa gli id dei giocatori prima della distribuzione,
     così il log delle pescate iniziali usa gli id definitivi (es. quelli della lobby).
+    `decks` (opzionale): un mazzo personale per giocatore, nell'ordine dei posti:
+    {"name", "cards": {base_card_id: copie}} (regole in engine/deckbuilding.py).
     """
     if not 2 <= len(player_names) <= 4:
         raise ValueError("Barbacane richiede da 2 a 4 giocatori.")
@@ -70,6 +74,8 @@ def create_game(player_names: List[str], game_id: Optional[str] = None,
         player_ids = [f"player_{i+1}" for i in range(len(player_names))]
     if len(player_ids) != len(player_names):
         raise ValueError("player_ids e player_names devono avere la stessa lunghezza.")
+    if decks is not None and len(decks) != len(player_names):
+        raise ValueError("Serve un mazzo per ogni giocatore.")
 
     if game_id is None:
         game_id = str(uuid.uuid4())[:8]
@@ -85,7 +91,12 @@ def create_game(player_names: List[str], game_id: Optional[str] = None,
         for i, name in enumerate(player_names)
     ]
 
-    deck = build_deck()
+    deck: List[str] = []
+    if decks is None:
+        deck = build_deck()
+    else:
+        for seat, player in enumerate(players):
+            player.deck = build_personal_deck(seat, decks[seat]["cards"])
     first_player = random.randint(0, len(players) - 1)
 
     state = GameState(
@@ -97,21 +108,35 @@ def create_game(player_names: List[str], game_id: Optional[str] = None,
         players=players,
         deck=deck,
         battles_remaining=1,
+        personal_decks=decks is not None,
+        deck_lists={p.id: d for p, d in zip(players, decks or [])},
     )
 
     # Distribuisce 3 carte-vita a ogni giocatore (pescate dal mazzo)
     for player in players:
         for _ in range(3):
-            if state.deck:
-                player.life_cards.append(state.deck.pop(0))
+            if state.deck_of(player.id):
+                player.life_cards.append(state.deck_of(player.id).pop(0))
 
     # Distribuisce 6 carte in mano a ogni giocatore
     # Se un giocatore si chiama "Test", le prime carte pescate sono quelle di test_cards.json
     _test_cards = _load_test_card_ids()
     for player in players:
         if player.name in ("Test", "Test2") and _test_cards:
-            _move_to_front(state.deck, _test_cards)
+            _move_to_front(state.deck_of(player.id), _test_cards)
         draw_cards(state, player.id, 6)
+
+    # Con i mazzi personali le partite sono più rapide e chi comincia avrebbe un
+    # vantaggio netto: ognuno parte con dei Muri presi dal proprio mazzo, di più
+    # chi non comincia, che nei primi turni riceve anche un Mana in più
+    # (_late_start_mana; misure con bot_factory/decks.py).
+    if decks is not None:
+        walls = RULES["start_walls"]
+        for i, player in enumerate(players):
+            for bastion in (player.field.bastion_left, player.field.bastion_right):
+                for _ in range(walls["first" if i == first_player else "others"]):
+                    if player.deck:
+                        bastion.walls.append(make_wall_instance(player.deck.pop(0)))
 
     # Assegna il Mana iniziale al primo giocatore
     _begin_turn(state)
@@ -172,6 +197,15 @@ def create_practice_game(player_name: str, difficulty: str = "normal", game_id: 
 # Inizio/Fine turno
 # ---------------------------------------------------------------------------
 
+def _late_start_mana(state: GameState) -> int:
+    """Mazzi personali: Mana in più, nei primi turni, a chi non ha cominciato."""
+    rule = RULES["late_mana"]
+    if (state.personal_decks and state.current_player_index != state.first_player_index
+            and rule["from_turn"] <= state.turn <= rule["to_turn"]):
+        return rule["bonus"]
+    return 0
+
+
 def _begin_turn(state: GameState) -> None:
     """
     Inizia il turno del giocatore corrente:
@@ -207,6 +241,8 @@ def _begin_turn(state: GameState) -> None:
         mana = 0
         player.skip_mana_next_turn = False
         state.add_log(player.id, "skip_mana")
+    else:
+        mana += _late_start_mana(state)
     player.mana_remaining = mana
     state.add_log(player.id, "receive_mana", amount=mana)
 
@@ -659,6 +695,10 @@ def public_state(state: GameState, viewer_player_id: Optional[str] = None) -> di
             "ethereal_card": p.ethereal_card if p.id == viewer_player_id else None,
             "ethereal_complete": p.ethereal_complete if p.id == viewer_player_id else None,
             "pending_velocemento_buildings": p.pending_velocemento_buildings if p.id == viewer_player_id else [],
+            # Mazzi personali: quante carte restano a ognuno, e il nome del mazzo
+            "deck_count": len(p.deck) if state.personal_decks else None,
+            "discard_count": len(p.discard_pile) if state.personal_decks else None,
+            "deck_name": state.deck_lists.get(p.id, {}).get("name"),
             "hand_count": len(p.hand),
             "hand": p.hand if p.id == viewer_player_id else None,
             # Magie in mano che ora attiverebbero il Prodigio (stella piena sulla minicarta)
@@ -704,9 +744,10 @@ def public_state(state: GameState, viewer_player_id: Optional[str] = None) -> di
         }
         players_view.append(p_view)
 
+    viewer = state.get_player(viewer_player_id) if viewer_player_id else None
     ps = state.pending_search
     search_deck = (
-        _search_deck_view(state, ps["condition"])
+        _search_deck_view(state.deck_of(viewer_player_id), ps["condition"])
         if ps and ps.get("player_id") == viewer_player_id
         else None
     )
@@ -717,8 +758,9 @@ def public_state(state: GameState, viewer_player_id: Optional[str] = None) -> di
         "current_player_id": state.current_player.id,
         "phase": state.phase,
         "players": players_view,
-        "deck_count": len(state.deck),
-        "discard_count": len(state.discard_pile),
+        "deck_count": len(state.deck_of(viewer.id)) if viewer else len(state.deck),
+        "discard_count": len(state.discards_of(viewer.id)) if viewer else len(state.discard_pile),
+        "personal_decks": state.personal_decks,
         "winner_id": state.winner_id,
         "battles_remaining": state.battles_remaining,
         "recent_events": list(state.recent_events),
@@ -770,7 +812,7 @@ def _move_to_front(deck: list, base_card_ids: list) -> None:
                 break
 
 
-def _search_deck_view(state: GameState, condition: dict) -> list:
+def _search_deck_view(deck: List[str], condition: dict) -> list:
     """Ritorna le carte del mazzo con flag 'matches', ordinate: matching prima."""
     from engine.deck import get_base_card_id
     from engine.cards import CARD_REGISTRY, WarriorCard
@@ -778,7 +820,7 @@ def _search_deck_view(state: GameState, condition: dict) -> list:
     ctype = condition.get("type")
     cvalue = condition.get("value")
     result = []
-    for iid in state.deck:
+    for iid in deck:
         base_id = get_base_card_id(iid)
         card = CARD_REGISTRY.get(base_id)
         if card is None:

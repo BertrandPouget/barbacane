@@ -1,6 +1,7 @@
 """
-Gestione del mazzo condiviso:
-- Generazione delle 200 istanze a partire da cards.json
+Gestione dei mazzi:
+- Generazione delle 200 istanze del mazzo comune a partire da cards.json
+- Mazzi personali (un mazzo per giocatore, regole in engine/deckbuilding.py)
 - Shuffle
 - Pesca (con riciclo degli scarti se il mazzo finisce)
 """
@@ -12,6 +13,7 @@ from typing import Dict, List, Optional
 from engine.cards import CARD_REGISTRY, CardDef
 from engine.models import (
     GameState,
+    OWNER_SPAN,
     WarriorInstance,
     BuildingInstance,
     WallInstance,
@@ -62,6 +64,18 @@ def build_deck() -> List[str]:
     return deck
 
 
+def build_personal_deck(seat: int, cards: Dict[str, int]) -> List[str]:
+    """
+    Mazzo personale, mescolato, del giocatore al posto `seat` (indice in
+    state.players). `cards`: copie per base_card_id. I numeri di copia sono
+    diversi per ogni posto: dicono di chi è la carta (GameState.discard).
+    """
+    deck = [f"{base_id}_{seat * OWNER_SPAN + i}"
+            for base_id, copies in cards.items() for i in range(1, copies + 1)]
+    random.shuffle(deck)
+    return deck
+
+
 def draw_cards(state: GameState, player_id: str, count: int) -> List[str]:
     """
     Pesca `count` carte dal mazzo per il giocatore `player_id`.
@@ -72,17 +86,18 @@ def draw_cards(state: GameState, player_id: str, count: int) -> List[str]:
     if player is None:
         raise ValueError(f"Giocatore non trovato: {player_id}")
 
+    deck, discards = state.deck_of(player_id), state.discards_of(player_id)
     drawn: List[str] = []
     for _ in range(count):
-        if not state.deck:
-            if not state.discard_pile:
+        if not deck:
+            if not discards:
                 break  # nessuna carta disponibile
             # Ricicla il mazzo
-            state.deck = list(state.discard_pile)
-            state.discard_pile.clear()
-            random.shuffle(state.deck)
+            deck.extend(discards)
+            discards.clear()
+            random.shuffle(deck)
 
-        card_id = state.deck.pop(0)
+        card_id = deck.pop(0)
         drawn.append(card_id)
         player.hand.append(card_id)
 

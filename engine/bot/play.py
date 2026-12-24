@@ -223,7 +223,7 @@ def _pending_owner(state: GameState) -> Optional[str]:
 # Copie di simulazione
 # ---------------------------------------------------------------------------
 
-_SIM_SKIP = ("chronicle", "recent_events", "match_stats", "eliminations")
+_SIM_SKIP = ("chronicle", "recent_events", "match_stats", "eliminations", "deck_lists")
 
 
 _ATOMS = (str, int, bool, float, type(None), tuple)
@@ -284,9 +284,18 @@ def _sim_copy(state: GameState) -> GameState:
 
 def _determinize(state: GameState, me_idx: int) -> GameState:
     """Copia in cui le carte che il Bot non vede (mazzo e mani avversarie)
-    sono rimescolate tra loro: la ricerca non può sbirciare."""
+    sono rimescolate tra loro: la ricerca non può sbirciare. Con i mazzi
+    personali ogni mano si rimescola nel proprio mazzo."""
     sim = _sim_copy(state)
     others = [p for i, p in enumerate(sim.players) if i != me_idx]
+    if sim.personal_decks:
+        random.shuffle(sim.players[me_idx].deck)
+        for p in others:
+            pool = p.deck + p.hand
+            random.shuffle(pool)
+            n = len(p.hand)
+            p.hand, p.deck = pool[:n], pool[n:]
+        return sim
     pool = list(sim.deck)
     for p in others:
         pool += p.hand
@@ -555,7 +564,8 @@ def _spell_options(state: GameState, me_idx: int, card: SpellCard, prodigy: bool
         hit = any(b.completed and b.base_card_id in kinds for o in open_opps for b in o.field.village.buildings)
         return [{}] if hit else []
     if eff == "cercapersone_effect":
-        has = any(getattr(CARD_REGISTRY[get_base_card_id(i)], "subtype", None) == "recruit" for i in state.deck)
+        has = any(getattr(CARD_REGISTRY[get_base_card_id(i)], "subtype", None) == "recruit"
+                  for i in state.deck_of(me.id))
         return [{}] if has else []
     if eff in ("vitalflusso_effect", "agilpesca_effect", "investimento_effect",
                "divinazione_effect", "velocemento_effect"):
@@ -888,10 +898,10 @@ def _pick_search(state: GameState, player: Player) -> Optional[str]:
     ps = state.pending_search
     cond = ps["condition"]
     if cond.get("type") == "base_card_id":
-        return next((i for i in state.deck if get_base_card_id(i) == cond.get("value")), None)
+        return next((i for i in state.deck_of(player.id) if get_base_card_id(i) == cond.get("value")), None)
 
     recruits = {}
-    for iid in state.deck:
+    for iid in state.deck_of(player.id):
         base = get_base_card_id(iid)
         card = CARD_REGISTRY[base]
         if isinstance(card, WarriorCard) and card.subtype == cond.get("value"):

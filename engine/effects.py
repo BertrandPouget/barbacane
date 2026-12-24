@@ -76,13 +76,13 @@ def _add_walls_to_bastion(state: GameState, player: Player, side: str, count: in
     bastion = player.field.bastion_left if side == "left" else player.field.bastion_right
     added = 0
     for _ in range(count):
-        if state.deck:
-            iid = state.deck.pop(0)
+        if state.deck_of(player.id):
+            iid = state.deck_of(player.id).pop(0)
             wall = make_wall_instance(iid, durability=durability)
             bastion.walls.append(wall)
             added += 1
-        elif state.discard_pile:
-            iid = state.discard_pile.pop(0)
+        elif state.discards_of(player.id):
+            iid = state.discards_of(player.id).pop(0)
             wall = make_wall_instance(iid, durability=durability)
             bastion.walls.append(wall)
             added += 1
@@ -129,7 +129,7 @@ def _discard_warrior_from_player(state: GameState, player: Player, warrior_iid: 
                     _recruit_returns(player, w, region)
                 else:
                     _discard_assigned_cards(state, player, w.assigned_cards)
-                state.discard_pile.append(w.instance_id)
+                state.discard(w.instance_id)
                 return True
     return False
 
@@ -178,7 +178,7 @@ def _discard_assigned_cards(state: GameState, player: Player, assigned_cards: Li
             if b_inst.base_card_id == "trono":
                 player.release_trono(b_inst.assigned_warrior, b_inst.instance_id)
             player.field.village.buildings.remove(b_inst)
-        state.discard_pile.append(ac_iid)
+        state.discard(ac_iid)
 
 
 def _unassign_building(player: Player, b_inst: BuildingInstance) -> None:
@@ -306,7 +306,7 @@ def biblioteca_effect(
     if not completed:
         if discard_iid and discard_iid in player.hand:
             player.hand.remove(discard_iid)
-            state.discard_pile.append(discard_iid)
+            state.discard(discard_iid)
             result["discarded"] = discard_iid
         elif player.hand:
             result["needs_discard"] = True
@@ -564,7 +564,7 @@ def ardolancio_effect(
     walls_to_remove = random.sample(bastion.walls, min(max_walls, len(bastion.walls)))
     for wall in walls_to_remove:
         bastion.walls.remove(wall)
-        state.discard_pile.append(wall.instance_id)
+        state.discard(wall.instance_id)
     walls_discarded = len(walls_to_remove)
     state.recent_events.append({
         "type": "effect", "card": "ardolancio",
@@ -759,7 +759,7 @@ def regicidio_effect(
     target.release_trono(trono.assigned_warrior or assigned_warrior_iid, trono.instance_id)
     trono.assigned_warrior = None
     target.field.village.buildings.remove(trono)
-    state.discard_pile.append(trono.instance_id)
+    state.discard(trono.instance_id)
     result: dict = {"trono_discarded": trono.instance_id, "from_player": target.id}
 
     if prodigy and assigned_warrior_iid and assigned_warrior_player:
@@ -904,7 +904,7 @@ def arrampicarta_effect(
                     w.assigned_cards.remove(removed_card)
                     if w.temp_modifiers.get("git", 0) > 0:
                         w.temp_modifiers["git"] -= 1
-                    state.discard_pile.append(removed_card)
+                    state.discard(removed_card)
                     removed.append({"player": p.id, "warrior": w.instance_id, "card": removed_card})
                     break
         result["enemy_assigned_removed"] = removed
@@ -1317,7 +1317,7 @@ def incendifesa_effect(
     walls_to_remove = random.sample(bastion.walls, min(max_walls, len(bastion.walls)))
     for wall in walls_to_remove:
         bastion.walls.remove(wall)
-        state.discard_pile.append(wall.instance_id)
+        state.discard(wall.instance_id)
     walls_discarded = len(walls_to_remove)
     state.recent_events.append({
         "type": "effect", "card": "incendifesa",
@@ -1439,8 +1439,7 @@ def cambiamente_effect(
         return {"error": "Guerriero non trovato"}
 
     _discard_warrior_from_player(state, target, target_warrior_iid)
-    if target_warrior_iid in state.discard_pile:
-        state.discard_pile.remove(target_warrior_iid)
+    state.undiscard(target_warrior_iid)
 
     if prodigy:
         player.hand.append(target_warrior_iid)
@@ -1451,7 +1450,7 @@ def cambiamente_effect(
         })
         return {"warrior_taken": target_warrior_iid, "from_player": target.id}
     else:
-        state.discard_pile.append(target_warrior_iid)
+        state.discard(target_warrior_iid)
         state.recent_events.append({
             "type": "warrior_discarded", "card": "cambiamente",
             "player_id": player.id, "prodigy": prodigy,
