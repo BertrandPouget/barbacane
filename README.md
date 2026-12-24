@@ -110,7 +110,7 @@ In questa variante ognuno pesca dal proprio mazzo e ha i propri scarti. Un mazzo
 - al massimo **18 Magie** e **24 Costruzioni**; con almeno una Magia servono **6 Reclute Maghe**;
 - al massimo **4 copie** di ogni Recluta, **3** delle altre carte comuni e **2** di quelle non comuni, rare e degli Eroi; un Eroe non può avere più copie della sua Recluta.
 
-Chi comincia ha un vantaggio, che con i mazzi personali viene compensato: parte con 1 Muro per Bastione invece di 3, e gli altri ricevono 1 Mana in più nei turni dal 3 al 6. Regole e mazzi pronti stanno in `assets/data/decks.json`, le tappe della Campagna in `assets/data/campaign.json`.
+Chi comincia ha un vantaggio, che con i mazzi personali viene compensato: parte con 1 Muro per Bastione invece di 3, e gli altri ricevono 1 Mana in più nei turni dal 3 al 6. Chi a fine turno non può riempire la mano perché ha finito mazzo e scarti scarta i primi 2 Muri di ogni Bastione, che dal turno dopo tornano a girare: altrimenti in tre o quattro giocatori le carte finiscono tutte sul tavolo e la partita si ferma. Regole e mazzi pronti stanno in `assets/data/decks.json`, le tappe della Campagna in `assets/data/campaign.json`.
 
 ## Aggiungere una Nuova Carta
 

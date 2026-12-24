@@ -266,6 +266,12 @@ def _tell_log(state: GameState, entry: ActionLog) -> None:
             _add(state, "event", pid, f"{who} pesca {_n(len(cards), 'carta', 'carte')}.",
                  pid, f"{who} pesca {_cards(cards)}.")
 
+    elif a == "walls_crumble":
+        n = d.get("count", 0)
+        _add(state, "event", pid, f"{who} non ha più carte da pescare: "
+             + ("un suo Muro si sgretola e finisce" if n == 1 else f"{n} suoi Muri si sgretolano e finiscono")
+             + " negli scarti.")
+
     elif a == "search":
         _add(state, "event", pid, f"{who} prende una carta dal mazzo.",
              pid, f"{who} prende {_c(d.get('card'))} dal mazzo.")

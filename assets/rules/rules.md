@@ -150,6 +150,8 @@ Per compensare il vantaggio di chi comincia, i Muri iniziali e il Mana cambiano:
 - Il primo giocatore inizia con un Muro in ciascun Bastione, tutti gli altri con tre. I Muri si prendono dalla cima del proprio mazzo.
 - Dal turno 3 al turno 6, chi non ha cominciato riceve un Mana in più.
 
+Se a fine turno non riuscite a riempire la mano perché mazzo e scarti sono vuoti, le vostre mura si sgretolano: scartate i primi due Muri di ciascun Bastione. Da quel momento sono di nuovo i vostri scarti, e li pescherete dal turno successivo.
+
 Tutte le altre regole restano invariate.
 
 ## Glossario

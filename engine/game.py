@@ -209,6 +209,25 @@ def _late_start_mana(state: GameState) -> int:
     return 0
 
 
+def _crumble_walls(state: GameState, player: Player) -> None:
+    """
+    Mazzi personali: chi non ha più carte da pescare scarta i primi Muri di ogni
+    Bastione, che dal turno dopo tornano a girare. Senza, in tre o quattro le carte
+    finiscono tutte sul tavolo e la partita si blocca.
+    """
+    if not state.personal_decks or state.deck_of(player.id) or state.discards_of(player.id):
+        return
+    lost = 0
+    for bastion in (player.field.bastion_left, player.field.bastion_right):
+        crumbled = bastion.walls[:RULES["dry_walls"]]
+        del bastion.walls[:RULES["dry_walls"]]
+        for wall in crumbled:
+            state.discard(wall.instance_id)
+        lost += len(crumbled)
+    if lost:
+        state.add_log(player.id, "walls_crumble", count=lost)
+
+
 def _begin_turn(state: GameState) -> None:
     """
     Inizia il turno del giocatore corrente:
@@ -466,6 +485,8 @@ def end_turn(state: GameState) -> GameState:
     # Pesca fino al limite (6 + bonus Granai)
     from engine.deck import draw_to_hand_limit
     draw_to_hand_limit(state, player.id, limit=6 + granaio_bonus)
+    if len(player.hand) < 6 + granaio_bonus:
+        _crumble_walls(state, player)
 
     # Pulisci effetti scaduti a fine turno e interazioni pendenti
     _clear_turn_expired_effects(player)

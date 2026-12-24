@@ -14,6 +14,7 @@
       "from_turn": 3,
       "to_turn": 6
     },
+    "dry_walls": 2,
     "max_copies": {
       "recluta": 4,
       "comune": 3,
@@ -26,13 +27,14 @@
       "id": "elfi",
       "name": "Pioggia di Frecce",
       "species": [
-        "elfo"
+        "elfo",
+        "umano"
       ],
       "school": null,
       "motto": "Colpire da dove non possono risponderti.",
       "plan": "Guerrieri veloci e tanta Gittata: supera i Fossati, attacca presto e non dare tempo di costruire.",
       "cards": {
-        "patrizio": 4, "giulio": 4, "decimo": 3, "san_patrizio": 2, "giulio_ii": 2, "pio_decimo": 1,
+        "patrizio": 2, "giulio": 4, "decimo": 4, "orfeo": 3, "san_patrizio": 1, "giulio_ii": 1, "pio_decimo": 1,
         "ariete": 1, "catapulta": 1, "fossato": 1, "biblioteca": 3, "saracinesca": 3, "estrattore": 3,
         "fucina": 3, "granaio": 3, "scrigno": 2, "arena": 3, "sorgiva": 1
       }
