@@ -103,6 +103,8 @@ const Mob = (() => {
       body: () => $('campaign-body'),
       title: text => { $('camp-title').textContent = text; },
       show: () => Screens.show('campaign'),
+      // Sul telefono le finestre della campagna salgono dal basso come tutti gli sheet
+      sheet: (box, close) => Sheet.bindDrag(box, { scrollers: () => [box.querySelector('.cmp-dialog-body')], close }),
       home: () => { Screens.show('lobby'); refreshResumeButton(); },
       toMap: () => {
         try { sessionStorage.setItem('barb_to_map', '1'); } catch (_) {}

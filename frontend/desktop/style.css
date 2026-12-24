@@ -465,6 +465,8 @@ body::before {
 }
 /* Riprendi: cornice d'oro, illustrazione seppia */
 .home-card.home-resume { --mc-frame: #a8741f; }   /* doppia classe: .mc, più in basso, lo coprirebbe */
+/* Campagna: il viola degli Umani, l'unico colore di Specie che le altre voci non usano */
+#btn-campaign { --mc-frame: #472566; }
 .home-resume .mc-illus img { filter: sepia(0.7) saturate(1.2) brightness(1.05); }
 
 /* Gemme sul tavolo della home: le gemme di costo delle carte stampate

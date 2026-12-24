@@ -166,10 +166,11 @@ const CardArt = (() => {
    * chiare verso la luce in alto a sinistra; punte verso l'interno nei quattro angoli (il
    * badge del costo copre la sua); bordo a bastione della finestra. Il colore
    * del tipo viene da --mc-frame, lo spessore dei fili dal CSS (.mc-frame), così restano
-   * visibili a ogni dimensione. Il testo è sempre lo stesso: costruito una volta sola.
+   * visibili a ogni dimensione. `H` più basso di 400 taglia la carta sotto la finestra
+   * (ritratti della campagna).
    */
-  const FRAME_SVG = (() => {
-    const W = 280, H = 400, T = 16;
+  function frameSvg(H) {
+    const W = 280, T = 16;
     const lx = -0.55, ly = -0.83, ln = Math.hypot(lx, ly);
     const facet = ([ox, oy]) => {
       const lit = (ox * lx + oy * ly) / ln;
@@ -208,7 +209,8 @@ const CardArt = (() => {
       ${spike(T, T, 1, 1)}${spike(T, H - T, 1, -1)}${spike(W - T, H - T, -1, -1)}${spike(W - T, T, -1, 1)}
       ${tips}<polygon class="wn" points="${pts(win)}"/>
     </svg>`;
-  })();
+  }
+  const FRAME_SVG = frameSvg(400);   // il testo è sempre lo stesso: costruito una volta sola
 
   // Parte fissa della minicarta: cornice, nome, specie/Scuola, illustrazione
   function _mini(def) {
@@ -382,7 +384,7 @@ const CardArt = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorateHome);
   else decorateHome();
 
-  // FRAME_SVG e nameNode: per i pannelli disegnati come carte (campaign.js → tile)
+  // frameSvg e nameNode: per i pannelli disegnati come carte (campaign.js → tile)
   return { imageUrl, miniUrl, setPreview, showFull, attach, attachAssigned, flipWall, update, handInfo, preload,
-           FRAME_SVG, nameNode: _nameNode };
+           frameSvg, nameNode: _nameNode };
 })();

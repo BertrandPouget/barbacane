@@ -174,52 +174,51 @@ const Sheet = (() => {
   let _sig = '';
 
   // -- drag-to-dismiss ------------------------------------------------------
-  // Si trascina giù da qualsiasi punto dello sheet: dal corpo solo se è già in
-  // cima e il dito scende, altrimenti il corpo scorre normalmente. Un tocco
-  // senza movimento resta un tocco (pulsanti, carte).
-  let dragStartY = null;
-  let dragDelta = 0;
-  let dragging = false;
-  let dragFromBody = false;
 
-  function _bindDrag() {
-    const sheet = sheetEl();
-    // Zone che scorrono: il corpo e la fascia dei pulsanti (quando sono tanti)
-    const scroller = (target) =>
-      ['sheet-body', 'sheet-foot'].map($).find(el => el && el.contains(target)) || null;
+  /**
+   * Chiude uno sheet trascinandolo giù da qualsiasi punto: dalle zone che scorrono
+   * solo se sono già in cima e il dito scende, altrimenti scorrono normalmente. Un
+   * tocco senza movimento resta un tocco (pulsanti, carte).
+   * scrollers(): le zone che scorrono; locked(): se non si può chiudere.
+   */
+  function bindDrag(sheet, { scrollers, close, locked = () => false }) {
+    let startY = null;
+    let delta = 0;
+    let dragging = false;
+    let fromBody = false;
 
     const start = (y, target) => {
-      if (_locked) return;
-      const sc = scroller(target);
-      dragFromBody = !!sc;
+      if (locked()) return;
+      const sc = scrollers().find(el => el && el.contains(target)) || null;
+      fromBody = !!sc;
       if (sc && sc.scrollTop > 0) return;
-      dragStartY = y;
-      dragDelta = 0;
+      startY = y;
+      delta = 0;
       dragging = false;
     };
     // Ritorna true se il gesto è un trascinamento dello sheet
     const move = (y) => {
-      if (dragStartY === null) return false;
-      const d = y - dragStartY;
+      if (startY === null) return false;
+      const d = y - startY;
       if (!dragging) {
         // Dal corpo, un dito che sale vuol dire scorrere: niente trascinamento
-        if (d < 0 && dragFromBody) { dragStartY = null; return false; }
+        if (d < 0 && fromBody) { startY = null; return false; }
         if (d < 8) return false;
         dragging = true;
         sheet.classList.add('dragging');
       }
-      dragDelta = Math.max(0, d);
-      sheet.style.transform = `translateY(${dragDelta}px)`;
+      delta = Math.max(0, d);
+      sheet.style.transform = `translateY(${delta}px)`;
       return true;
     };
     const end = () => {
-      if (dragStartY === null) return;
-      dragStartY = null;
+      if (startY === null) return;
+      startY = null;
       if (!dragging) return;
       dragging = false;
       sheet.classList.remove('dragging');
       sheet.style.transform = '';
-      if (dragDelta > 90) close();
+      if (delta > 90) close();
     };
 
     // Dito
@@ -234,10 +233,17 @@ const Sheet = (() => {
     sheet.addEventListener('touchend', end);
     sheet.addEventListener('touchcancel', end);
     // Mouse (la versione mobile aperta da computer)
-    sheet.addEventListener('mousedown', (e) => { if (e.button === 0) start(e.clientY, e.target); });
-    window.addEventListener('mousemove', (e) => move(e.clientY));
-    window.addEventListener('mouseup', end);
+    const mouseMove = (e) => move(e.clientY);
+    sheet.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      start(e.clientY, e.target);
+      window.addEventListener('mousemove', mouseMove);
+      window.addEventListener('mouseup', () => { window.removeEventListener('mousemove', mouseMove); end(); }, { once: true });
+    });
+  }
 
+  function _bindDrag() {
+    bindDrag(sheetEl(), { scrollers: () => ['sheet-body', 'sheet-foot'].map($), close: () => close(), locked: () => _locked });
     scrimEl().addEventListener('click', () => { if (!_locked) close(); });
   }
 
@@ -420,7 +426,7 @@ const Sheet = (() => {
     });
   }
 
-  return { open, close, isOpen, lock, refresh, choice, confirm };
+  return { open, close, isOpen, lock, refresh, choice, confirm, bindDrag };
 })();
 
 // ---------------------------------------------------------------------------

@@ -243,11 +243,11 @@ const Campaign = (() => {
    */
   function tile({ name, sub, artId, text = null, tint = '', cls = '' }) {
     const node = h('div', { class: `cmp-tile mc ${tint ? `tint-${tint}` : ''} ${cls}` },
-      h('span', { class: 'mc-name', style: `--nm:${Math.min(8.6, 100 / name.length).toFixed(2)}cqw` }, CardArt.nameNode(name)),
+      h('span', { class: 'mc-name', style: `--nm:${Math.min(8.6, 94 / name.length).toFixed(2)}cqw` }, CardArt.nameNode(name)),
       h('span', { class: 'mc-school' }, sub),
       h('span', { class: `mc-illus${isHero(artId) ? ' hero' : ''}` }, h('img', { src: CardArt.miniUrl(artId), alt: '', draggable: 'false' })),
       text ? h('span', { class: 'cmp-tile-text' }, text) : null);
-    node.insertAdjacentHTML('beforeend', CardArt.FRAME_SVG);
+    node.insertAdjacentHTML('beforeend', CardArt.frameSvg(cls === 'short' ? 292 : 400));
     return node;
   }
 
@@ -308,23 +308,35 @@ const Campaign = (() => {
   // Finestra comune ai due client, con la cornice dei pannelli. `guard`: finché
   // ritorna true, Esc e il clic fuori non la chiudono.
   let dialogEl = null, dialogGuard = null;
-  function closeDialog() {
-    if (dialogEl) dialogEl.remove();
+  /** `now === true`: via subito, senza far scendere lo sheet del telefono. */
+  function closeDialog(now) {
+    if (!dialogEl) return;
+    const el = dialogEl, box = el.firstElementChild;
     dialogEl = dialogGuard = null;
+    if (now === true || !box.classList.contains('sheet')) { el.remove(); return; }
+    el.classList.add('leaving');
+    box.classList.remove('show');
+    setTimeout(() => el.remove(), 320);
   }
   const dismiss = () => { if (dialogEl && !(dialogGuard && dialogGuard())) closeDialog(); };
   function overlay(box, guard = null) {
-    closeDialog();
+    const swap = !!dialogEl;   // una finestra al posto di un'altra: niente salita
+    closeDialog(true);
     dialogGuard = guard;
     dialogEl = h('div', { class: 'cmp-overlay', 'data-nosnippet': true, onclick: e => { if (e.target === dialogEl) dismiss(); } }, box);
+    if (swap) box.classList.add('show');
     document.body.append(dialogEl);
+    if (!swap) { void box.offsetHeight; box.classList.add('show'); }
     return dialogEl;
   }
   function dialog(title, body, actions = [], { wide = false, cls = '' } = {}) {
-    return overlay(h('div', { class: `cmp-dialog menu-frame${wide ? ' wide' : ''} ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    const box = h('div', { class: `cmp-dialog ${ui.sheet ? 'sheet' : 'menu-frame'}${wide ? ' wide' : ''} ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      ui.sheet ? h('div', { class: 'sheet-grab' }, h('span')) : null,
       h('h2', {}, title),
       h('div', { class: 'cmp-dialog-body' }, body),
-      h('div', { class: 'cmp-actions' }, actions, button('Chiudi', closeDialog))));
+      h('div', { class: 'cmp-actions' }, actions, button('Chiudi', closeDialog)));
+    if (ui.sheet) ui.sheet(box, dismiss);
+    return overlay(box);
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
 
@@ -442,7 +454,8 @@ const Campaign = (() => {
     const chapter = data.chapters.find(c => c.id === stage.chapter);
     const rules = stageRules(stage);
     return h('section', { class: 'cmp-next menu-frame menu-frame-small menu-frame-gold', 'aria-label': 'Prossima tappa' },
-      h('span', { class: `cmp-window n${stage.foes.length} tint-${stage.chapter}` }, stage.foes.map(f => h('img', { class: isHero(faceOf(f.name)) ? 'hero' : null, src: CardArt.miniUrl(faceOf(f.name)), alt: '', draggable: 'false' }))),
+      h('span', { class: `cmp-window n${stage.foes.length} tint-${stage.chapter}` },
+        h('span', {}, stage.foes.map(f => h('img', { class: isHero(faceOf(f.name)) ? 'hero' : null, src: CardArt.miniUrl(faceOf(f.name)), alt: '', draggable: 'false' })))),
       h('div', { class: 'cmp-next-text' },
         h('small', {}, `${stage.side ? 'Deviazione' : 'Prossima tappa'} · ${chapter.name}`),
         h('h3', {}, stage.name),
@@ -452,7 +465,7 @@ const Campaign = (() => {
       h('div', { class: 'cmp-next-go' },
         h('span', { class: 'cmp-loot-head' }, 'In palio'), loot(stage.reward),
         deck ? button('Combatti', () => fight(stage, deck), 'primary') : button('Prepara un mazzo', () => { tab = 'decks'; render(); }, 'primary'),
-        h('button', { type: 'button', class: 'cmp-link', onclick: () => showStage(stage) }, deck ? `Con «${deck.name}» · cambia` : 'Dettagli')));
+        h('button', { type: 'button', class: 'cmp-link', onclick: () => showStage(stage) }, deck ? `Mazzo: ${deck.name}` : 'Dettagli')));
   }
 
   const foes = stage => stage.foes.map(f => f.name).join(', ').replace(/, ([^,]*)$/, ' e $1');
@@ -500,9 +513,9 @@ const Campaign = (() => {
   function showChapter(ch) {
     dialog(ch.name, [
       h('p', { class: 'cmp-note lead' }, ch.text),
-      h('div', { class: 'cmp-rows' }, stagesOf(ch).map(s => {
+      h('div', { class: 'cmp-items' }, stagesOf(ch).map(s => {
         const state = won(s) ? 'done' : isOpen(s) ? 'open' : 'locked';
-        return h('button', { type: 'button', class: `cmp-row ${state}`, disabled: state === 'locked', onclick: () => showStage(s) },
+        return h('button', { type: 'button', class: `cmp-item ${state}`, disabled: state === 'locked', onclick: () => showStage(s) },
           drawing('cmp-seal', state === 'done' ? CHECK : state === 'locked' ? LOCK : SWORDS),
           h('b', {}, s.name), h('small', {}, `${s.side ? 'Deviazione · ' : ''}${state === 'locked' ? `si apre vincendo «${stageById(before(s)).name}»` : `contro ${foes(s)}`}`),
           pips(challenge(s)));
@@ -697,7 +710,7 @@ const Campaign = (() => {
   function renderEditor(body) {
     ui.title('Costruisci il mazzo');
     const rules = decksData.rules;
-    const name = h('input', { type: 'text', class: 'cmp-input', maxlength: '24', value: editor.name, 'aria-label': 'Nome del mazzo',
+    const name = h('input', { type: 'text', class: 'cmp-input', maxlength: '24', value: editor.name,
       oninput: e => { editor.name = e.target.value; } });
     const side = h('aside', { class: 'cmp-side menu-frame menu-frame-small' });
     const grid = h('div', { class: 'cmp-grid' });
@@ -790,7 +803,7 @@ const Campaign = (() => {
 
     drawFilters(); drawGrid(); drawSide();
     fill(body, h('div', { class: 'cmp-editor' },
-      h('div', { class: 'cmp-pool' }, h('div', { class: 'cmp-row' }, name), filters, groups, grid),
+      h('div', { class: 'cmp-pool' }, h('label', { class: 'cmp-field' }, 'Nome del mazzo', name), filters, groups, grid),
       side));
   }
 
@@ -847,12 +860,12 @@ const Campaign = (() => {
   // Pacchetti
   // ---------------------------------------------------------------------------
 
-  /** La busta di un pacchetto. */
-  const booster = p => h('span', { class: `cmp-booster tint-${TINTS[p.id]}`, 'aria-hidden': 'true' },
-    h('span', { class: 'cmp-booster-in' },
-      h('img', { src: '/assets/images/logos/logo.png', alt: '', class: 'cmp-booster-logo', draggable: 'false' }),
-      h('span', { class: 'cmp-booster-art' }, h('img', { src: CardArt.miniUrl(p.art), alt: '', draggable: 'false' })),
-      h('b', { style: `font-size:${Math.min(13.5, 100 / p.label.length).toFixed(1)}cqw` }, p.label)));
+  /** Un pacchetto, disegnato da campaignpack.js. */
+  function booster(p) {
+    const el = h('span', { class: `cmp-booster tint-${TINTS[p.id]}`, 'aria-hidden': 'true' });
+    el.innerHTML = CampaignPack.svg(p);
+    return el;
+  }
 
   function viewPacks() {
     if (!started()) return notYet('I pacchetti si aprono dopo aver scelto il mazzo di partenza.');
@@ -896,7 +909,7 @@ const Campaign = (() => {
   });
 
   /**
-   * Apertura: la busta si strappa, le carte escono coperte e si girano una alla
+   * Apertura: le carte escono coperte dal pacchetto e si girano una alla
    * volta (o tutte insieme). Solo da girata una carta dice cos'è, anche a chi
    * usa un lettore di schermo. Il premio è già nella collezione: chiudere prima
    * non fa perdere nulla.
@@ -935,7 +948,7 @@ const Campaign = (() => {
     drawActions();
     overlay(h('div', { class: 'cmp-opening', role: 'dialog', 'aria-modal': 'true', 'aria-label': p.name },
       h('h2', {}, p.name), say,
-      h('div', { class: 'cmp-open-stage' }, h('div', { class: 'cmp-tear' }, booster(p), booster(p)),
+      h('div', { class: 'cmp-open-stage' }, h('div', { class: 'cmp-tear' }, booster(p)),
         h('div', { class: 'cmp-reveal deal' }, cells.map(c => c.cell))),
       actions), () => hidden > 0);
   }
