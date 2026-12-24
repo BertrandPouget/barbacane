@@ -100,7 +100,11 @@ const Chronicle = (() => {
   function standings(state) {
     const players = state.players || [];
     const elim = state.eliminations || [];
-    const elimIndex = pid => elim.findIndex(e => e.player_id === pid);
+    // Chi è ancora in gioco (tappa persa con più avversari) sta sopra gli eliminati
+    const elimIndex = pid => {
+      const i = elim.findIndex(e => e.player_id === pid);
+      return i < 0 ? elim.length : i;
+    };
     const sorted = [...players].sort((a, b) => {
       if (a.id === state.winner_id) return -1;
       if (b.id === state.winner_id) return 1;

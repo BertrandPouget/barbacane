@@ -79,6 +79,7 @@ const Mob = (() => {
     pendingJoinCode = Invite.takeFromURL();
     await loadCardDefs();
     bindLobbyUI();
+    bindCampaign();
     bindGameChrome();
     Spotlight.keepVisible(['tb-leave']);  // nel tutorial «Esci» resta scoperto
     ['in-create-name', 'in-join-name'].forEach(id => { $(id).value = PlayerName.get(); });
@@ -86,7 +87,60 @@ const Mob = (() => {
     if (!resumed) {
       showHome();
       refreshResumeButton();
+      // Da una tappa finita si torna alla mappa: la pagina si ricarica (vedi toMap)
+      let toMap = false;
+      try { toMap = !!sessionStorage.getItem('barb_to_map'); sessionStorage.removeItem('barb_to_map'); } catch (_) {}
+      if (toMap) Campaign.open();
     }
+  }
+
+  // Campagna e mazzi personali: le schermate sono in shared/campaign.js
+  function bindCampaign() {
+    Campaign.init({
+      buttons: { primary: 'mbtn mbtn-gold', secondary: 'mbtn', small: 'cmp-btn-small' },
+      defs: () => cardDefs,
+      sorted: catalogDefs,
+      body: () => $('campaign-body'),
+      title: text => { $('camp-title').textContent = text; },
+      show: () => Screens.show('campaign'),
+      home: () => { Screens.show('lobby'); refreshResumeButton(); },
+      toMap: () => {
+        try { sessionStorage.setItem('barb_to_map', '1'); } catch (_) {}
+        location.href = '/m';
+      },
+      toast: (text, type) => Toast.show(text, type),
+      confirm: (title, text, onYes) => Sheet.confirm(title, Chronicle.escapeHTML(text), onYes),
+      playerName: () => PlayerName.get(),
+      showCard: showListedCard,
+      enter: res => {
+        sessionToken = res.session_token;
+        myPlayerId = res.player_id;
+        gameId = res.game_id;
+        lobbyCode = null;
+        isCreator = false;
+        isTutorial = false;
+        enterGame(res.state);
+      },
+    });
+    $('btn-campaign').addEventListener('click', () => { haptic(); Campaign.open(); });
+    $('camp-back').addEventListener('click', () => { haptic(); Campaign.back(); });
+    document.querySelectorAll('.wait-deck-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!isCreator) return;
+        haptic();
+        editLobby('/lobby/personal_decks', { personal_decks: !!btn.dataset.decks });
+      });
+    });
+  }
+
+  function showListedCard(list, idx, noteOf = null) {
+    haptic();
+    showCardNavSheet({
+      title: '', def: list[idx], ctx: {}, note: noteOf ? noteOf(list[idx]) : '',
+      pos: { idx, total: list.length },
+      onPrev: idx > 0 ? () => showListedCard(list, idx - 1, noteOf) : null,
+      onNext: idx < list.length - 1 ? () => showListedCard(list, idx + 1, noteOf) : null,
+    });
   }
 
   // Apertura: la home, con le voci che compaiono dal basso; un invito apre
@@ -208,7 +262,7 @@ const Mob = (() => {
     btn.hidden = !state || !!state.tutorial;
     if (btn.hidden) return;
     const others = state.players.filter(p => p.hand === null || p.hand === undefined).map(p => p.name);
-    const kind = state.mode === 'practice' ? 'Giocatore singolo · ' : '';
+    const kind = state.mode === 'practice' ? 'Giocatore singolo · ' : state.mode === 'campaign' ? 'Campagna · ' : '';
     $('btn-resume-sub').textContent = `${kind}Turno ${state.turn} · contro ${others.join(', ')}`;
   }
 
@@ -860,6 +914,13 @@ const Mob = (() => {
     const n = waitingPlayers.length;
     $('btn-start').hidden = !isCreator;
     $('btn-start').disabled = !lobby.can_start;
+    document.querySelectorAll('.wait-deck-btn').forEach(btn => {
+      const on = !!btn.dataset.decks === !!lobby.personal_decks;
+      btn.classList.toggle('on', on);
+      btn.hidden = !isCreator && !on;
+      btn.disabled = !isCreator;
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
     // La difficoltà serve solo se c'è almeno un Bot
     $('wait-bots').hidden = !isCreator || !waitingPlayers.some(p => p.is_bot);
     const difficulty = lobby.bot_difficulty || 'normal';
@@ -875,7 +936,7 @@ const Mob = (() => {
   // Il polling arriva ogni 2 s: si ridisegna solo se è cambiato qualcosa,
   // altrimenti l'elenco sfarfalla.
   function updateWaitingPlayers(players) {
-    const key = JSON.stringify([isCreator, myPlayerId, players.map(p => [p.player_id, p.name, p.is_bot])]);
+    const key = JSON.stringify([isCreator, myPlayerId, players.map(p => [p.player_id, p.name, p.is_bot, p.deck && p.deck.name])]);
     if (key === waitingSeatsKey) return;
     waitingSeatsKey = key;
 
@@ -900,12 +961,15 @@ const Mob = (() => {
         continue;
       }
       const tag = p.is_bot ? 'Bot' : (p.player_id === myPlayerId ? 'tu' : '');
-      // Etichetta sotto il nome: in riga lascerebbe poco spazio ai nomi lunghi
+      const mine = p.player_id === myPlayerId;
+      // Etichetta (o mazzo personale) sotto il nome: in riga lascerebbe poco spazio ai nomi lunghi
       const children = [
         hex,
         el('span', { className: 'seat-who' }, [
           el('span', { className: 'seat-name' }, [p.name]),
-          tag ? el('span', { className: 'seat-tag' }, [tag]) : null,
+          Campaign.seatDeck(p, mine || (isCreator && p.is_bot),
+            params => editLobby('/lobby/deck', { ...params, ...(mine ? {} : { bot_id: p.player_id }) }))
+            || (tag ? el('span', { className: 'seat-tag' }, [tag]) : null),
         ]),
       ];
       if (isCreator) {
@@ -3685,10 +3749,11 @@ const Mob = (() => {
   function updateRematchUI(state) {
     const btn = $('btn-rematch');
     const note = $('over-rematch-note');
-    btn.hidden = !(state.mode === 'practice' || state.mode === 'lobby');
+    btn.hidden = !['practice', 'lobby', 'campaign'].includes(state.mode);
     btn.disabled = false;
     const invited = rematchOffer && rematchOffer.player_id !== myPlayerId;
-    btn.textContent = invited ? 'Unisciti alla rivincita' : 'Rivincita';
+    btn.textContent = invited ? 'Unisciti alla rivincita' : state.mode === 'campaign' ? 'Rigioca la tappa' : 'Rivincita';
+    Campaign.showResult(state, $('gameover-campaign'));
     note.hidden = !invited && state.mode !== 'lobby';
     note.textContent = invited
       ? `${playerName(rematchOffer.player_id)} propone la rivincita.`

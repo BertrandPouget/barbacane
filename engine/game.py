@@ -565,6 +565,10 @@ def _check_winner(state: GameState) -> Optional[Player]:
     alive = state.alive_players()
     if len(alive) == 1:
         return alive[0]
+    # Campagna: caduto il giocatore la tappa è persa, anche se restano più
+    # avversari (vince chi ha tolto l'ultima Vita, o il primo rimasto)
+    if state.campaign and alive and not state.players[0].is_alive:
+        return state.current_player if state.current_player.is_alive else alive[0]
     if len(alive) == 0:
         return state.players[0]  # fallback improbabile
     return None

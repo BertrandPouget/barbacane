@@ -1892,6 +1892,9 @@ const Renderer = (() => {
     } else if (name === 'multiplayer') {
       target = document.getElementById('multiplayer-header');
       cls = 'in-catalog-header';
+    } else if (name === 'campaign') {
+      target = document.getElementById('campaign-header');
+      cls = 'in-catalog-header';
     } else if (name === 'waiting') {
       target = document.getElementById('waiting-header');
       cls = 'in-catalog-header';

@@ -537,7 +537,7 @@ input {
    fianco resta sul bordo (10% della larghezza), fuori dal testo. La
    larghezza (--w) segue lo schermo, così la home non scorre. */
 .home-modes {
-  --w: min(48vw, 23dvh, 240px);
+  --w: min(44vw, 19.5dvh, 220px);
   touch-action: none;   /* il dito sulle carte non fa scorrere la pagina (bindHomeSlide) */
   --step: 0.62;   /* passo verticale, in altezze di carta */
   display: flex;
@@ -546,7 +546,7 @@ input {
   margin: 0 -14px;
   padding: 4px 0 calc(var(--w) * 0.08);
 }
-.home-modes:has(> .home-resume:not([hidden])) { --w: min(40vw, 17.5dvh, 200px); }
+.home-modes:has(> .home-resume:not([hidden])) { --w: min(38vw, 16dvh, 190px); }
 .home-card {
   --x: 0px;
   position: relative;
@@ -576,16 +576,18 @@ input {
   scale: 1.04;
   filter: brightness(1.07);
 }
-.home-modes .home-card.pressed { z-index: 5; }
+.home-modes .home-card.pressed { z-index: 6; }
 /* Zig-zag: dispari a sinistra, pari a destra (0.9 larghezze tra i centri).
-   Gioca (o Riprendi) sta sopra tutte; Catalogo sopra Tutorial */
-#btn-resume    { --x: calc(var(--w) * -0.45); --rot: -3deg;   z-index: 4; }
-#btn-mode-play { --x: calc(var(--w) * -0.45); --rot: -3.5deg; z-index: 3; }
-#btn-tutorial  { --x: calc(var(--w) * 0.45);  --rot: 2.5deg;  z-index: 1; --dm: calc(var(--w) * -0.26); }
-#btn-catalog   { --x: calc(var(--w) * -0.1);  --rot: -1.5deg; z-index: 2; --dm: calc(var(--w) * 0.4); }   /* quasi al centro, sopra il fondo di Tutorial (ne copre la cornice, non il testo) */
-.home-modes:has(> .home-resume:not([hidden])) #btn-mode-play { --x: calc(var(--w) * 0.45); --rot: 3deg; }
-.home-modes:has(> .home-resume:not([hidden])) #btn-tutorial  { --x: calc(var(--w) * -0.45); --rot: -2deg; --dm: 0px; }
-.home-modes:has(> .home-resume:not([hidden])) #btn-catalog   { --x: calc(var(--w) * 0.4); --rot: 2deg; --dm: 0px; }
+   Quattro carte, o cinque con Riprendi; la prima sta sopra tutte */
+#btn-resume    { --x: calc(var(--w) * -0.45); --rot: -3deg;   z-index: 5; }
+#btn-mode-play { --x: calc(var(--w) * -0.45); --rot: -3.5deg; z-index: 4; }
+#btn-campaign  { --x: calc(var(--w) * 0.45);  --rot: 2.5deg;  z-index: 3; }
+#btn-tutorial  { --x: calc(var(--w) * -0.45); --rot: -2deg;   z-index: 2; }
+#btn-catalog   { --x: calc(var(--w) * 0.42);  --rot: 3deg;    z-index: 1; }
+.home-modes:has(> .home-resume:not([hidden])) #btn-mode-play { --x: calc(var(--w) * 0.45);  --rot: 3deg; }
+.home-modes:has(> .home-resume:not([hidden])) #btn-campaign  { --x: calc(var(--w) * -0.45); --rot: -2.5deg; }
+.home-modes:has(> .home-resume:not([hidden])) #btn-tutorial  { --x: calc(var(--w) * 0.45);  --rot: 2deg; }
+.home-modes:has(> .home-resume:not([hidden])) #btn-catalog   { --x: calc(var(--w) * -0.42); --rot: -3deg; }
 /* Nomi corti: più grandi di quelli delle carte (7cqw, tarati su KAISER JOSEPH) */
 .home-card .mc-name > span { font-size: 9cqw; }
 .home-card .mc-school { font-size: 6.4cqw; }
@@ -648,8 +650,10 @@ input {
 }
 .gh-gem svg { width: 34%; height: 34%; margin-top: 6%; fill: currentColor; }
 /* Posti sul tavolo: a destra di Gioca e di Catalogo, negli spazi vuoti dello zig-zag */
-.music-toggle.as-gem { --g: 46px; --gr: 12deg; right: calc(var(--w) * 0.3); top: calc(var(--w) * 0.35); }
-.gh-gem { --g: 60px; --gr: -9deg; right: calc(var(--w) * 0.22); bottom: calc(var(--w) * 0.3); }
+.music-toggle.as-gem { --g: 46px; --gr: 12deg; right: calc(var(--w) * 0.3); top: calc(var(--w) * 0.3); }
+.gh-gem { --g: 54px; --gr: -9deg; left: calc(var(--w) * 0.3); bottom: calc(var(--w) * 0.12); }
+/* Con Riprendi le carte sono cinque e l'ultima sta a sinistra: la stella passa a destra */
+.home-modes:has(> .home-resume:not([hidden])) .gh-gem { left: auto; right: calc(var(--w) * 0.3); }
 
 /* ═══════════════════════ MULTIGIOCATORE ═══════════════════════ */
 
@@ -876,7 +880,7 @@ input {
   box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
   overflow: hidden;
 }
-.wait-diff-btn {
+.wait-diff-btn, .wait-deck-btn {
   flex: 1;
   padding: 9px 4px;
   background: none;
@@ -884,8 +888,8 @@ input {
   color: var(--text-dim);
   font-size: 0.88rem;
 }
-.wait-diff-btn + .wait-diff-btn { border-left: 2px solid var(--frame-line); }
-.wait-diff-btn.on { background: var(--grain), var(--plate-gold); color: #2a1604; font-weight: 700; box-shadow: var(--plate-shade); }
+.wait-diff-btn + .wait-diff-btn, .wait-deck-btn + .wait-deck-btn { border-left: 2px solid var(--frame-line); }
+.wait-diff-btn.on, .wait-deck-btn.on { background: var(--grain), var(--plate-gold); color: #2a1604; font-weight: 700; box-shadow: var(--plate-shade); }
 
 .wait-status { color: var(--text-dim); font-size: 0.85rem; min-height: 1.2em; }
 .wait-start { width: 100%; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -996,7 +1000,7 @@ input {
   border: 1px solid transparent;
 }
 /* Pulsanti «indietro» delle schermate, solo freccia: ‹ in Caudex è piccola */
-#multi-back, #bot-diff-back, #cat-back, #wait-back { font-size: 1.7rem; line-height: 1; padding: 0 10px 4px; }
+#multi-back, #bot-diff-back, #cat-back, #camp-back, #wait-back { font-size: 1.7rem; line-height: 1; padding: 0 10px 4px; }
 .tb-btn:active { border-color: var(--border); }
 .tb-leave {
   height: 27px;
@@ -1157,7 +1161,7 @@ input {
 #statusbar .st-next,
 #multi-back,
 #bot-diff-back,
-#cat-back,
+#cat-back, #camp-back,
 #wait-back {
   --h: 27px;
   --c: 8px;   /* smusso: 0.29 dell'altezza, come un ottagono regolare */
@@ -1183,7 +1187,7 @@ input {
 #statusbar .st-next::before,
 #multi-back::before,
 #bot-diff-back::before,
-#cat-back::before,
+#cat-back::before, #camp-back::before,
 #wait-back::before {
   --d: calc(var(--c) - 0.83px);
   content: '';
@@ -1202,7 +1206,7 @@ input {
 #topbar .tb-catalog { width: var(--h); padding: 0; --bt-ink: var(--gold-light); }
 /* Turno e mazzo: riquadri informativi, nel marrone dell'interno delle finestre */
 #topbar .tb-pill:not(.tb-fx):not(.tb-catalog) { --bt: var(--in-window); --bt-ink: var(--text); padding: 0 9px; }
-#cat-back { position: absolute; }
+#cat-back, #camp-back { position: absolute; }
 /* Passo successivo (Schieramento ›, Battaglia ›, Fine, Attacca) */
 #statusbar .st-next { --h: 34px; --c: 10px; }
 #statusbar .st-next > span { color: var(--bt-ink); }
@@ -1211,7 +1215,7 @@ input {
 /* Spento: lastra piena più scura, non trasparente */
 #statusbar .st-next:disabled { opacity: 1; --bt: #3a281c; --bt-ink: var(--text-dim); }
 /* ‹ delle barre dei menu */
-#multi-back, #bot-diff-back, #cat-back, #wait-back { --h: 30px; --c: calc(var(--h) * 0.29); width: var(--h); padding: 0 0 3px; --bt-ink: var(--gold-light); }   /* ottagono regolare, gemello del ♪ */
+#multi-back, #bot-diff-back, #cat-back, #camp-back, #wait-back { --h: 30px; --c: calc(var(--h) * 0.29); width: var(--h); padding: 0 0 3px; --bt-ink: var(--gold-light); }   /* ottagono regolare, gemello del ♪ */
 
 .tb-catalog svg {
   width: 16px;
@@ -2944,7 +2948,7 @@ input {
   flex: 0 0 auto;
 }
 
-#cat-back { position: absolute; left: 9px; }
+#cat-back, #camp-back { position: absolute; left: 9px; }
 
 .cat-title {
   font-weight: 700;
@@ -3609,6 +3613,7 @@ body.dragging-card { user-select: none; -webkit-user-select: none; }
 #multi-head,
 #bot-diff-head,
 #cat-head,
+#camp-head,
 #wait-head {
   --lw: 1.5px;
   height: calc(var(--sat) + var(--page-head));
@@ -3619,13 +3624,14 @@ body.dragging-card { user-select: none; -webkit-user-select: none; }
   background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
   box-shadow: inset 0 calc(-1 * var(--lw)) 0 var(--frame-line), inset var(--lw) 0 0 var(--frame-line), inset calc(-1 * var(--lw)) 0 0 var(--frame-line);
 }
-#multi-head, #bot-diff-head, #cat-head, #wait-head { position: relative; }
-#cat-back { left: 9px; }
+#multi-head, #bot-diff-head, #cat-head, #camp-head, #wait-head { position: relative; }
+#cat-back, #camp-back { left: 9px; }
 .music-toggle.in-catalog-header { right: 9px; }
 /* Titolo al centro della pagina, non accanto al pulsante indietro */
 #multi-head .cat-title,
 #bot-diff-head .cat-title,
 #cat-head .cat-title,
+#camp-head .cat-title,
 #wait-head .cat-title {
   position: absolute;
   left: 56px; right: 56px;
@@ -3671,26 +3677,26 @@ body.dragging-card { user-select: none; -webkit-user-select: none; }
    faccia scura, fasce smussate ai lati e sotto, chiare in basso e a destra, che
    proseguono nelle punte), ::after, poco più grande e dietro, il filo scuro.
    Punte: escono di --sp in diagonale, con la base lunga --sb su ciascun lato. */
-#topbar, #multi-head, #bot-diff-head, #cat-head, #wait-head {
+#topbar, #multi-head, #bot-diff-head, #cat-head, #camp-head, #wait-head {
   --sp: 8px;
   --sb: 8px;
   isolation: isolate;   /* posizionate già (sticky o relative): contengono le due pseudo */
   background: none;
   box-shadow: none;
 }
-#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #wait-head::before,
-#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #wait-head::after {
+#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #camp-head::before, #wait-head::before,
+#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #camp-head::after, #wait-head::after {
   content: '';
   position: absolute;
   pointer-events: none;
 }
-#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #wait-head::before {
+#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #camp-head::before, #wait-head::before {
   inset: 0 calc(-1 * var(--sp)) calc(-1 * var(--sp));
   z-index: -1;
   background: var(--grain), var(--bar-art) 0 0 / 100% 100% no-repeat;
   clip-path: polygon(var(--sp) 0, calc(100% - var(--sp)) 0, calc(100% - var(--sp)) calc(100% - var(--sp) - var(--sb)), 100% 100%, calc(100% - var(--sp) - var(--sb)) calc(100% - var(--sp)), calc(var(--sp) + var(--sb)) calc(100% - var(--sp)), 0 100%, var(--sp) calc(100% - var(--sp) - var(--sb)));
 }
-#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #wait-head::after {
+#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #camp-head::after, #wait-head::after {
   inset: calc(-1 * var(--lw)) calc(-1 * (var(--sp) + var(--lw))) calc(-1 * (var(--sp) + var(--lw)));
   z-index: -2;
   background: var(--frame-line);

@@ -158,6 +158,7 @@ const App = (() => {
     pendingJoinCode = Invite.takeFromURL();
     await loadCardDefs();
     bindLobbyUI();
+    _bindCampaign();
     bindHandDrag();
     _bindWallFlip();
     bindFieldDrag();
@@ -200,7 +201,7 @@ const App = (() => {
     btn.classList.toggle('hidden', !state);
     if (!state) return;
     const others = state.players.filter(p => p.id !== saved.playerId).map(p => p.name);
-    const kind = state.mode === 'practice' ? 'Giocatore singolo · ' : '';
+    const kind = state.mode === 'practice' ? 'Giocatore singolo · ' : state.mode === 'campaign' ? 'Campagna · ' : '';
     document.getElementById('btn-resume-sub').textContent =
       `${kind}Turno ${state.turn} · contro ${others.join(', ')}`;
   }
@@ -381,6 +382,53 @@ const App = (() => {
     document.querySelectorAll('.difficulty-card').forEach(card => {
       card.addEventListener('click', () => startPracticeGame(card.dataset.difficulty));
     });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Campagna e mazzi personali: le schermate sono in shared/campaign.js
+  // ---------------------------------------------------------------------------
+
+  function _bindCampaign() {
+    Campaign.init({
+      buttons: { primary: 'btn btn-primary', secondary: 'btn btn-secondary', small: 'btn-small' },
+      defs: () => cardDefs,
+      sorted: catalogDefs,
+      body: () => document.getElementById('campaign-body'),
+      title: text => { document.getElementById('campaign-title').textContent = text; },
+      show: () => Renderer.showScreen('campaign'),
+      home: () => { Renderer.showScreen('lobby'); refreshResumeButton(); },
+      toMap: () => { returnToLobby(); Campaign.open(); },
+      toast: Renderer.toast,
+      confirm: (title, text, onYes) => Renderer.showModal(title, Chronicle.escapeHTML(text), onYes),
+      playerName: () => PlayerName.get(),
+      showCard: _showListedCard,
+      enter: _enterSoloGame,
+    });
+    document.getElementById('btn-campaign').addEventListener('click', () => Campaign.open());
+    document.getElementById('btn-campaign-back').addEventListener('click', Campaign.back);
+    document.querySelectorAll('#waiting-decks .wait-diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => { if (isCreator) editLobby('/lobby/personal_decks', { personal_decks: !!btn.dataset.decks }); });
+    });
+  }
+
+  function _showListedCard(list, idx, noteOf = null) {
+    const def = list[idx];
+    Renderer.showCardDetail(def.name, cardDetailBodyHTML(def, def.id), null, null, null, [], {
+      onPrev: idx > 0 ? () => _showListedCard(list, idx - 1, noteOf) : null,
+      onNext: idx < list.length - 1 ? () => _showListedCard(list, idx + 1, noteOf) : null,
+      note: noteOf ? noteOf(def) : '',
+    }, def.id);
+  }
+
+  /** Entra in una partita in solitaria appena creata dal server. */
+  function _enterSoloGame(res) {
+    sessionToken = res.session_token;
+    myPlayerId = res.player_id;
+    gameId = res.game_id;
+    lobbyCode = null;
+    isCreator = false;
+    isTutorial = false;
+    enterGame(res.state);
   }
 
   // ---------------------------------------------------------------------------
@@ -912,6 +960,13 @@ const App = (() => {
     const start = document.getElementById('btn-start');
     start.hidden = !isCreator;
     start.disabled = !lobby.can_start;
+    document.querySelectorAll('#waiting-decks .wait-diff-btn').forEach(btn => {
+      const on = !!btn.dataset.decks === !!lobby.personal_decks;
+      btn.classList.toggle('on', on);
+      btn.hidden = !isCreator && !on;
+      btn.disabled = !isCreator;
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
     // La difficoltà serve solo se c'è almeno un Bot
     document.getElementById('waiting-bot-controls').hidden = !isCreator || !lobby.players.some(p => p.is_bot);
     const difficulty = lobby.bot_difficulty || 'normal';
@@ -927,7 +982,7 @@ const App = (() => {
   // Il polling arriva ogni 2 s: si ridisegna solo se è cambiato qualcosa,
   // altrimenti l'elenco sfarfalla (e i pulsanti perdono l'hover).
   function updateWaitingPlayers(players) {
-    const key = JSON.stringify([isCreator, myPlayerId, players.map(p => [p.player_id, p.name, p.is_bot])]);
+    const key = JSON.stringify([isCreator, myPlayerId, players.map(p => [p.player_id, p.name, p.is_bot, p.deck && p.deck.name])]);
     if (key === waitingSeatsKey) return;
     waitingSeatsKey = key;
 
@@ -960,6 +1015,17 @@ const App = (() => {
       const tag = p.is_bot ? 'Bot' : (p.player_id === myPlayerId ? 'tu' : '');
       seat.innerHTML = `${hex}<span class="seat-name"></span>` + (tag ? `<span class="seat-tag">${tag}</span>` : '');
       seat.querySelector('.seat-name').textContent = p.name;
+      const mine = p.player_id === myPlayerId;
+      const deck = Campaign.seatDeck(p, mine || (isCreator && p.is_bot),
+        params => editLobby('/lobby/deck', { ...params, ...(mine ? {} : { bot_id: p.player_id }) }));
+      if (deck) {
+        // Sotto il nome: in riga lascerebbe poco spazio ai nomi lunghi
+        const who = document.createElement('span');
+        who.className = 'cmp-seat-who';
+        const name = seat.querySelector('.seat-name');
+        name.replaceWith(who);
+        who.append(name, deck);
+      }
       if (isCreator) {
         const tools = document.createElement('span');
         tools.className = 'seat-tools';
@@ -1430,11 +1496,12 @@ const App = (() => {
   function updateRematchUI(state) {
     const btn = document.getElementById('btn-rematch');
     const note = document.getElementById('gameover-rematch-note');
-    const available = state.mode === 'practice' || state.mode === 'lobby';
+    const available = state.mode === 'practice' || state.mode === 'lobby' || state.mode === 'campaign';
     btn.classList.toggle('hidden', !available);
     btn.disabled = false;
     const invited = rematchOffer && rematchOffer.player_id !== myPlayerId;
-    btn.textContent = invited ? 'Unisciti alla rivincita' : 'Rivincita';
+    btn.textContent = invited ? 'Unisciti alla rivincita' : state.mode === 'campaign' ? 'Rigioca la tappa' : 'Rivincita';
+    Campaign.showResult(state, document.getElementById('gameover-campaign'));
     note.classList.toggle('hidden', !invited);
     if (invited) note.textContent = `${_playerName(rematchOffer.player_id)} propone la rivincita.`;
     else if (state.mode === 'lobby') {

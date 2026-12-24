@@ -42,6 +42,7 @@
     })();
   </script>
   <link rel="stylesheet" href="/desktop/style.css" />
+  <link rel="stylesheet" href="/shared/campaign.css" />
 </head>
 <body>
 
@@ -98,6 +99,12 @@
         <span class="mc-school">Lobby · Bot</span>
         <span class="mc-illus"><img src="/card_images/mini/patrizio.webp" alt="" draggable="false" /></span>
         <span class="hc-text">Crea una partita o unisciti a quella di un amico, anche contro i Bot.</span>
+      </button>
+      <button id="btn-campaign" class="home-card mc">
+        <span class="mc-name"><span><span class="ini">C</span>ampagna</span></span>
+        <span class="mc-school">Il tuo mazzo</span>
+        <span class="mc-illus"><img src="/card_images/mini/polemarco.webp" alt="" draggable="false" /></span>
+        <span class="hc-text">Parti da un piccolo mazzo, vinci nuove carte e costruisci il tuo.</span>
       </button>
       <button id="btn-tutorial" class="home-card mc mc-spell">
         <span class="mc-name"><span><span class="ini">T</span>utorial</span></span>
@@ -168,6 +175,15 @@
 </div>
 
 
+<!-- ===== SCHERMATA: CAMPAGNA E MAZZI (contenuto di shared/campaign.js) ===== -->
+<div id="screen-campaign" class="screen" data-nosnippet>
+  <div id="campaign-header">
+    <button id="btn-campaign-back" class="btn btn-secondary btn-small">‹ Indietro</button>
+    <h2 id="campaign-title">Campagna</h2>
+  </div>
+  <div id="campaign-body"></div>
+</div>
+
 <!-- ===== SCHERMATA: SFIDA UN BOT (scelta difficoltà) ===== -->
 <div id="screen-bot-difficulty" class="screen" data-nosnippet>
   <div id="bot-difficulty-header">
@@ -214,6 +230,15 @@
     </div>
 
     <div id="waiting-players" class="wait-seats"></div>
+
+    <!-- Mazzo comune o mazzi personali: lo sceglie il creatore, gli altri lo leggono -->
+    <div class="wait-botdiff">
+      <span class="wait-botdiff-label">Si gioca con</span>
+      <div id="waiting-decks" class="wait-diff" role="radiogroup" aria-label="Mazzi">
+        <button class="wait-diff-btn" data-decks="" role="radio">Mazzo comune</button>
+        <button class="wait-diff-btn" data-decks="1" role="radio">Mazzi personali</button>
+      </div>
+    </div>
 
     <div id="waiting-bot-controls" class="wait-botdiff" hidden>
       <span class="wait-botdiff-label">Difficoltà dei Bot</span>
@@ -432,6 +457,7 @@
   <div class="gameover-container menu-frame frame-solid">
     <h1 id="gameover-title">Fine Partita</h1>
     <p id="gameover-winner"></p>
+    <div id="gameover-campaign"></div>
     <div id="gameover-scores"></div>
     <p id="gameover-rematch-note" class="gameover-note hidden"></p>
     <div class="gameover-actions">
@@ -454,6 +480,7 @@
 <script src="/shared/cardart.js"></script>
 <script src="/shared/motion.js"></script>
 <script src="/shared/drag.js"></script>
+<script src="/shared/campaign.js"></script>
 <script src="/desktop/renderer.js"></script>
 <script src="/desktop/app.js"></script>
 </body>
