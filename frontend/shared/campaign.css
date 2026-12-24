@@ -302,8 +302,8 @@
 .cmp-map.tall .way.side.walked { stroke-width: 2.6; stroke-dasharray: 4 5; }
 
 /* Nastri dei territori */
-.cmp-ribbon { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); translate: -50% -50%; padding: 0; border: 0; background: none; color: var(--card-cream); font: inherit; font-size: clamp(0.82rem, 19 * var(--u), 1.15rem); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; cursor: pointer; filter: drop-shadow(0 2px 2px rgba(40, 16, 2, 0.5)); }
-.cmp-map.tall .cmp-ribbon { font-size: 0.92rem; }
+.cmp-ribbon { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); translate: -50% -50%; padding: 0; border: 0; background: none; color: var(--card-cream); font: inherit; font-size: clamp(0.74rem, 19 * var(--u), 1.15rem); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; cursor: pointer; filter: drop-shadow(0 2px 2px rgba(40, 16, 2, 0.5)); }
+.cmp-map.tall .cmp-ribbon { font-size: clamp(0.76rem, 17.2 * var(--u), 0.92rem); }
 .cmp-ribbon > span {
   display: flex;
   align-items: baseline;
@@ -334,8 +334,8 @@
 .cmp-stage.next { --rim: #e8b322; z-index: 3; }
 .cmp-stage.boss.locked { --rim: #a5752a; }
 .cmp-stage-name { text-shadow: 0 0 3px #f1dfb6, 0 0 3px #f1dfb6, 0 0 6px #f1dfb6, 0 0 9px #f1dfb6; }
-.cmp-stage-name { margin-top: 0.22em; font-size: clamp(0.8rem, 17 * var(--u), 1.05rem); }
-.cmp-map.tall .cmp-stage-name { font-size: 0.86rem; }
+.cmp-stage-name { width: max-content; max-width: max(100%, 7.4em); margin-top: 0.22em; text-wrap: balance; font-size: clamp(0.73rem, 17 * var(--u), 1.05rem); }
+.cmp-map.tall .cmp-stage-name { font-size: clamp(0.71rem, 16 * var(--u), 0.86rem); }
 .cmp-stage .cmp-pips { margin: 0.1em 0 0; padding: 0.1em 0.7em; background: radial-gradient(closest-side, rgba(241, 223, 182, 0.95) 40%, rgba(241, 223, 182, 0)); }
 .cmp-stage.locked { cursor: default; }
 .cmp-stage.locked .cmp-stage-name { opacity: 0.78; }
