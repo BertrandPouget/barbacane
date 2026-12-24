@@ -32,8 +32,11 @@ Il gioco è online su **[barbacane.quest](https://barbacane.quest)**: non serve 
 Dalla schermata iniziale si può scegliere tra:
 
 - **Gioca** — si crea una lobby e si ottiene un codice da condividere con gli amici, che lo usano per unirsi. In Sala d'Attesa il creatore può riempire i posti liberi con dei Bot, sceglierne la difficoltà e decidere l'ordine dei posti al tavolo (che determina quali Bastioni confinano); al momento della creazione si può anche attivare un timer per turno.
+- **Campagna** — si sceglie un mazzo di partenza e si affrontano 14 tappe contro i Bot, in ordine. Vincendo si ottengono carte, pacchetti e Monete con cui costruire un mazzo tutto proprio. Non serve registrarsi: i progressi sono legati a un codice, mostrato nella Campagna, con cui ritrovarli da un altro dispositivo.
 - **Tutorial** — una breve partita guidata contro il Manichino, giocata con le Maghe: si impara facendo, e le carte nuove si spiegano la prima volta che le tocchi.
 - **Catalogo** — tutte le carte del gioco, da sfogliare con calma.
+
+Anche una lobby può giocare con i **mazzi personali** invece che con il mazzo comune: ognuno porta uno dei propri, o uno dei sei mazzi tematici già pronti.
 
 Il gioco è pensato sia per desktop che per telefono, con due interfacce dedicate.
 
@@ -58,7 +61,7 @@ Ecco una breve introduzione al gioco e alle sue meccaniche principali. Per tutti
 
 ### Campo di Gioco
 
-Si gioca da 2 a 4 giocatori, con un mazzo comune di 200 carte. Ogni giocatore inizia con 3 Vite e pesca 6 carte.
+Si gioca da 2 a 4 giocatori, con un mazzo comune di 200 carte (o con [mazzi personali](#mazzi-personali)). Ogni giocatore inizia con 3 Vite e pesca 6 carte.
 
 Ogni giocatore ha un campo diviso in 4 Regioni:
 - **Avanscoperta** — dove si posizionano i Guerrieri offensivi: i loro ATT e GIT determinano la potenza d'attacco in Battaglia.
@@ -98,6 +101,17 @@ dove ATT e GIT dell'attaccante sono i valori più alti tra i suoi Guerrieri in A
 
 Schierare 3 Guerrieri della stessa Specie nella stessa Regione forma un'Orda: il giocatore sceglie quale effetto Orda attivare tra quelli dei Guerrieri coinvolti. L'effetto resta attivo finché l'Orda non si divide.
 
+### Mazzi Personali
+
+In questa variante ognuno pesca dal proprio mazzo e ha i propri scarti. Un mazzo è regolare se ha:
+
+- esattamente **40 carte**;
+- al massimo **2 Specie** di Guerrieri e almeno **10 Reclute**;
+- al massimo **18 Magie** e **24 Costruzioni**; con almeno una Magia servono **6 Reclute Maghe**;
+- al massimo **4 copie** di ogni Recluta, **3** delle altre carte comuni e **2** di quelle non comuni, rare e degli Eroi; un Eroe non può avere più copie della sua Recluta.
+
+Chi comincia ha un vantaggio, che con i mazzi personali viene compensato: parte con 1 Muro per Bastione invece di 3, e gli altri ricevono 1 Mana in più nei turni dal 3 al 6. Regole e mazzi pronti stanno in `assets/data/decks.json`, le tappe della Campagna in `assets/data/campaign.json`.
+
 ## Aggiungere una Nuova Carta
 
 Le carte vivono tutte in un unico file, `assets/data/cards.json`: è la fonte da cui leggono il motore di gioco, l'interfaccia e il generatore della grafica. Cambiare un costo, una statistica o il numero di copie di una carta esistente richiede solo di modificare quel file. Aggiungere una carta nuova, invece, richiede qualche passo in più.
@@ -115,7 +129,7 @@ Le carte vivono tutte in un unico file, `assets/data/cards.json`: è la fonte da
        walls_to_remove = random.sample(bastion.walls, min(max_walls, len(bastion.walls)))
        for wall in walls_to_remove:
            bastion.walls.remove(wall)
-           state.discard_pile.append(wall.instance_id)
+           state.discard(wall.instance_id)
        return {"walls_discarded": len(walls_to_remove)}
    ```
 
@@ -128,6 +142,8 @@ Le carte vivono tutte in un unico file, `assets/data/cards.json`: è la fonte da
 5. **Generare la grafica** con la [Card Factory](card_factory/README.md): si aggiunge l'illustrazione in `card_factory/images/<id>.png` e si lancia `python card_factory/2_generate_cards.py <id>`. La carta finita compare in `card_factory/output/full/` (con anteprima e minicarta in `output/preview/` e `output/mini/`) e da lì viene mostrata nel gioco.
 
 6. **Provarla** con la Modalità Test: aggiungendo l'`id` della carta a `assets/data/test_cards.json` e entrando con il nome `Test`, la si ritrova subito in mano.
+
+Con i mazzi personali una carta nuova cambia anche l'equilibrio dei mazzi: conviene inserirla in quelli tematici (`assets/data/decks.json`) e rimisurarli con `python -m bot_factory.decks arena`.
 
 Se la carta cambia le regole generali, ricordarsi di aggiornare anche [`assets/rules/rules.md`](assets/rules/rules.md). Se compare nel Tutorial, va ricontrollato anche quello.
 

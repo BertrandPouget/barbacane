@@ -17,7 +17,7 @@ Scopo: evitare che un Claude futuro **sbagli** o perda molto tempo. Non è docum
 ## Stato e convenzioni
 
 - Gioco **completo e in produzione** (tutte le carte di `assets/data/cards.json` implementate). Deploy automatico da GitHub su Render free tier + Postgres Neon: https://barbacane-online.onrender.com (servizio configurato dalla dashboard Render, niente Blueprint). Lavoro corrente: rifinitura. Interfaccia di partita: campo a triangoli sul mobile; il desktop tiene le Regioni rettangolari ma ne riprende colori, pittura e simboli.
-- **Voci della home** (identiche su desktop e mobile, da usare nei testi per gli utenti): **Gioca** (Crea/Unisciti lobby, Bot compresi), **Tutorial**, **Catalogo**.
+- **Voci della home** (identiche su desktop e mobile, da usare nei testi per gli utenti): **Gioca** (Crea/Unisciti lobby, Bot compresi), **Campagna**, **Tutorial**, **Catalogo**.
 - **Lingua**: commenti e messaggi al giocatore in italiano; rispondere all'utente in italiano.
 - **Python**: conda, ambiente `barbacane`. Avvio: `python main.py` → `http://localhost:8000` (desktop), `/m` (mobile; `?desktop=1` forza il desktop).
 - **Due client separati** con lo stesso protocollo: desktop `frontend/desktop/` (`app.js`, `renderer.js`, `style.css`) e mobile `frontend/mobile/` (`app.js`, `render.js`, `mobile.css`, con una sua copia della palette). **Ogni modifica di UI va fatta su entrambi.**
@@ -34,6 +34,7 @@ main.py            FastAPI: router, static, SPA, /m, /health, cache busting (?v=
 engine/
   models.py        Pydantic: carte, istanze, Player, GameState (mana_for_turn)
   cards.py, deck.py  Registry carte; mazzo, pescata, instance id
+  deckbuilding.py, campaign.py  Mazzi personali e campagna (dati in assets/data/decks.json, campaign.json)
   actions.py       Azioni di turno + pre-validazioni per carta (ActionError)
   effects.py       EFFECT_REGISTRY: Magie, Costruzioni, Orde
   battle.py        Adiacenza, statistiche con bonus, danni, resolve_battle
@@ -44,7 +45,7 @@ engine/
   bot/             IA dei Bot in partita: play.py (turno, ricerca, livelli), eval.py (modello appreso,
                    Schieramento), weights.json (i pesi)
 server/
-  routes.py        REST + WebSocket, _dispatch_action, timer, turni Bot
+  routes.py        REST + WebSocket, _dispatch_action, timer, turni Bot (campaign_routes.py: REST di campagna e profili)
   lobby.py         Lobby in memoria, Bot in lobby, rivincita multigiocatore
   ws_manager.py    Connessioni, broadcast, timer turno
   storage.py       Postgres (DATABASE_URL) o SQLite
@@ -53,10 +54,10 @@ frontend/          Servito su /; nella radice solo manifest, robots, sitemap
   mobile/          Client mobile (modulo Mob), ui.js (sheet, toast), board.js (campo a triangoli)
   shared/          Moduli comuni ai due client: ws, spotlight, sparks, audio, chronicle, session, dice,
                    cardart (minicarte), motion (transizioni), drag (giocare le carte trascinandole),
-                   turndial (segnaturno di inizio turno)
+                   turndial (segnaturno di inizio turno), campaign (.js e .css: campagna, editor dei mazzi)
 assets/            Servito su /assets: data/ (cards.json, test_cards.json), images/, sounds/, rules/
 card_factory/      Grafica carte (vedi suo README) → output/full, output/preview, output/mini, serviti su /card_images
-bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights.json
+bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights.json (decks.py: misura mazzi e tappe)
 ```
 
 ## Flusso di un'azione
@@ -74,7 +75,11 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - **Giocatore Singolo** (schermata `bot-difficulty`, non più raggiungibile dalla home): game_id `vs-…`, umano primo, timer disattivato.
 - **Bot**: girano in background **solo se almeno un umano è connesso**; il turno è calcolato tutto, salvato, poi raccontato al tavolo mossa per mossa (`bot_step`). Un turno da 3–4 s è accettabile: non sacrificare la forza per la velocità. Se una Magia del Bot aspetta la risposta di un umano (Magiscudo, Malcomune) `run_bot_turn` ritorna a turno aperto e riprende alla chiamata successiva: tutto ciò che fa dev'essere ripetibile.
 - **Forza dei Bot**: non è scritta a mano, sta nei pesi di `engine/bot/weights.json` (un modello lineare e una piccola rete, addestrati in self-play con `python -m bot_factory.train`; numpy/scipy solo in locale: il server valuta in Python puro, `requirements.txt` non cambia). Dopo aver cambiato carte, regole o le caratteristiche di `engine/bot/eval.py` i pesi vanno riaddestrati e i tre livelli (`PROFILES`) rimisurati con `arena`: ricetta e trappole dell'addestramento in `bot_factory/README.md`. I livelli differiscono per ampiezza di ricerca e rumore sul giudizio, mai per un errore fisso.
+- **Mazzi personali** (`state.personal_decks`: campagna e lobby con «Mazzi personali»): ogni giocatore ha `deck` e `discard_pile` suoi. Nel motore usare sempre `state.deck_of/discards_of/discard/undiscard`, mai `state.deck`/`state.discard_pile`: una carta va negli scarti del **proprietario**, ricavato dal numero dell'instance id (`OWNER_SPAN` in `models.py`).
+- **Regole dei mazzi** in `decks.json` → `rules`; i controlli sono in `deckbuilding.py` e ricopiati in `DeckRules` (`campaign.js`). Compensazione per chi non comincia: `start_walls`, `late_mana`. Cambiando carte, regole, mazzi o tappe: `python -m bot_factory.decks check`, poi `arena` e `campaign`.
+- **Campagna**: game_id `cp-…`, `mode="campaign"`, umano sempre `player_1`; se cade, la tappa finisce anche con più avversari vivi (`_check_winner`). Ricompensa data una volta sola da `_save_state` in `routes.py`: ogni salvataggio dopo una mossa passa da lì, non da `save_game`. Profilo anonimo nella tabella `profiles`: il suo codice vale da password, quindi mai nell'URL, nei log o in `public_state`.
 - **Cronaca**: le informazioni coperte (pescate, Muri, scarti dalla mano) vanno in `private_text`, mai nel testo pubblico. Una carta nuova che produce eventi/log merita una frase in `_tell_log`/`_tell_event`.
+- Partite `vs-…`, `cp-…` e tutorial hanno una sola riga in `players` (`player_1`).
 - **Tutorial**: copione a obiettivi con numeri tarati sulle carte vere (Mana, ATT/DIF, Muri): cambiare una carta usata può rompere i conti, ricontrollarli giocandolo. Il turno del Manichino è il `setup` dello step dopo «Fine Turno». `CARD_READS` (lettura delle carte al primo tocco) usa rettangoli in % sull'immagine della carta: se cambia il layout di `card.html` vanno ritarati. Selettori mobile in `_MOBILE_HIGHLIGHT_MAP`.
 - **Modalità Test**: nome `Test`/`Test2` → carte di `assets/data/test_cards.json` in cima al mazzo, 10 Mana e 5 Azioni a turno.
 - Rivincita e ripresa partita: `POST /game/rematch` (`state.mode` distingue i casi), `frontend/shared/session.js`.
@@ -120,7 +125,6 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - **Giocate senza Azioni** (eterea, Orde di Madeleine/Faust/Joseph, Cardo+Decumano): regola in `actions.py`, ricopiata in `_is_free` di `engine/bot/play.py` e nei client (`_isFreePlay`/`_isFreeComplete` desktop, `isFreePlay`/`isFreeComplete` mobile), che con 0 Azioni lasciano attive solo quelle.
 - **Muri a riprese**: i client mandano un `add_wall` per carta (girata col doppio clic/tocco); i successivi, fino a 3, sono gratis finché `len(state.log)` non cambia (`open_wall_slots` in `actions.py`). Un'azione nuova che non scrive nel log lascerebbe aperta l'Azione dei Muri.
 - Nessun salto turno automatico per disconnessione: solo con timer di lobby (`turn_timer > 0`).
-- Partite `vs-…` e tutorial hanno una sola riga in `players` (`player_1`).
 - **Transizioni** (`motion.js`): i client ridisegnano tutto a ogni `state_update`; si anima solo ciò che ha `data-instance-id`. Gli avversari sul desktop sono riassunti senza carte: le loro animazioni sono in `_animateOpponents`. Le Costruzioni incomplete sono coricate (classe `lying`, ruotata dal CSS tranne nei fantasmi: la rotazione in volo e la gemma dritta le fa `motion.js`); in una fila vanno avvolte con `lyingSlot` (renderer/render), che tiene il posto orizzontale.
 - **Trascinamento** (`drag.js`): le zone valide per carta sono in `DragPlay.zonesFor`; la giocata al rilascio è in `_playDropped`/`playDropped` dei due client. Una carta con un nuovo modo di essere giocata va gestita anche lì.
 - **Minicarte** (`cardart.js`, classi `.mc-*` in entrambi i CSS): sopra una carta `.has-art` il CSS nasconde tutto tranne minicarta e badge del costo; ciò che deve restare visibile va marcato `card-keep`. Il corpo del nome è tarato sul nome più lungo: se arriva un nome più lungo, usa `mini_name`. Le carte assegnate a un Guerriero si disegnano sotto di lui in `CardArt.attachAssigned` (un nuovo tipo assegnabile va gestito lì). La cornice (progetto 280×400) ha le misure in tre posti da tenere allineati: `FRAME_SVG` in `cardart.js`, le % delle `.mc-*` nei due CSS, `FRAME_MINI` di `card.html` (dorso piccolo).

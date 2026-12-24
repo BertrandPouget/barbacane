@@ -9,6 +9,7 @@ engine/bot/
   weights.json      ← i pesi appresi (~65 KB): l'unico prodotto di questa cartella che serve al gioco
 bot_factory/
   train.py          ← CLI: selfplay, fit, arena, prior
+  decks.py          ← CLI dei mazzi personali: arena, random, campaign, check
   requirements.txt  ← numpy, scipy (solo in locale: il server valuta in Python puro)
   lab/              ← dati (.npz) e pesi intermedi dell'addestramento, non versionata
 ```
@@ -249,6 +250,29 @@ Facile    contro random    ██████████████░░░�
 A 4 giocatori un Difficile contro tre Normali vince il 58% delle partite (a parità di forza sarebbe il 25%); 2 partite su 220 non finiscono entro il limite di turni.
 
 Tempi, misurati su un solo processo: il Difficile impiega in media 51 ms a turno a 2 giocatori (p95 128 ms) e 200 ms a 4 (p95 543 ms). Per i casi estremi c'è un tetto: dopo 3 secondi il Bot smette di guardare le seconde mosse, dopo 6 chiude la ricerca con la mossa migliore trovata fin lì. I tempi stampati da `arena` sono più alti, perché lì i processi in parallelo si contendono la CPU.
+
+---
+
+## Mazzi personali
+
+`python -m bot_factory.decks` misura i mazzi pronti e le regole di `assets/data/decks.json`, sempre Bot contro Bot:
+
+| Comando | Cosa misura |
+|---|---|
+| `arena` | girone tra i sei mazzi tematici, alternando chi comincia |
+| `random` | mazzi casuali regolari: quanto pesa ogni carta sull'esito |
+| `campaign` | quante volte un Bot Normale supera ogni tappa, col mazzo di partenza e con quelli tematici |
+| `check` | se i mazzi pronti rispettano le regole |
+
+Cosa è emerso (partite a 2 giocatori):
+
+- **Cominciare vale molto.** Senza compensazione chi comincia vince il 72% delle partite tra Bot Normali. Con i Muri iniziali diversi (1 contro 3 per Bastione) e 1 Mana in più agli altri nei turni 3–6 scende al 51% (±3, 284 partite); tra Bot Difficili resta al 62% (±2,3, 455 partite). Nel mazzo comune, dove non c'è compensazione, tra Difficili è al 71%.
+- **La dimensione conta poco.** Tra 30, 40, 50 e 60 carte le differenze sono piccole.
+- **Nessuna carta è da vietare:** l'effetto di una copia in più sull'esito resta entro ±0,26 in log-odds.
+- **I Nani da soli non reggono** (14–25% di vittorie): hanno Gittata 0 e si fermano davanti ai Fossati. Per questo il loro tema è affiancato dagli Umani.
+- **I temi non sono alla pari:** tra il 41% e il 61% con i Normali, tra il 37,5% (Umani) e il 66,7% (Elfi) con i Difficili.
+
+I pesi attuali sono addestrati solo con il mazzo comune: il Bot gioca i mazzi personali senza averli mai visti, quindi queste misure dicono quanto rende un mazzo in mano a *questo* Bot.
 
 ---
 

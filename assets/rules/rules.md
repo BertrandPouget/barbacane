@@ -18,7 +18,7 @@ Il vostro nucleo ha originariamente tre Vite, esse possono aumentare e ovviament
 Nelle prossime sezioni entreremo più nel dettaglio sulle singole regole del gioco, su come si struttura un turno e come posizionare le vostre carte per formare il miglior campo da gioco possibile.
 
 ## Carte
-Le carte sono il fondamento di tutto Barbacane. Ne esistono tre macrotipologie: i Guerrieri, le Magie e le Costruzioni. I Guerrieri a loro volta si dividono in Reclute ed Eroi, mentre le Magie possono essere Anatemi, Sortilegi o Incantesimi. Tutti i giocatori attingono da un unico mazzo comune posizionato al centro del tavolo.
+Le carte sono il fondamento di tutto Barbacane. Ne esistono tre macrotipologie: i Guerrieri, le Magie e le Costruzioni. I Guerrieri a loro volta si dividono in Reclute ed Eroi, mentre le Magie possono essere Anatemi, Sortilegi o Incantesimi. Tutti i giocatori attingono da un unico mazzo comune posizionato al centro del tavolo (a meno che non giochiate con la variante dei Mazzi Personali, descritta più avanti).
 
 Per giocare una carta occorre utilizzare un’Azione e, per Guerrieri e Costruzioni, spendere il Mana richiesto. Ogni giocatore ha a disposizione due Azioni per turno, mentre il Mana si ottiene in base al numero del turno corrente. Maggiori dettagli saranno dati nella sezione ‘Turno’ di questa guida.
 
@@ -134,6 +134,23 @@ Il Bastione perde 1 Muro, venendo completamente distrutto. Rimangono 2 Danni non
 
 ## Fine del Gioco
 La partita termina quando solo uno dei giocatori ha ancora almeno una Vita. Tale giocatore è il vincitore.
+
+## Variante: Mazzi Personali
+In questa variante non c'è un mazzo comune: ogni giocatore porta il proprio, e ha anche i propri scarti. Una carta finisce sempre negli scarti del suo proprietario, chiunque la stesse usando. Quando il vostro mazzo finisce, si rimescolano i vostri scarti.
+
+Un mazzo è regolare se rispetta queste condizioni:
+- Ha esattamente 40 carte.
+- Ha Guerrieri di non più di due Specie, e almeno 10 Reclute.
+- Ha al massimo 18 Magie e 24 Costruzioni. Se contiene Magie, deve avere almeno 6 Reclute Maghe.
+- Ha al massimo quattro copie di ogni Recluta, tre delle altre carte comuni, due di quelle non comuni, rare e degli Eroi. Un Eroe non può avere più copie della sua Recluta.
+
+La rarità dipende da quante copie di una carta esistono nel mazzo comune: comune con quattro, non comune con tre, rara con due.
+
+Per compensare il vantaggio di chi comincia, i Muri iniziali e il Mana cambiano:
+- Il primo giocatore inizia con un Muro in ciascun Bastione, tutti gli altri con tre. I Muri si prendono dalla cima del proprio mazzo.
+- Dal turno 3 al turno 6, chi non ha cominciato riceve un Mana in più.
+
+Tutte le altre regole restano invariate.
 
 ## Glossario
 
