@@ -382,5 +382,7 @@ const CardArt = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorateHome);
   else decorateHome();
 
-  return { imageUrl, miniUrl, setPreview, showFull, attach, attachAssigned, flipWall, update, handInfo, preload };
+  // FRAME_SVG e nameNode: per i pannelli disegnati come carte (campaign.js → tile)
+  return { imageUrl, miniUrl, setPreview, showFull, attach, attachAssigned, flipWall, update, handInfo, preload,
+           FRAME_SVG, nameNode: _nameNode };
 })();
