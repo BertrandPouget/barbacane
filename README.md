@@ -32,7 +32,7 @@ Il gioco è online su **[barbacane.quest](https://barbacane.quest)**: non serve 
 Dalla schermata iniziale si può scegliere tra:
 
 - **Gioca** — si crea una lobby e si ottiene un codice da condividere con gli amici, che lo usano per unirsi. In Sala d'Attesa il creatore può riempire i posti liberi con dei Bot, sceglierne la difficoltà e decidere l'ordine dei posti al tavolo (che determina quali Bastioni confinano); al momento della creazione si può anche attivare un timer per turno.
-- **Campagna** — si sceglie un mazzo di partenza e si affrontano 14 tappe contro i Bot, in ordine. Vincendo si ottengono carte, pacchetti e Monete con cui costruire un mazzo tutto proprio. Non serve registrarsi: i progressi sono legati a un codice, mostrato nella Campagna, con cui ritrovarli da un altro dispositivo.
+- **Campagna** — si sceglie un mazzo di partenza e si attraversa una mappa di 22 tappe contro i Bot: da uno a tre avversari per volta, più una deviazione facoltativa in ogni territorio. Vincendo si ottengono carte, pacchetti e Monete con cui costruire un mazzo tutto proprio. Non serve registrarsi: i progressi sono legati a un codice, mostrato nella Campagna, con cui ritrovarli da un altro dispositivo.
 - **Tutorial** — una breve partita guidata contro il Manichino, giocata con le Maghe: si impara facendo, e le carte nuove si spiegano la prima volta che le tocchi.
 - **Catalogo** — tutte le carte del gioco, da sfogliare con calma.
 

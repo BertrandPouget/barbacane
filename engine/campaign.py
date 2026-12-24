@@ -103,12 +103,23 @@ def playable_deck(profile: dict, deck_id: str, owned_only: bool) -> dict:
 # Tappe
 # ---------------------------------------------------------------------------
 
+def opens_after(stage: dict) -> Optional[str]:
+    """La tappa da vincere per aprire questa: quella indicata in `after`, altrimenti
+    la precedente sulla strada principale (le deviazioni, `side`, non la sbarrano)."""
+    if "after" in stage:
+        return stage["after"]
+    road = [s["id"] for s in STAGES if not s.get("side")]
+    i = road.index(stage["id"])
+    return road[i - 1] if i else None
+
+
 def is_unlocked(profile: dict, stage_id: str) -> bool:
-    """Le tappe si aprono in ordine: serve aver vinto la precedente."""
-    index = next((i for i, s in enumerate(STAGES) if s["id"] == stage_id), None)
-    if index is None or not profile["starter"]:
+    """Una tappa già vinta resta aperta anche se poi la strada cambia."""
+    stage = STAGE_BY_ID.get(stage_id)
+    if stage is None or not profile["starter"]:
         return False
-    return index == 0 or bool(profile["wins"].get(STAGES[index - 1]["id"]))
+    before = opens_after(stage)
+    return before is None or bool(profile["wins"].get(before) or profile["wins"].get(stage_id))
 
 
 def _foe_deck(foe: dict) -> dict:
@@ -133,26 +144,26 @@ def create_stage_game(stage_id: str, deck: dict, player_name: str, profile_id: O
     state.bot_player_ids = [p.id for p in state.players[1:]]
     state.bot_difficulty = stage["difficulty"]
     state.campaign = {"profile_id": profile_id, "stage_id": stage_id, "reward": None}
-    _apply_rules(state, stage.get("rules", {}))
+    _apply_rules(state, stage)
     return state
 
 
-def _apply_rules(state: GameState, rules: dict) -> None:
-    """Condizioni speciali della tappa. Le carte vengono sempre dal mazzo di chi
-    le riceve, così il conto delle carte in gioco torna."""
-    for i, player in enumerate(state.players):
-        foe = i > 0
+def _apply_rules(state: GameState, stage: dict) -> None:
+    """Condizioni speciali della tappa: `rules` (my_walls, my_lives) per il giocatore,
+    e per ogni avversario le sue (walls, lives, buildings). Le carte vengono sempre dal
+    mazzo di chi le riceve, così il conto delle carte in gioco torna."""
+    mine = stage.get("rules", {})
+    for player, extra in zip(state.players, [{"walls": mine.get("my_walls", 0), "lives": mine.get("my_lives", 0)},
+                                             *stage["foes"]]):
+        delta = extra.get("walls", 0)
         for bastion in (player.field.bastion_left, player.field.bastion_right):
-            delta = rules.get("foe_walls" if foe else "my_walls", 0)
             for _ in range(max(0, delta)):
                 bastion.walls.append(make_wall_instance(player.deck.pop(0)))
             for _ in range(min(len(bastion.walls), max(0, -delta))):
                 player.discard_pile.append(bastion.walls.pop().instance_id)
-        if not foe:
-            continue
-        for _ in range(rules.get("foe_lives", 0)):
+        for _ in range(extra.get("lives", 0)):
             player.life_cards.append(player.deck.pop(0))
-        for building in rules.get("foe_buildings", []):
+        for building in extra.get("buildings", []):
             iid = next((c for c in player.deck if get_base_card_id(c) == building["id"]), None)
             if iid is None:
                 continue

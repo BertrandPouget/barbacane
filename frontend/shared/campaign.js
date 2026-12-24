@@ -393,29 +393,22 @@ const Campaign = (() => {
   const LOCK = '<svg viewBox="0 0 20 20"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h12v8H4z" fill="currentColor"/></svg>';
   const CROWN = '<svg viewBox="0 0 40 22"><path d="M3 20 1 5l9 7L20 1l10 11 9-7-2 15z" fill="#fbc402" stroke="#4a2c15" stroke-width="2" stroke-linejoin="round"/></svg>';
 
-  // Disegni a penna dei territori (viewBox 120×60)
-  const PINE = 'M0 -44 L-11 -24h5L-15 -8h30L6 -24h5Z M0 -8v8';
-  const at = (x, y, s, d) => `<path d="${d}" transform="translate(${x} ${y}) scale(${s})"/>`;
-  const LANDS = {
-    confini: 'M2 56q18-24 36 0M28 56q22-34 46 0M88 58V20M88 23h20l6 6-6 6H88M88 40H72l-6 5 6 5h16',
-    bosco: [[16, 57, .8], [40, 58, 1.15], [66, 57, .9], [90, 58, 1.2], [110, 57, .7]].map(([x, y, s]) => at(x, y, s, PINE)).join(''),
-    officine: 'M6 57V32l20-14 20 14v25zM34 23V9h8v20M20 57V43h12v14M38 5q5-3 1-6M62 38h46q-3 10-20 11l4 9H70l4-9q-10-2-12-11zM84 38V26h16v6H84',
-    scuole: 'M10 58V28h18v30zM5 28 19 4l14 24zM19 58V46M50 57q-13-10-2-24 2 8 6 6-1-11 7-17-1 11 6 17 8 11-4 18zM88 26q-11 15 0 22 11-7 0-22zM108 14l3 7 7 .6-5 5 1.6 7-6.6-4-6.6 4 1.6-7-5-5 7-.6z',
-    barbacane: 'M6 58V22h5v-6h6v6h6v-6h6v6h5v36zM86 58V22h5v-6h6v6h6v-6h6v6h5v36zM34 58V34h6v-5h7v5h6v-5h7v5h6v-5h7v5h6v-5h7v24M52 58V48q8-10 16 0v10M20 16V2l12 4-12 5M100 16V2l12 4-12 5',
-  };
-  const landDrawing = id => {
-    const d = LANDS[id] || LANDS.confini;
-    return `<svg viewBox="-4 -4 128 66" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${d[0] === '<' ? d : `<path d="${d}"/>`}</svg>`;
-  };
+  const SWORDS = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l11 11M17 3L6 14M12 16l4-4M8 16l-4-4M15 15l2 2M5 15l-2 2"/></svg>';
 
-  /** Bordo frastagliato di un territorio dipinto, sempre uguale per lo stesso seme. */
-  function tornEdge(seed) {
-    let s = seed * 9301 + 49297;
-    const rnd = max => { s = (s * 9301 + 49297) % 233280; return (s / 233280 * max).toFixed(1); };
-    const top = [], right = [], bottom = [], left = [];
-    for (let x = 1; x < 100; x += 3.1) { top.push(`${x.toFixed(1)}% ${rnd(7)}px`); bottom.unshift(`${x.toFixed(1)}% calc(100% - ${rnd(7)}px)`); }
-    for (let y = 2; y < 100; y += 6) { right.push(`calc(100% - ${rnd(6)}px) ${y}%`); left.unshift(`${rnd(6)}px ${y}%`); }
-    return `polygon(${[...top, ...right, ...bottom, ...left].join(',')})`;
+  /** La tappa da vincere per aprirne un'altra (come opens_after in engine/campaign.py). */
+  function before(stage) {
+    if (stage.after) return stage.after;
+    const road = data.stages.filter(s => !s.side), i = road.indexOf(stage);
+    return i > 0 ? road[i - 1].id : null;
+  }
+  const stageById = id => data.stages.find(s => s.id === id);
+  const won = stage => !!profile.wins[stage.id];
+  const isOpen = stage => won(stage) || !before(stage) || !!profile.wins[before(stage)];
+
+  /** Dove si è arrivati: la tappa più avanti sulla strada; poi ciò che si è saltato e le deviazioni. */
+  function nextStage() {
+    const todo = data.stages.filter(s => !won(s) && isOpen(s));
+    return todo.filter(s => !s.side).pop() || todo[0] || null;
   }
 
   const lastDeck = () => {
@@ -432,10 +425,9 @@ const Campaign = (() => {
 
   function viewMap() {
     if (!started()) return viewStart();
-    const next = data.stages.find(s => !profile.wins[s.id]);
-    const won = data.stages.filter(s => profile.wins[s.id]).length;
+    const next = nextStage();
     return [
-      status('Tappe superate', won, data.stages.length),
+      status('Tappe superate', data.stages.filter(won).length, data.stages.length),
       next ? nextPanel(next) : h('section', { class: 'cmp-next done menu-frame menu-frame-small menu-frame-gold' },
         h('div', { class: 'cmp-next-text' }, h('h3', {}, 'Il Barbacane è tuo'),
           h('p', {}, `Hai superato tutte le tappe. Rigiocandole guadagni ${data.coins.win} Monete a vittoria, per completare la collezione.`))),
@@ -450,11 +442,11 @@ const Campaign = (() => {
     const chapter = data.chapters.find(c => c.id === stage.chapter);
     const rules = stageRules(stage);
     return h('section', { class: 'cmp-next menu-frame menu-frame-small menu-frame-gold', 'aria-label': 'Prossima tappa' },
-      h('span', { class: `cmp-window tint-${stage.chapter}` }, stage.foes.map(f => h('img', { class: isHero(faceOf(f.name)) ? 'hero' : null, src: CardArt.miniUrl(faceOf(f.name)), alt: '', draggable: 'false' }))),
+      h('span', { class: `cmp-window n${stage.foes.length} tint-${stage.chapter}` }, stage.foes.map(f => h('img', { class: isHero(faceOf(f.name)) ? 'hero' : null, src: CardArt.miniUrl(faceOf(f.name)), alt: '', draggable: 'false' }))),
       h('div', { class: 'cmp-next-text' },
-        h('small', {}, `Prossima tappa · ${chapter.name}`),
+        h('small', {}, `${stage.side ? 'Deviazione' : 'Prossima tappa'} · ${chapter.name}`),
         h('h3', {}, stage.name),
-        h('p', { class: 'cmp-foe' }, `Contro ${foes(stage)}`, pips(stage.difficulty)),
+        h('p', { class: 'cmp-foe' }, `Contro ${foes(stage)}`, pips(challenge(stage))),
         h('p', {}, stage.text),
         rules.length ? h('p', { class: 'cmp-twist' }, rules.join(' ')) : null),
       h('div', { class: 'cmp-next-go' },
@@ -463,93 +455,97 @@ const Campaign = (() => {
         h('button', { type: 'button', class: 'cmp-link', onclick: () => showStage(stage) }, deck ? `Con «${deck.name}» · cambia` : 'Dettagli')));
   }
 
-  const foes = stage => stage.foes.map(f => f.name).join(' e ');
+  const foes = stage => stage.foes.map(f => f.name).join(', ').replace(/, ([^,]*)$/, ' e $1');
   /** La carta col volto di un avversario (alcuni Eroi hanno il nome in greco: vale l'id). */
   function faceOf(name) {
     const id = name.toLowerCase().replace(/ /g, '_');
     return defs()[id] ? id : 'patrizio';
   }
 
-  let mapWatcher = null;   // ridisegna il sentiero quando la mappa cambia misura
+  let mapWatcher = null;   // cambia disegno (orizzontale o verticale) quando cambia lo spazio
 
   function theMap(next) {
-    const nodes = [];
-    const path = h('div', { class: 'cmp-path', 'aria-hidden': 'true' });
-    const map = h('div', { class: 'cmp-map' }, path, data.chapters.map((ch, row) => {
-      const stages = data.stages.filter(s => s.chapter === ch.id);
-      const reached = stages.some(s => profile.wins[s.id] || s === next);
-      return h('section', { class: `cmp-land land-${ch.id}${reached ? '' : ' far'}${row % 2 ? ' back' : ''}` },
-        h('div', { class: 'cmp-paint', style: `clip-path:${tornEdge(row + 1)}` }),
-        drawing('cmp-ink', landDrawing(ch.id)),
-        h('h3', { class: 'cmp-ribbon' }, h('span', {}, ch.name)),
-        h('p', { class: 'cmp-land-text' }, ch.text),
-        h('div', { class: 'cmp-stages' }, stages.map(stage => {
-          const node = stageNode(stage, next);
-          nodes.push(node);
-          return node;
-        })));
-    }));
+    const map = h('div', { class: 'cmp-map' });
+    let kind = null;
+    const draw = () => {
+      const now = map.clientWidth >= 700 ? 'wide' : 'tall';
+      if (!map.clientWidth || now === kind) return;
+      kind = now;
+      const { size, ribbons, svg } = CampaignMap.build(kind, { stages: data.stages, before, open: isOpen,
+        reached: id => data.stages.some(s => s.chapter === id && isOpen(s)) });
+      const spot = ([x, y]) => `--x:${x};--y:${y}`;
+      map.className = `cmp-map ${kind}`;
+      map.style.aspectRatio = size.join(' / ');
+      fill(map, h('div', { class: 'cmp-scene' },
+        drawing('cmp-ground', svg),
+        data.chapters.map(ch => ribbon(ch, spot(ribbons[ch.id]))),
+        data.stages.map(s => stageNode(s, next, spot(s.at[kind])))));
+    };
     if (mapWatcher) mapWatcher.disconnect();
-    mapWatcher = new ResizeObserver(() => drawPath(map, path, nodes));
+    mapWatcher = new ResizeObserver(draw);
     mapWatcher.observe(map);
     return h('div', { class: 'cmp-map-frame menu-frame menu-frame-small' }, map);
   }
 
-  function stageNode(stage, next) {
-    const number = data.stages.indexOf(stage) + 1;
-    const done = !!profile.wins[stage.id], here = stage === next, locked = !done && !here;
-    const before = data.stages[number - 2];
-    return h('button', { type: 'button', 'aria-disabled': locked ? 'true' : null,
-      class: `cmp-stage${done ? ' done' : ''}${locked ? ' locked' : ''}${here ? ' next' : ''}${stage.boss ? ' boss' : ''}`,
-      'aria-label': `Tappa ${number}: ${stage.name}, contro ${foes(stage)}. ${done ? 'Vinta' : here ? 'Da affrontare' : 'Ancora chiusa'}`,
-      onclick: () => (locked ? ui.toast(`Si apre vincendo «${before.name}»`, 'info') : showStage(stage)) },
-      h('span', { class: 'cmp-medal' },
-        here ? h('span', { class: 'cmp-here' }, 'Sei qui') : stage.boss ? drawing('cmp-crown', CROWN) : null,
-        h('span', { class: 'cmp-medal-rim' }, h('span', { class: `cmp-medal-in${stage.foes.length > 1 ? ' two' : ''}` },
-          stage.foes.map(f => h('img', { src: CardArt.miniUrl(faceOf(f.name)), alt: '', draggable: 'false', loading: 'lazy' })))),
-        h('b', { class: 'cmp-num' }, `${number}`),
-        done ? drawing('cmp-seal', CHECK) : locked ? drawing('cmp-seal lock', LOCK) : null),
-      h('b', { class: 'cmp-stage-name' }, stage.name),
-      locked ? null : h('small', {}, h('span', {}, foes(stage)), pips(stage.difficulty)));
+  const stagesOf = ch => data.stages.filter(s => s.chapter === ch.id);
+
+  /** Il nastro col nome di un territorio: apre l'elenco delle sue tappe. */
+  function ribbon(ch, style) {
+    const list = stagesOf(ch), n = list.filter(won).length, reached = list.some(isOpen);
+    return h('button', { type: 'button', style, class: `cmp-ribbon tint-${ch.id}${reached ? '' : ' far'}${n === list.length ? ' won' : ''}`,
+      'aria-label': `${ch.name}: ${n} tappe superate su ${list.length}`, onclick: () => showChapter(ch) },
+      h('span', {}, ch.name, h('small', {}, `${n}/${list.length}`)));
   }
 
-  /** Il sentiero tra una tappa e l'altra: pieno fin dove si è arrivati, poi tratteggiato. */
-  function drawPath(map, path, nodes) {
-    const box = map.getBoundingClientRect();
-    if (!box.width) return;
-    const spots = nodes.map(n => {
-      const r = n.querySelector('.cmp-medal-rim').getBoundingClientRect();
-      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, r: r.width / 2, open: !n.classList.contains('locked') };
-    });
-    const lines = spots.slice(1).map((b, i) => {
-      const a = spots[i];
-      let d;
-      if (Math.abs(a.y - b.y) < a.r) {
-        const dx = b.x - a.x, sway = (i % 2 ? -1 : 1) * a.r * 0.45;
-        d = `M${a.x} ${a.y}C${a.x + dx * 0.4} ${a.y + sway} ${b.x - dx * 0.4} ${b.y - sway} ${b.x} ${b.y}`;
-      } else {
-        // Da un territorio al successivo: gira al largo dei nomi, dal lato esterno
-        const side = a.x > box.width / 2 ? 1 : -1;
-        const room = (side > 0 ? box.width - Math.max(a.x + a.r, b.x + b.r) : Math.min(a.x - a.r, b.x - b.r)) - 8;
-        const out = Math.max(10, Math.min(room, a.r * 1.3)) * 1.25;
-        d = `M${a.x + side * a.r * 0.9} ${a.y}C${a.x + side * (a.r + out)} ${a.y + 10} ${b.x + side * (b.r + out)} ${b.y - 10} ${b.x + side * b.r * 0.9} ${b.y}`;
-      }
-      return `<path d="${d}" class="${b.open ? 'walked' : 'ahead'}"/>`;
-    });
-    path.innerHTML = `<svg width="${box.width}" height="${box.height}">${lines.join('')}</svg>`;
+  function showChapter(ch) {
+    dialog(ch.name, [
+      h('p', { class: 'cmp-note lead' }, ch.text),
+      h('div', { class: 'cmp-rows' }, stagesOf(ch).map(s => {
+        const state = won(s) ? 'done' : isOpen(s) ? 'open' : 'locked';
+        return h('button', { type: 'button', class: `cmp-row ${state}`, disabled: state === 'locked', onclick: () => showStage(s) },
+          drawing('cmp-seal', state === 'done' ? CHECK : state === 'locked' ? LOCK : SWORDS),
+          h('b', {}, s.name), h('small', {}, `${s.side ? 'Deviazione · ' : ''}${state === 'locked' ? `si apre vincendo «${stageById(before(s)).name}»` : `contro ${foes(s)}`}`),
+          pips(challenge(s)));
+      })),
+    ]);
+  }
+
+  /** Quanto è dura una tappa: il livello dei Bot, più un gradino per ogni avversario oltre il primo. */
+  function challenge(stage) {
+    const levels = Object.keys(DIFFICULTY);
+    return levels[Math.min(levels.length, levels.indexOf(stage.difficulty) + stage.foes.length) - 1];
+  }
+
+  function stageNode(stage, next, style) {
+    const number = data.stages.filter(s => !s.side).indexOf(stage) + 1;
+    const done = won(stage), here = stage === next, locked = !isOpen(stage), many = stage.foes.length;
+    const state = done ? 'Vinta' : locked ? 'Ancora chiusa' : 'Da affrontare';
+    return h('button', { type: 'button', style, 'aria-disabled': locked ? 'true' : null,
+      class: `cmp-stage n${many}${done ? ' done' : locked ? ' locked' : ' open'}${here ? ' next' : ''}${stage.boss ? ' boss' : ''}${stage.side ? ' side' : ''}`,
+      'aria-label': `${stage.side ? 'Deviazione' : `Tappa ${number}`}: ${stage.name}, contro ${foes(stage)}. ${state}`,
+      onclick: () => (locked ? ui.toast(`Si apre vincendo «${stageById(before(stage)).name}»`, 'info') : showStage(stage)) },
+      h('span', { class: 'cmp-medal' },
+        here ? h('span', { class: 'cmp-here' }, 'Sei qui') : stage.boss ? drawing('cmp-crown', CROWN) : null,
+        // Un medaglione per avversario: si vede subito in quanti sono
+        stage.foes.map(f => h('span', { class: 'cmp-medal-rim' }, h('span', { class: 'cmp-medal-in' },
+          h('img', { src: CardArt.miniUrl(faceOf(f.name)), alt: '', draggable: 'false' })))),
+        stage.side ? drawing('cmp-num', SWORDS) : h('b', { class: 'cmp-num' }, `${number}`),
+        done ? drawing('cmp-seal', CHECK) : locked ? drawing('cmp-seal lock', LOCK) : null),
+      h('b', { class: 'cmp-stage-name' }, stage.name),
+      locked ? null : pips(challenge(stage)));
   }
 
   function stageRules(stage) {
-    const r = stage.rules || {}, out = [];
-    const foe = stage.foes.length > 1 ? 'Ogni avversario' : stage.foes[0].name;
+    const mine = stage.rules || {}, out = [];
     if (stage.foes.length > 1) out.push(`Giochi contro ${stage.foes.length} avversari, ognuno per sé.`);
     if (stage.first) out.push('Cominci tu.');
-    if (r.foe_lives) out.push(`${foe} ha ${plural(r.foe_lives, 'Vita', 'Vite')} in più.`);
-    if (r.foe_walls) out.push(`${foe} ha ${plural(r.foe_walls, 'Muro', 'Muri')} in più per Bastione.`);
-    if (r.my_walls < 0) out.push(`Parti con ${plural(-r.my_walls, 'Muro', 'Muri')} in meno per Bastione.`);
-    if (r.foe_buildings) {
-      out.push(`${foe} ha già in gioco: ${r.foe_buildings.map(b => defs()[b.id].name + (b.completed ? ' (completa)' : '')).join(', ')}.`);
-    }
+    if (mine.my_lives) out.push(`Hai ${plural(mine.my_lives, 'Vita', 'Vite')} in più.`);
+    if (mine.my_walls) out.push(`Parti con ${plural(Math.abs(mine.my_walls), 'Muro', 'Muri')} in ${mine.my_walls > 0 ? 'più' : 'meno'} per Bastione.`);
+    stage.foes.forEach(f => {
+      if (f.lives) out.push(`${f.name} ha ${plural(f.lives, 'Vita', 'Vite')} in più.`);
+      if (f.walls) out.push(`${f.name} ha ${plural(f.walls, 'Muro', 'Muri')} in più per Bastione.`);
+      if (f.buildings) out.push(`${f.name} ha già in gioco: ${f.buildings.map(b => defs()[b.id].name + (b.completed ? ' (completa)' : '')).join(', ')}.`);
+    });
     return out;
   }
 
@@ -571,7 +567,6 @@ const Campaign = (() => {
 
   function showStage(stage) {
     let chosen = lastDeck();
-    const won = profile.wins[stage.id];
     const list = h('div', { class: 'cmp-choices', role: 'radiogroup', 'aria-label': 'Mazzo da usare' });
     const draw = () => fill(list, profile.decks.map(d => {
       const ok = DeckRules.valid(d.cards, owned());
@@ -584,13 +579,13 @@ const Campaign = (() => {
     const [difficulty] = DIFFICULTY[stage.difficulty];
     dialog(stage.name, [
       h('div', { class: 'cmp-brief' },
-        h('div', { class: `cmp-portraits${stage.foes.length > 1 ? ' two' : ''}` }, stage.foes.map(f =>
-          tile({ name: f.name, sub: stage.boss ? `Capo · ${difficulty}` : difficulty, artId: faceOf(f.name), cls: 'short' }))),
+        h('div', { class: `cmp-portraits n${stage.foes.length}` }, stage.foes.map((f, i) =>
+          tile({ name: f.name, sub: stage.boss && !i ? `Capo · ${difficulty}` : difficulty, artId: faceOf(f.name), cls: 'short' }))),
         h('div', { class: 'cmp-brief-text' },
           h('p', {}, stage.text),
           rules.length ? h('ul', { class: 'cmp-rules' }, rules.map(t => h('li', {}, t))) : null,
-          h('h4', {}, won ? 'Già vinta' : 'In palio'),
-          won ? h('p', {}, `Rigiocandola guadagni ${data.coins.win} Monete se vinci, ${data.coins.loss} se perdi.`) : loot(stage.reward))),
+          h('h4', {}, won(stage) ? 'Già vinta' : 'In palio'),
+          won(stage) ? h('p', {}, `Rigiocandola guadagni ${data.coins.win} Monete se vinci, ${data.coins.loss} se perdi.`) : loot(stage.reward))),
       h('h4', {}, 'Il tuo mazzo'),
       list,
       chosen ? null : h('p', { class: 'cmp-note' }, 'Nessun mazzo è pronto: sistemane uno nella scheda Mazzi.'),
@@ -990,13 +985,13 @@ const Campaign = (() => {
     try { await loadData(); } catch (_) { return; }
     const stage = data.stages.find(s => s.id === info.stage_id), r = info.reward || {};
     if (!stage) return;
-    const index = data.stages.indexOf(stage);
+    const last = data.stages.filter(s => !s.side).pop();
     fill(box,
       h('h3', {}, r.won ? (r.first ? `Tappa superata: ${stage.name}` : stage.name) : `${stage.name}: da riprovare`),
       r.coins ? h('p', {}, 'Hai guadagnato ', coins(r.coins)) : null,
       r.cards && r.cards.length ? cardResults(r.cards) : null,
       r.packs && r.packs.length ? h('p', {}, `Da aprire: ${r.packs.map(id => pack(id).name).join(', ')}`) : null,
-      r.won && r.first && index === data.stages.length - 1 ? h('p', {}, 'Hai finito la campagna. Le tappe si possono rigiocare per completare la collezione.') : null,
+      r.won && r.first && stage === last ? h('p', {}, 'Hai finito la strada del Barbacane. Restano le deviazioni, e ogni tappa si può rigiocare.') : null,
       h('div', { class: 'cmp-actions' }, button('Torna alla mappa', () => ui.toMap(), r.won ? 'primary' : 'secondary')));
   }
 

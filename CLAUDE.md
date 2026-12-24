@@ -54,7 +54,8 @@ frontend/          Servito su /; nella radice solo manifest, robots, sitemap
   mobile/          Client mobile (modulo Mob), ui.js (sheet, toast), board.js (campo a triangoli)
   shared/          Moduli comuni ai due client: ws, spotlight, sparks, audio, chronicle, session, dice,
                    cardart (minicarte), motion (transizioni), drag (giocare le carte trascinandole),
-                   turndial (segnaturno di inizio turno), campaign (.js e .css: campagna, editor dei mazzi)
+                   turndial (segnaturno di inizio turno), campaign (.js e .css: campagna, editor dei mazzi),
+                   campaignmap (disegno SVG della mappa: coste, territori, paesaggio, sentiero)
 assets/            Servito su /assets: data/ (cards.json, test_cards.json), images/, sounds/, rules/
 card_factory/      Grafica carte (vedi suo README) → output/full, output/preview, output/mini, serviti su /card_images
 bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights.json (decks.py: misura mazzi e tappe)
@@ -78,6 +79,7 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - **Mazzi personali** (`state.personal_decks`: campagna e lobby con «Mazzi personali»): ogni giocatore ha `deck` e `discard_pile` suoi. Nel motore usare sempre `state.deck_of/discards_of/discard/undiscard`, mai `state.deck`/`state.discard_pile`: una carta va negli scarti del **proprietario**, ricavato dal numero dell'instance id (`OWNER_SPAN` in `models.py`).
 - **Regole dei mazzi** in `decks.json` → `rules`; i controlli sono in `deckbuilding.py` e ricopiati in `DeckRules` (`campaign.js`). Compensazione per chi non comincia: `start_walls`, `late_mana`. Cambiando carte, regole, mazzi o tappe: `python -m bot_factory.decks check`, poi `arena` e `campaign`.
 - **Campagna**: game_id `cp-…`, `mode="campaign"`, umano sempre `player_1`; se cade, la tappa finisce anche con più avversari vivi (`_check_winner`). Ricompensa data una volta sola da `_save_state` in `routes.py`: ogni salvataggio dopo una mossa passa da lì, non da `save_game`. Profilo anonimo nella tabella `profiles`: il suo codice vale da password, quindi mai nell'URL, nei log o in `public_state`.
+- **Tappe** (`campaign.json`): l'`id` è la chiave dei progressi salvati, non va mai cambiato. Strada principale nell'ordine del file, deviazioni con `side` + `after`; quale tappa ne apre un'altra lo dicono `opens_after` (`engine/campaign.py`) e la sua copia `before` in `campaign.js`. `at` è il posto sulla mappa nei due formati (unità di `campaignmap.js`): spostata una tappa, guardare la mappa intera su desktop e telefono.
 - **Cronaca**: le informazioni coperte (pescate, Muri, scarti dalla mano) vanno in `private_text`, mai nel testo pubblico. Una carta nuova che produce eventi/log merita una frase in `_tell_log`/`_tell_event`.
 - Partite `vs-…`, `cp-…` e tutorial hanno una sola riga in `players` (`player_1`).
 - **Tutorial**: copione a obiettivi con numeri tarati sulle carte vere (Mana, ATT/DIF, Muri): cambiare una carta usata può rompere i conti, ricontrollarli giocandolo. Il turno del Manichino è il `setup` dello step dopo «Fine Turno». `CARD_READS` (lettura delle carte al primo tocco) usa rettangoli in % sull'immagine della carta: se cambia il layout di `card.html` vanno ritarati. Selettori mobile in `_MOBILE_HIGHLIGHT_MAP`.

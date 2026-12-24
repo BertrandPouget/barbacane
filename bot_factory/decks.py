@@ -4,7 +4,7 @@ di assets/data/decks.json, facendo giocare i Bot tra loro.
 
     python -m bot_factory.decks arena  [--seconds 55] [--level hard]   girone tra i mazzi tematici
     python -m bot_factory.decks random [--seconds 55]                  mazzi casuali regolari: quanto pesa ogni carta
-    python -m bot_factory.decks campaign [--seconds 55]                difficoltà delle tappe della campagna
+    python -m bot_factory.decks campaign [--seconds 55] [--stages soci fiera]   difficoltà delle tappe della campagna
     python -m bot_factory.decks check                                  i mazzi pronti rispettano le regole?
 
 `campaign` fa giocare al posto del giocatore un Bot Normale, con i mazzi di partenza
@@ -23,7 +23,7 @@ import time
 from engine.bot import play as bot
 from engine.bot.play import PROFILES, Profile
 from engine.cards import CARD_REGISTRY
-from engine.campaign import STAGES, create_stage_game
+from engine.campaign import STAGE_BY_ID, STAGES, create_stage_game
 from engine.deckbuilding import DECK_SIZE, RULES, SPECIES, STARTERS, THEMES, deck_errors, max_copies, theme_deck
 from engine.game import create_game
 
@@ -85,7 +85,7 @@ def _job(args):
         winner, start, turn = play([theme_deck(a), theme_deck(b)], [profile] * 2, first=seed % 2)
         return [(a, b, winner, start, turn)]
     if mode == "campaign":
-        stage, (kind, decks) = STAGES[(seed // 2) % len(STAGES)], list(CAMPAIGN_DECKS.items())[seed % 2]
+        stage, (kind, decks) = STAGE_BY_ID[pair], list(CAMPAIGN_DECKS.items())[seed % 2]
         state = create_stage_game(stage["id"], random.choice(list(decks.values())), "Tu", None)
         foe = PROFILES[stage["difficulty"]]
         winner, _, turn = finish(state, [PROFILES["normal"]] + [foe] * len(stage["foes"]))
@@ -98,10 +98,11 @@ def _job(args):
     return out
 
 
-def run(mode, seconds, level, procs, seed=0):
+def run(mode, seconds, level, procs, seed=0, stages=None):
     deadline = time.time() + seconds
-    pairs = list(itertools.combinations(THEMES, 2))
-    # Ogni coppia gioca due partite di fila, una cominciando per parte
+    # Ogni coppia di mazzi gioca due partite di fila, una cominciando per parte; ogni
+    # tappa anche, una col mazzo di partenza e una col tematico
+    pairs = list(itertools.combinations(THEMES, 2)) if mode != "campaign" else stages or list(STAGE_BY_ID)
     jobs = ((mode, seed + i, level, deadline, pairs[(i // 2) % len(pairs)]) for i in range(100_000))
     results = []
     with mp.Pool(procs) as pool:
@@ -139,12 +140,13 @@ def report_arena(results):
 def report_campaign(results):
     print("Vittorie di un giocatore di livello Normale (partite), col mazzo di partenza e con uno tematico:")
     for stage in STAGES:
-        row = f"  {stage['id']:15s} {stage['difficulty']:7s}"
+        row = f"  {stage['id']:15s} {len(stage['foes'])} × {stage['difficulty']:7s}"
         for kind in CAMPAIGN_DECKS:
             games = [r for r in results if r[0] == stage["id"] and r[1] == kind]
             wins = sum(r[2] == 0 for r in games)
             row += f"  {kind} {wins / max(1, len(games)):4.0%} ({len(games)})"
-        print(row)
+        if games:
+            print(row)
 
 
 def report_random(results):
@@ -172,6 +174,7 @@ if __name__ == "__main__":
     ap.add_argument("--level", default=None, help="easy, normal, hard o fast")
     ap.add_argument("--procs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--stages", nargs="*", choices=list(STAGE_BY_ID), help="solo per campaign: quali tappe (tutte)")
     a = ap.parse_args()
     if a.mode == "check":
         for t in THEMES:
@@ -179,7 +182,7 @@ if __name__ == "__main__":
         for t in STARTERS:
             print("partenza", t, deck_errors(STARTERS[t]["cards"]) or "ok")
     elif a.mode == "campaign":
-        report_campaign(run("campaign", a.seconds, None, a.procs, a.seed))
+        report_campaign(run("campaign", a.seconds, None, a.procs, a.seed, a.stages))
     elif a.mode == "arena":
         report_arena(run("arena", a.seconds, a.level or "normal", a.procs, a.seed))
     else:
