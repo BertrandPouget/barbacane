@@ -746,21 +746,25 @@ const Campaign = (() => {
 
     const drawSide = () => {
       const checks = DeckRules.checks(editor.cards, editor.ownedOnly ? owned() : null);
-      const wrong = checks.filter(c => !c.ok), total = DeckRules.total(editor.cards);
+      const ready = checks.every(c => c.ok), total = DeckRules.total(editor.cards), short = rules.size - total;
+      const say = short > 1 ? `Mancano ${short} carte` : short === 1 ? 'Manca una carta' : short === -1 ? 'Una carta di troppo'
+        : short < 0 ? `${-short} carte di troppo` : ready ? 'Mazzo pronto' : 'Da sistemare';
+      // I primi quattro controlli (totale, Reclute, Costruzioni, Magie) si vedono già qui sotto
+      const wrong = checks.slice(4).filter(c => !c.ok);
       const rows = TYPES.flatMap(([type]) => ui.sorted(type).filter(d => editor.cards[d.id]));
       const recruits = Object.entries(editor.cards).reduce((a, [id, n]) => a + (defs()[id].subtype === 'recruit' ? n : 0), 0);
       const meter = (label, n, max, ok, note) => h('div', { class: `cmp-meter${ok ? '' : ' no'}` }, h('span', {}, label), h('b', {}, note),
         h('span', { class: 'cmp-bar' }, h('i', { style: `width:${Math.min(100, Math.round(n / max * 100))}%` })));
       const spells = countType(editor.cards, 'spell'), buildings = countType(editor.cards, 'building');
       fill(side,
-        h('div', { class: 'cmp-total' }, h('b', { class: wrong.length ? '' : 'ok' }, `${total}/${rules.size}`),
-          h('span', {}, wrong.length ? wrong[0].text : 'Mazzo pronto')),
+        h('div', { class: 'cmp-total' }, h('b', { class: ready ? 'ok' : '' }, `${total}/${rules.size}`),
+          h('span', {}, say)),
         mix(editor.cards),
         h('div', { class: 'cmp-meters' },
           meter('Reclute', recruits, rules.min_recruits, recruits >= rules.min_recruits, `${recruits} · almeno ${rules.min_recruits}`),
           meter('Magie', spells, rules.max_spells, spells <= rules.max_spells, `${spells} · massimo ${rules.max_spells}`),
           meter('Costruzioni', buildings, rules.max_buildings, buildings <= rules.max_buildings, `${buildings} · massimo ${rules.max_buildings}`)),
-        wrong.length > 1 ? h('ul', { class: 'cmp-wrong' }, wrong.slice(1).map(c => h('li', {}, c.text))) : null,
+        wrong.length ? h('ul', { class: 'cmp-wrong' }, wrong.map(c => h('li', {}, c.text))) : null,
         h('div', { class: 'cmp-curve-box' }, h('small', {}, 'Costo in Mana'), manaCurve(editor.cards)),
         h('div', { class: 'cmp-content' }, rows.length ? rows.map(d => h('button', { type: 'button', class: `cmp-line line-${d.type}`, title: 'Togli una copia',
           'aria-label': `Togli una copia di ${d.name}`, onclick: () => setCount(d.id, editor.cards[d.id] - 1) },

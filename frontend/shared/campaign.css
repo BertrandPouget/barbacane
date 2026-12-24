@@ -611,7 +611,8 @@ span.cmp-card { cursor: default; }
 
   .cmp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem 0.6rem; }
   .cmp-grid.tight { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem 0.7rem; }
-  .cmp-chip { padding: 0.3rem 0.6rem; font-size: 0.86rem; }
+  .cmp-chips { gap: 0.3rem; }
+  .cmp-chip { padding: 0.3rem 0.45rem; font-size: 0.86rem; }
   .cmp-stepper { gap: 0; }
   .cmp-step { width: 34px; height: 34px; }
   .cmp-count { min-width: 2.2em; font-size: 0.92rem; }
