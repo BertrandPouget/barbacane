@@ -57,7 +57,8 @@ from engine import chronicle
 
 def create_game(player_names: List[str], game_id: Optional[str] = None,
                 player_ids: Optional[List[str]] = None,
-                decks: Optional[List[Dict[str, Any]]] = None) -> GameState:
+                decks: Optional[List[Dict[str, Any]]] = None,
+                first_player: Optional[int] = None) -> GameState:
     """
     Crea e inizializza una nuova partita.
     - Mescola il mazzo
@@ -67,6 +68,7 @@ def create_game(player_names: List[str], game_id: Optional[str] = None,
     così il log delle pescate iniziali usa gli id definitivi (es. quelli della lobby).
     `decks` (opzionale): un mazzo personale per giocatore, nell'ordine dei posti:
     {"name", "cards": {base_card_id: copie}} (regole in engine/deckbuilding.py).
+    `first_player` (opzionale): posto di chi comincia, invece che a caso.
     """
     if not 2 <= len(player_names) <= 4:
         raise ValueError("Barbacane richiede da 2 a 4 giocatori.")
@@ -97,7 +99,8 @@ def create_game(player_names: List[str], game_id: Optional[str] = None,
     else:
         for seat, player in enumerate(players):
             player.deck = build_personal_deck(seat, decks[seat]["cards"])
-    first_player = random.randint(0, len(players) - 1)
+    if first_player is None:
+        first_player = random.randint(0, len(players) - 1)
 
     state = GameState(
         game_id=game_id,
@@ -771,6 +774,9 @@ def public_state(state: GameState, viewer_player_id: Optional[str] = None) -> di
         "bot_player_ids": list(state.bot_player_ids),
         "bot_difficulty": state.bot_difficulty if state.bot_player_ids else None,
         "mode": game_mode(state),
+        # Campagna: tappa e ricompensa (a partita finita); il profilo resta sul server
+        "campaign": {"stage_id": state.campaign["stage_id"], "reward": state.campaign.get("reward")}
+                    if state.campaign else None,
         "chronicle": chronicle.view(state, viewer_player_id),
         "match_stats": state.match_stats,
         "eliminations": state.eliminations,

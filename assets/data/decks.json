@@ -119,5 +119,51 @@
         "fucina": 1, "scrigno": 1, "biblioteca": 1
       }
     }
+  ],
+  "starters": [
+    {
+      "theme": "elfi",
+      "name": "Arco e Lancia",
+      "motto": "Attaccare presto",
+      "cards": {
+        "patrizio": 3, "giulio": 3, "decimo": 3, "orfeo": 4, "san_patrizio": 1, "pio_decimo": 1,
+        "orfeus": 1, "ariete": 2, "catapulta": 2, "saracinesca": 3, "fossato": 2, "estrattore": 2,
+        "biblioteca": 2, "granaio": 2, "fucina": 2, "arena": 2, "trono": 1, "cardo": 2,
+        "decumano": 2
+      }
+    },
+    {
+      "theme": "nani",
+      "name": "Mattone su Mattone",
+      "motto": "Costruire e resistere",
+      "cards": {
+        "reinhold": 3, "joseph": 3, "faust": 3, "orfeo": 3, "eracle": 1, "von_reinhold": 1,
+        "kaiser_joseph": 1, "orfeus": 1, "ariete": 2, "catapulta": 2, "saracinesca": 3, "fossato": 2,
+        "estrattore": 2, "biblioteca": 2, "granaio": 2, "fucina": 2, "arena": 2, "trono": 1,
+        "cardo": 2, "decumano": 2
+      }
+    },
+    {
+      "theme": "umani",
+      "name": "Leva Obbligatoria",
+      "motto": "Guerrieri robusti",
+      "cards": {
+        "orfeo": 4, "polemarco": 3, "eracle": 3, "patrizio": 2, "giulio": 1, "orfeus": 1,
+        "polemarcos": 1, "eracles": 1, "ariete": 2, "catapulta": 2, "saracinesca": 3, "fossato": 2,
+        "estrattore": 2, "biblioteca": 2, "granaio": 2, "fucina": 2, "arena": 2, "trono": 1,
+        "cardo": 2, "decumano": 2
+      }
+    },
+    {
+      "theme": "anatemi",
+      "name": "Prime Scintille",
+      "motto": "Magie per demolire",
+      "cards": {
+        "araminta": 4, "evelyn": 2, "madeleine": 2, "patrizio": 3, "decimo": 2, "the_pyric": 1,
+        "san_patrizio": 1, "ardolancio": 3, "guerremoto": 2, "equipotenza": 2, "arrampicarta": 2, "agilpesca": 2,
+        "ariete": 2, "catapulta": 2, "saracinesca": 2, "obelisco": 2, "estrattore": 2, "biblioteca": 2,
+        "fossato": 2
+      }
+    }
   ]
 }

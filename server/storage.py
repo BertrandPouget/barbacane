@@ -18,7 +18,7 @@ import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Callable, Optional, Tuple
 
 from engine.models import GameState
 
@@ -180,6 +180,17 @@ def init_db() -> None:
                 players        TEXT
             )
         """)
+        # Profilo anonimo della campagna (collezione, mazzi, progressi): lo apre
+        # il codice salvato nel browser, senza nome né email. Non scade.
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS profiles (
+                profile_id  TEXT PRIMARY KEY,
+                code        TEXT UNIQUE NOT NULL,
+                data        TEXT NOT NULL,
+                created_at  TEXT,
+                updated_at  TEXT
+            )
+        """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_games_lobby ON games(lobby_code)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_players_game ON players(game_id)")
 
@@ -326,6 +337,46 @@ def cleanup_games(stale_days: float = 7) -> int:
             conn.execute(_q("DELETE FROM games WHERE game_id = ?"), (gid,))
     _activity_since_cleanup = False
     return len(game_ids)
+
+
+def create_profile(profile_id: str, code: str, data: dict) -> None:
+    now = _now()
+    with get_conn() as conn:
+        conn.execute(
+            _q("INSERT INTO profiles (profile_id, code, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"),
+            (profile_id, code, json.dumps(data, ensure_ascii=False), now, now),
+        )
+
+
+def load_profile(code: str) -> Optional[Tuple[str, dict]]:
+    """(profile_id, dati) del profilo con questo codice, o None."""
+    with get_conn() as conn:
+        row = conn.execute(_q("SELECT profile_id, data FROM profiles WHERE code = ?"), (code,)).fetchone()
+        return (row["profile_id"], json.loads(row["data"])) if row else None
+
+
+def update_profile(change: Callable[[dict], object], code: Optional[str] = None,
+                   profile_id: Optional[str] = None) -> Optional[Tuple[dict, object]]:
+    """Legge il profilo, gli applica `change` e lo risalva in una transazione sola
+    (due richieste insieme non si pestano i piedi). Ritorna (dati, risultato di
+    `change`), o None se il profilo non esiste; un'eccezione annulla tutto."""
+    column, value = ("code", code) if code else ("profile_id", profile_id)
+    with get_conn() as conn:
+        if not IS_POSTGRES:
+            conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute(
+            _q(f"SELECT profile_id, data FROM profiles WHERE {column} = ?" + (" FOR UPDATE" if IS_POSTGRES else "")),
+            (value,),
+        ).fetchone()
+        if row is None:
+            return None
+        data = json.loads(row["data"])
+        result = change(data)
+        conn.execute(
+            _q("UPDATE profiles SET data = ?, updated_at = ? WHERE profile_id = ?"),
+            (json.dumps(data, ensure_ascii=False), _now(), row["profile_id"]),
+        )
+        return data, result
 
 
 def save_player(game_id: str, player_id: str, name: str, session_token: str) -> None:

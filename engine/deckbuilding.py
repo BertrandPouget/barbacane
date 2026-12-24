@@ -2,8 +2,8 @@
 Mazzi personali: regole di costruzione, rarità e mazzi tematici.
 
 I numeri stanno tutti in assets/data/decks.json, che leggono anche i client
-(frontend/shared/decks.js ripete gli stessi controlli per mostrarli mentre si
-costruisce): qui c'è la versione che fa fede.
+(frontend/shared/campaign.js ripete gli stessi controlli per mostrarli mentre
+si costruisce): qui c'è la versione che fa fede.
 
 La rarità di una carta non è un dato a parte: è il numero di copie che ha nel
 mazzo comune (`copies` in cards.json).
@@ -25,6 +25,8 @@ with open(_DATA_PATH, encoding="utf-8") as _f:
 RULES: dict = _DATA["rules"]
 DECK_SIZE: int = RULES["size"]
 THEMES: Dict[str, dict] = {t["id"]: t for t in _DATA["themes"]}
+# Mazzi di partenza della campagna: come i tematici, con meno carte forti
+STARTERS: Dict[str, dict] = {s["theme"]: s for s in _DATA["starters"]}
 
 _RARITY_BY_COPIES = {4: "comune", 3: "non_comune", 2: "rara"}
 SPECIES = ("elfo", "nano", "maga", "umano")
@@ -64,7 +66,9 @@ def deck_errors(cards: Dict[str, int], owned: Optional[Dict[str, int]] = None) -
         if n > max_copies(cid):
             errors.append(f"Troppe copie di {name(cid)}: {n}, il massimo è {max_copies(cid)}.")
         if owned is not None and n > owned.get(cid, 0):
-            errors.append(f"Di {name(cid)} hai solo {owned.get(cid, 0)} copie.")
+            have = owned.get(cid, 0)
+            errors.append(f"Di {name(cid)} hai solo {have} {'copia' if have == 1 else 'copie'}." if have
+                          else f"Non possiedi {name(cid)}.")
 
     warriors = {cid: n for cid, n in cards.items() if isinstance(CARD_REGISTRY[cid], WarriorCard)}
     species = {CARD_REGISTRY[cid].species for cid in warriors}

@@ -10,6 +10,8 @@ import string
 import uuid
 from typing import Dict, List, Optional
 
+from engine.deckbuilding import random_theme, theme_deck
+
 
 # In-memory store per le lobby in attesa (prima che la partita inizi)
 # {lobby_code: LobbyInfo}
@@ -24,6 +26,7 @@ class LobbyPlayer:
         self.is_bot = is_bot
         self.ready = False
         self.seat_hint: Optional[int] = None  # rivincita: posto occupato nella partita precedente
+        self.deck: Optional[dict] = None  # mazzo personale: {"name", "cards", "theme"} (theme se è un tematico)
 
     def to_dict(self) -> dict:
         return {
@@ -31,6 +34,7 @@ class LobbyPlayer:
             "name": self.name,
             "ready": self.ready,
             "is_bot": self.is_bot,
+            "deck": {"name": self.deck["name"], "theme": self.deck.get("theme")} if self.deck else None,
         }
 
 
@@ -42,6 +46,17 @@ class LobbyInfo:
         self.players: List[LobbyPlayer] = []  # in ordine di posto al tavolo
         self.game_id: Optional[str] = None
         self.bot_difficulty = "normal"  # uguale per tutti i Bot della lobby
+        self.personal_decks = False  # ognuno col proprio mazzo invece del mazzo comune
+
+    def deal_decks(self) -> None:
+        """Un mazzo tematico a chi non ne ha ancora scelto uno, così la partita
+        si può sempre avviare."""
+        for p in self.players:
+            if not self.personal_decks:
+                p.deck = None
+            elif p.deck is None:
+                taken = [q.deck.get("theme") for q in self.players if q.deck]
+                p.deck = theme_deck(random_theme(exclude=taken))
 
     def to_dict(self) -> dict:
         return {
@@ -52,6 +67,7 @@ class LobbyInfo:
             "game_id": self.game_id,
             "can_start": self.can_start(),
             "bot_difficulty": self.bot_difficulty,
+            "personal_decks": self.personal_decks,
         }
 
     def can_start(self) -> bool:
@@ -84,7 +100,7 @@ def generate_session_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-def create_lobby(creator_name: str, turn_timer: int = 0) -> dict:
+def create_lobby(creator_name: str, turn_timer: int = 0, personal_decks: bool = False) -> dict:
     """
     Crea una nuova lobby.
     Ritorna {lobby_code, player_id, session_token}.
@@ -100,6 +116,8 @@ def create_lobby(creator_name: str, turn_timer: int = 0) -> dict:
     lobby = LobbyInfo(lobby_code=code, creator_id=player_id, turn_timer=turn_timer)
     creator = LobbyPlayer(player_id=player_id, name=creator_name, session_token=session_token)
     lobby.players.append(creator)
+    lobby.personal_decks = personal_decks
+    lobby.deal_decks()
     _lobbies[code] = lobby
 
     return {
@@ -127,6 +145,7 @@ def join_lobby(lobby_code: str, player_name: str) -> dict:
     session_token = generate_session_token()
     player = LobbyPlayer(player_id=player_id, name=player_name, session_token=session_token)
     lobby.players.append(player)
+    lobby.deal_decks()
     _sort_by_seat_hint(lobby)
 
     # Un Bot con lo stesso nome del nuovo arrivato viene ribattezzato
@@ -192,6 +211,7 @@ def add_bot(lobby_code: str, requester_id: str) -> LobbyInfo:
     bot = LobbyPlayer(player_id=lobby.next_player_id(), name=_pick_bot_name(lobby),
                       session_token=None, is_bot=True)
     lobby.players.append(bot)
+    lobby.deal_decks()
     return lobby
 
 
@@ -223,6 +243,32 @@ def set_bot_difficulty(lobby_code: str, requester_id: str, difficulty: str) -> L
     return lobby
 
 
+def set_personal_decks(lobby_code: str, requester_id: str, on: bool) -> LobbyInfo:
+    lobby = _lobby_for_creator(lobby_code, requester_id)
+    lobby.personal_decks = on
+    lobby.deal_decks()
+    return lobby
+
+
+def set_deck(lobby_code: str, requester_id: str, deck: dict, bot_id: Optional[str] = None) -> LobbyInfo:
+    """Mazzo di chi lo chiede, o di un Bot (solo il creatore). `deck` è già
+    controllato: un tematico o un mazzo regolare del profilo."""
+    lobby = _lobbies.get(lobby_code)
+    if lobby is None:
+        raise ValueError(f"Lobby {lobby_code} non trovata.")
+    if lobby.game_id is not None:
+        raise ValueError("La partita è già iniziata.")
+    if not lobby.personal_decks:
+        raise ValueError("In questa lobby si gioca col mazzo comune.")
+    if bot_id:
+        _lobby_for_creator(lobby_code, requester_id)
+    player = lobby.get_player(bot_id or requester_id)
+    if player is None or (bot_id and not player.is_bot):
+        raise ValueError("Giocatore non trovato.")
+    player.deck = deck
+    return lobby
+
+
 def start_game(lobby_code: str, requester_id: str) -> "GameState":
     """
     Avvia la partita dalla lobby.
@@ -245,7 +291,8 @@ def start_game(lobby_code: str, requester_id: str) -> "GameState":
     # Gli id della lobby vanno passati subito: la distribuzione iniziale e il
     # primo inizio turno scrivono già nel log usando gli id dei giocatori.
     state = create_game(player_names, game_id=game_id,
-                        player_ids=[lp.player_id for lp in lobby.players])
+                        player_ids=[lp.player_id for lp in lobby.players],
+                        decks=[lp.deck for lp in lobby.players] if lobby.personal_decks else None)
     state.turn_timer = lobby.turn_timer
 
     state.bot_player_ids = [lp.player_id for lp in lobby.players if lp.is_bot]
@@ -301,7 +348,7 @@ def rematch(state: "GameState", requester_id: str) -> dict:
 
     Il primo che la chiede crea una nuova sala d'attesa (e ne diventa il
     creatore) con le stesse impostazioni: timer, difficoltà e nomi dei Bot,
-    posti al tavolo. Gli altri, chiedendola, entrano nella stessa sala.
+    posti al tavolo, mazzi personali. Gli altri, chiedendola, entrano nella stessa sala.
     Ritorna i dati di accesso come create_lobby/join_lobby, più `created`.
     """
     if not state.winner_id:
@@ -321,14 +368,16 @@ def rematch(state: "GameState", requester_id: str) -> dict:
             raise ValueError("La rivincita è già cominciata.")
         joined = join_lobby(lobby.lobby_code, me.name)
         lobby.get_player(joined["player_id"]).seat_hint = seat[requester_id]
+        lobby.get_player(joined["player_id"]).deck = state.deck_lists.get(requester_id)
         _sort_by_seat_hint(lobby)
         creds = {"lobby_code": lobby.lobby_code, "player_id": joined["player_id"],
                  "session_token": joined["session_token"], "is_creator": False}
         entry["members"][requester_id] = creds
         return {**creds, "lobby": lobby.to_dict(), "created": False}
 
-    created = create_lobby(me.name, state.turn_timer)
+    created = create_lobby(me.name, state.turn_timer, state.personal_decks)
     lobby = _lobbies[created["lobby_code"]]
+    lobby.players[0].deck = state.deck_lists.get(requester_id)
     lobby.players[0].seat_hint = seat[requester_id]
     lobby.bot_difficulty = state.bot_difficulty or "normal"
     for p in state.players:
@@ -336,6 +385,7 @@ def rematch(state: "GameState", requester_id: str) -> dict:
             bot = LobbyPlayer(player_id=lobby.next_player_id(), name=p.name,
                               session_token=None, is_bot=True)
             bot.seat_hint = seat[p.id]
+            bot.deck = state.deck_lists.get(p.id)
             lobby.players.append(bot)
     _sort_by_seat_hint(lobby)
     creds = {"lobby_code": lobby.lobby_code, "player_id": created["player_id"],

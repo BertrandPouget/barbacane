@@ -13,7 +13,9 @@ from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from server.storage import save_game, load_game, init_db, save_player
+from server.storage import save_game, load_game, init_db, save_player, load_profile, update_profile
+from engine import campaign
+from engine.deckbuilding import THEMES, theme_deck
 from engine.game import (
     public_state,
     do_battle,
@@ -50,6 +52,8 @@ from server.lobby import (
     remove_bot,
     reorder_players,
     set_bot_difficulty,
+    set_personal_decks,
+    set_deck,
     authenticate_player,
     generate_session_token,
     rematch,
@@ -91,8 +95,7 @@ async def _on_turn_expire(game_id: str, player_id: str) -> None:
         state.recent_events = []
         end_turn(state)
         chronicle.sync(state)
-        status = "finished" if state.winner_id else "playing"
-        save_game(state, status=status)
+        _save_state(state)
         await _broadcast_state(game_id, state, "end_turn", {"turn_ended": True, "auto": True})
 
         if not state.winner_id:
@@ -100,6 +103,20 @@ async def _on_turn_expire(game_id: str, player_id: str) -> None:
         _schedule_bot_turn(state)
     except Exception as e:
         logger.error("[timer] Errore nel forzare fine turno %s: %s", game_id, e)
+
+
+def _save_state(state) -> None:
+    """Salva la partita dopo una mossa. Se era una tappa della campagna ed è
+    appena finita assegna prima la ricompensa, una volta sola: resta scritta
+    nello stato, da dove la leggono i client."""
+    if state.winner_id and state.campaign and state.campaign.get("reward") is None:
+        try:
+            done = update_profile(lambda data: campaign.grant_reward(data, state),
+                                  profile_id=state.campaign["profile_id"])
+            state.campaign["reward"] = (done and done[1]) or {}
+        except Exception as e:
+            logger.error("[campaign] Ricompensa non assegnata per %s: %s", state.game_id, e)
+    save_game(state, status="finished" if state.winner_id else "playing")
 
 
 # Contatore degli aggiornamenti inviati per ogni partita: il racconto passo
@@ -144,6 +161,7 @@ async def _start_turn_timer(game_id: str, state) -> None:
 class CreateLobbyRequest(BaseModel):
     player_name: str
     turn_timer: int = 0
+    personal_decks: bool = False
 
 
 class JoinLobbyRequest(BaseModel):
@@ -163,6 +181,17 @@ class LobbyEditRequest(BaseModel):
     bot_id: Optional[str] = None       # remove_bot
     order: List[str] = []              # reorder: tutti i player_id nel nuovo ordine
     difficulty: Optional[str] = None   # bot_difficulty
+    personal_decks: bool = False       # personal_decks
+
+
+class LobbyDeckRequest(BaseModel):
+    """Mazzo personale in sala d'attesa: un tematico oppure uno del proprio profilo."""
+    lobby_code: str
+    session_token: str
+    theme_id: Optional[str] = None
+    code: Optional[str] = None         # codice del profilo, con deck_id
+    deck_id: Optional[str] = None
+    bot_id: Optional[str] = None       # il mazzo è per questo Bot (solo il creatore)
 
 
 class GameActionRequest(BaseModel):
@@ -178,7 +207,7 @@ class GameActionRequest(BaseModel):
 
 @router.post("/lobby/create")
 async def api_create_lobby(req: CreateLobbyRequest):
-    result = create_lobby(req.player_name, req.turn_timer)
+    result = create_lobby(req.player_name, req.turn_timer, req.personal_decks)
     return result
 
 
@@ -227,6 +256,28 @@ async def api_lobby_reorder(req: LobbyEditRequest):
 @router.post("/lobby/bot_difficulty")
 async def api_lobby_bot_difficulty(req: LobbyEditRequest):
     return _edit_lobby(req, lambda pid: set_bot_difficulty(req.lobby_code, pid, req.difficulty or ""))
+
+
+@router.post("/lobby/personal_decks")
+async def api_lobby_personal_decks(req: LobbyEditRequest):
+    return _edit_lobby(req, lambda pid: set_personal_decks(req.lobby_code, pid, req.personal_decks))
+
+
+@router.post("/lobby/deck")
+async def api_lobby_deck(req: LobbyDeckRequest):
+    if req.theme_id:
+        if req.theme_id not in THEMES:
+            raise HTTPException(400, "Mazzo tematico sconosciuto.")
+        deck = theme_deck(req.theme_id)
+    else:
+        found = load_profile(req.code or "")
+        if found is None:
+            raise HTTPException(404, "Profilo non trovato.")
+        try:
+            deck = campaign.playable_deck(found[1], req.deck_id or "", owned_only=False)
+        except campaign.CampaignError as e:
+            raise HTTPException(400, str(e))
+    return _edit_lobby(req, lambda pid: set_deck(req.lobby_code, pid, deck, req.bot_id))
 
 
 @router.post("/lobby/leave")
@@ -312,6 +363,22 @@ async def api_start_tutorial(req: TutorialStartRequest):
 # REST: Partita di pratica contro un Bot
 # ---------------------------------------------------------------------------
 
+def start_solo_game(state) -> dict:
+    """Salva una partita in solitaria appena creata: i dati di accesso per il client."""
+    chronicle.sync(state)
+    session_token = generate_session_token()
+    # La riga del giocatore ha una FK su games(game_id): la partita va salvata
+    # per prima, altrimenti su Postgres (produzione) l'INSERT fallisce.
+    save_game(state, status="playing")
+    save_player(state.game_id, "player_1", state.players[0].name, session_token)
+    return {
+        "game_id": state.game_id,
+        "player_id": "player_1",
+        "session_token": session_token,
+        "state": public_state(state, "player_1"),
+    }
+
+
 class PracticeStartRequest(BaseModel):
     player_name: str = "Tu"
     difficulty: str = "normal"  # "easy" | "normal" | "hard"
@@ -322,21 +389,7 @@ class PracticeStartRequest(BaseModel):
 async def api_start_practice(req: PracticeStartRequest):
     if not 1 <= req.num_bots <= 3:
         raise HTTPException(400, "I Bot possono essere da 1 a 3.")
-    state = create_practice_game(req.player_name, req.difficulty, num_bots=req.num_bots)
-
-    chronicle.sync(state)
-    session_token = generate_session_token()
-    # La riga del giocatore ha una FK su games(game_id): la partita va salvata
-    # per prima, altrimenti su Postgres (produzione) l'INSERT fallisce.
-    save_game(state, status="playing")
-    save_player(state.game_id, "player_1", state.players[0].name, session_token)
-
-    return {
-        "game_id": state.game_id,
-        "player_id": "player_1",
-        "session_token": session_token,
-        "state": public_state(state, "player_1"),
-    }
+    return start_solo_game(create_practice_game(req.player_name, req.difficulty, num_bots=req.num_bots))
 
 
 # ---------------------------------------------------------------------------
@@ -376,17 +429,14 @@ async def api_rematch(req: RematchRequest):
             me.name if me else "Tu", state.bot_difficulty,
             num_bots=len(bots), bot_names=[b.name for b in bots],
         )
-        chronicle.sync(new_state)
-        session_token = generate_session_token()
-        save_game(new_state, status="playing")
-        save_player(new_state.game_id, "player_1", new_state.players[0].name, session_token)
-        return {
-            "mode": "practice",
-            "game_id": new_state.game_id,
-            "player_id": "player_1",
-            "session_token": session_token,
-            "state": public_state(new_state, "player_1"),
-        }
+        return {"mode": "practice", **start_solo_game(new_state)}
+
+    if mode == "campaign":
+        # Stessa tappa con lo stesso mazzo
+        me = state.players[0]
+        new_state = campaign.create_stage_game(state.campaign["stage_id"], state.deck_lists[me.id],
+                                               me.name, state.campaign["profile_id"])
+        return {"mode": "practice", **start_solo_game(new_state)}
 
     if mode != "lobby":
         raise HTTPException(400, "Rivincita non disponibile per questa partita.")
@@ -445,8 +495,7 @@ async def api_game_action(req: GameActionRequest):
         raise HTTPException(500, f"Errore interno: {e}")
 
     # Salva e invia a ogni giocatore la propria vista personalizzata
-    status = "finished" if state.winner_id else "playing"
-    save_game(state, status=status)
+    _save_state(state)
     await _broadcast_state(req.game_id, state, req.action, result)
 
     # Timer: riavvia quando il turno cambia davvero (non se cardo_move è in attesa)
@@ -809,8 +858,7 @@ async def _play_bot_turn(game_id: str) -> None:
         # Lo stato finale si salva subito: il racconto qui sotto invia solo
         # fotografie intermedie, e chi si riconnette nel frattempo riceve già
         # lo stato vero.
-        status = "finished" if state.winner_id else "playing"
-        save_game(state, status=status)
+        _save_state(state)
         played = True
         version = _game_versions.get(game_id, 0)
 
@@ -926,8 +974,7 @@ async def _handle_ws_message(game_id: str, player_id: str, data: dict) -> None:
         action = data.get("action")
         try:
             result = _dispatch_action(state, player_id, action, data.get("params", {}))
-            status = "finished" if state.winner_id else "playing"
-            save_game(state, status=status)
+            _save_state(state)
             # Invia a ogni giocatore connesso la propria vista personalizzata
             await _broadcast_state(game_id, state, action, result)
             # Timer: riavvia quando il turno cambia davvero (non se cardo_move è in attesa)
