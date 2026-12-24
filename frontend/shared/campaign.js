@@ -896,10 +896,15 @@ const Campaign = (() => {
 
   const resultTag = c => h('span', { class: `cmp-tag${c.new ? ' ok' : c.coins ? ' gold' : ''}` }, c.new ? 'Nuova' : c.coins ? `+${c.coins} Monete` : 'Altra copia');
 
-  /** Carte ottenute, già scoperte (fine partita). */
-  function cardResults(cards) {
-    return h('div', { class: 'cmp-reveal' }, cards.map((c, i) => h('div', { class: 'cmp-cell', style: `--i:${i}` },
-      h('span', { class: 'cmp-card' }, cardImage(c.id)), resultTag(c))));
+  /** Ciò che si è vinto (fine partita): le carte già scoperte e i pacchetti ancora da aprire. */
+  function prizes(cards, packs) {
+    return h('div', { class: 'cmp-reveal' },
+      cards.map((c, i) => h('div', { class: 'cmp-cell', style: `--i:${i}` }, h('span', { class: 'cmp-card' }, cardImage(c.id)), resultTag(c))),
+      [...new Set(packs)].map(id => {
+        const n = packs.filter(p => p === id).length;
+        return h('div', { class: 'cmp-cell cmp-prize-pack' }, booster(pack(id)), h('span', { class: 'cmp-sr' }, pack(id).name),
+          h('span', { class: 'cmp-tag' }, n > 1 ? `Da aprire ×${n}` : 'Da aprire'));
+      }));
   }
 
   const openPack = p => run(async () => {
@@ -1002,8 +1007,7 @@ const Campaign = (() => {
     fill(box,
       h('h3', {}, r.won ? (r.first ? `Tappa superata: ${stage.name}` : stage.name) : `${stage.name}: da riprovare`),
       r.coins ? h('p', {}, 'Hai guadagnato ', coins(r.coins)) : null,
-      r.cards && r.cards.length ? cardResults(r.cards) : null,
-      r.packs && r.packs.length ? h('p', {}, `Da aprire: ${r.packs.map(id => pack(id).name).join(', ')}`) : null,
+      (r.cards || []).length || (r.packs || []).length ? prizes(r.cards || [], r.packs || []) : null,
       r.won && r.first && stage === last ? h('p', {}, 'Hai finito la strada del Barbacane. Restano le deviazioni, e ogni tappa si può rigiocare.') : null,
       h('div', { class: 'cmp-actions' }, button('Torna alla mappa', () => ui.toMap(), r.won ? 'primary' : 'secondary')));
   }

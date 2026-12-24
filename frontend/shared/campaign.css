@@ -621,6 +621,7 @@ span.cmp-card { cursor: default; }
 #gameover-campaign { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: 100%; text-align: center; }
 #gameover-campaign:empty { display: none; }
 #gameover-campaign .cmp-reveal .cmp-cell { width: 92px; }
+#gameover-campaign .cmp-reveal .cmp-booster { height: 128px; aspect-ratio: auto; }
 #gameover-campaign p { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35em; font-size: 1rem; }
 .cmp-seat-who { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
 .cmp-seat-who .seat-name { flex: none; max-width: 100%; }

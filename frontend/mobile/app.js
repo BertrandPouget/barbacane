@@ -3755,6 +3755,8 @@ const Mob = (() => {
     btn.disabled = false;
     const invited = rematchOffer && rematchOffer.player_id !== myPlayerId;
     btn.textContent = invited ? 'Unisciti alla rivincita' : state.mode === 'campaign' ? 'Rigioca la tappa' : 'Rivincita';
+    // Tappa superata: il pulsante d'oro è «Torna alla mappa»
+    btn.classList.toggle('cta-gold', !(state.campaign && state.campaign.reward && state.campaign.reward.won));
     Campaign.showResult(state, $('gameover-campaign'));
     note.hidden = !invited && state.mode !== 'lobby';
     note.textContent = invited

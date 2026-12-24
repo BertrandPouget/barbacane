@@ -1501,6 +1501,10 @@ const App = (() => {
     btn.disabled = false;
     const invited = rematchOffer && rematchOffer.player_id !== myPlayerId;
     btn.textContent = invited ? 'Unisciti alla rivincita' : state.mode === 'campaign' ? 'Rigioca la tappa' : 'Rivincita';
+    // Tappa superata: il pulsante d'oro è «Torna alla mappa»
+    const passed = !!(state.campaign && state.campaign.reward && state.campaign.reward.won);
+    btn.classList.toggle('btn-primary', !passed);
+    btn.classList.toggle('btn-secondary', passed);
     Campaign.showResult(state, document.getElementById('gameover-campaign'));
     note.classList.toggle('hidden', !invited);
     if (invited) note.textContent = `${_playerName(rematchOffer.player_id)} propone la rivincita.`;
