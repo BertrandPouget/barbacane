@@ -258,7 +258,7 @@ I tre livelli di `PROFILES` (in `engine/bot/play.py`) usano gli stessi pesi e di
 
 Il rumore è casuale e si aggiunge a ogni valutazione: un livello basso sbaglia in punti diversi a ogni partita, non ripete sempre lo stesso errore. Il rumore sceglie solo fra le mosse che fanno salire il valore dello stato, quindi nemmeno il Facile chiude il turno quando ha qualcosa di utile da fare.
 
-Percentuale di vittorie di ogni livello contro quello sotto, con i pesi attuali (330 partite a 2 giocatori):
+Percentuale di vittorie di ogni livello contro quello sotto, col mazzo comune (330 partite a 2 giocatori):
 
 ```
 Difficile contro Normale   ██████████████░░░░░░  68%
@@ -266,7 +266,9 @@ Normale   contro Facile    █████████████████�
 Facile    contro random    ██████████████░░░░░░  70%
 ```
 
-A 4 giocatori un Difficile contro tre Normali vince il 58% delle partite (a parità di forza sarebbe il 25%); 2 partite su 220 non finiscono entro il limite di turni.
+Coi mazzi personali l'ordine resta lo stesso ma i distacchi cambiano: 60%, 86% e 81% (330 partite). Tra Difficile e Normale si accorcia anche perché ogni partita mette di fronte due mazzi diversi, e una parte dell'esito la decide il mazzo.
+
+A 4 giocatori, col mazzo comune, un Difficile contro tre Normali vince il 58% delle partite (a parità di forza sarebbe il 25%); 2 partite su 220 non finiscono entro il limite di turni.
 
 Tempi, misurati su un solo processo: il Difficile impiega in media 51 ms a turno a 2 giocatori (p95 128 ms) e 200 ms a 4 (p95 543 ms). Per i casi estremi c'è un tetto: dopo 3 secondi il Bot smette di guardare le seconde mosse, dopo 6 chiude la ricerca con la mossa migliore trovata fin lì. I tempi stampati da `arena` sono più alti, perché lì i processi in parallelo si contendono la CPU.
 
@@ -285,13 +287,25 @@ Tempi, misurati su un solo processo: il Difficile impiega in media 51 ms a turno
 
 Cosa è emerso (partite a 2 giocatori):
 
-- **Cominciare vale molto.** Senza compensazione chi comincia vince il 72% delle partite tra Bot Normali. Con i Muri iniziali diversi (1 contro 3 per Bastione) e 1 Mana in più agli altri nei turni 3–6 scende al 51% (±3, 284 partite); tra Bot Difficili resta al 62% (±2,3, 455 partite). Nel mazzo comune, dove non c'è compensazione, tra Difficili è al 71%.
+- **Cominciare vale molto.** Senza compensazione chi comincia vince il 72% delle partite tra Bot Normali. Con i Muri iniziali diversi (1 contro 3 per Bastione) e 1 Mana in più agli altri nei turni 3–6 scendeva al 51% quando è stata tarata; con i pesi attuali, che attaccano meglio, è al 58% (±1,4, 1256 partite) e tra i Difficili al 63% (±1,8, 718 partite). Nel mazzo comune, dove non c'è compensazione, tra Difficili è al 71%.
 - **La dimensione conta poco.** Tra 30, 40, 50 e 60 carte le differenze sono piccole.
 - **Nessuna carta è da vietare:** l'effetto di una copia in più sull'esito resta entro ±0,26 in log-odds.
 - **I Nani da soli non reggono** (14–25% di vittorie): hanno Gittata 0 e si fermano davanti ai Fossati. Per questo il loro tema è affiancato dagli Umani.
-- **I temi non sono alla pari:** tra il 41% e il 61% con i Normali, tra il 37,5% (Umani) e il 66,7% (Elfi) con i Difficili.
+- **I temi sono vicini ma non alla pari:** tra il 43% e il 56% con i Normali (±2,4), tra il 40% (Umani) e il 63% (Rogo) con i Difficili (±3,2). Con questi pesi la prima versione del mazzo degli Elfi, tutta Gittata, vinceva il 72%: per questo ora ha meno Eroi e qualche Orfeo.
+- **Mescolare le Specie non sbilancia:** i mazzi casuali con una o due Specie vincono il 45% (±3,6) contro quelli con tre o quattro. La differenza è entro l'errore, quindi non serve un limite.
+- **A secco la partita si blocca.** In tre o quattro, con 40 carte a testa, mazzo e scarti si svuotano e le carte restano sul tavolo come Muri: tra Difficili non finivano 15 partite su 100 (58 con i pesi di prima), in certe tappe una su quattro. Con `dry_walls` (chi non ha più carte da pescare scarta due Muri per Bastione) si scende allo 0–6%, come col mazzo comune.
 
-I pesi attuali sono addestrati solo con il mazzo comune: il Bot gioca i mazzi personali senza averli mai visti, quindi queste misure dicono quanto rende un mazzo in mano a *questo* Bot.
+Vittorie di un Bot Normale nelle tappe della campagna, in media fra mazzo di partenza e mazzo tematico (da 60 a 130 partite per tappa, errore di 4–7 punti; `×2` e `×3`: numero di avversari, `*`: deviazione):
+
+```
+Confini     sentinella 75   bivacco 91   locanda ×2 74   casello 88   fiera ×3* 53
+Bosco       guado 82   sentiero ×2 75   radura ×3* 50   san_patrizio ×2 58
+Officine    turno_di_notte 52   soci ×2 63   catena ×3* 40   von_reinhold 58
+Scuole      nemoral 42   briny 56   disputa ×3 63   pyric 43   concilio ×3* 46
+Barbacane   eracles ×2 52   assedio ×3 38   polemarcos 37   torneo ×3* 31
+```
+
+Queste misure dicono quanto rende un mazzo in mano a *questo* Bot: dopo un riaddestramento cambiano, anche di molto, e vanno rifatte.
 
 ---
 
@@ -304,6 +318,10 @@ Le misure di questa sezione vengono dai giri di addestramento passati e, tranne 
 - **Il self-play puro ristagna.** Il Bot migliorava contro sé stesso ma restava intorno al 60% contro il vecchio Difficile. Il salto al 70% è arrivato introducendo insieme avversari più vari (stili, versioni precedenti, meno rumore) e le caratteristiche per carta e per Specie, che permettono al modello di vedere, per esempio, che due Elfi sono a un passo da un'Orda o che una Recluta aspetta il suo Eroe. I giri successivi, senza altri cambiamenti, non hanno aggiunto nulla (49–54% contro il giro precedente).
 - **Le etichette sono rumorose.** Ogni stato riceve come etichetta l'esito finale della partita (un ritorno Monte Carlo), che dipende anche da tutto ciò che succede dopo. Bastano comunque, perché le partite sono corte: a 2 giocatori durano in media una decina di turni a testa.
 - **Il riaddestramento dopo Giulio, Arena e Vitalflusso**, il primo con il controllo su partite intere, ha prodotto pesi che battono i precedenti 417 a 243 a 2 giocatori e vincono il 57% delle partite da soli contro tre a 4 giocatori. Un giro in più non ha aggiunto nulla (48%).
+- **Mazzo comune e mazzi personali vogliono pesi diversi.** I pesi addestrati su tutti e due i tipi di partita vincevano il 54% coi mazzi personali contro quelli di partenza, ma il 49% col mazzo comune: da qui i due file. L'ultimo giro, solo su mazzi personali, vince 354 a 289 contro i pesi di partenza; contro quelli del giro prima è alla pari (450 a 417 in due serie), segno che altri giri uguali non servono.
+- **La media dei pesi aiuta, la rete rifatta da capo no.** Nessuna rete di questi giri, da sola, batteva nettamente i pesi di partenza (al massimo 51%); la media fra quella nuova e quella da cui era stata ritoccata (`fit --init`, poi `mix`) sì.
+- **Chi vince una selezione è in parte fortunato.** Due volte il candidato migliore è sceso alla seconda misura, su semi nuovi: da 51% a 47% e da 54% a 48%.
+- **Guardare anche le partite non finite.** Il 38% di pari in un'arena a 4 giocatori non parlava dei pesi ma di un difetto delle regole (vedi [Mazzi personali](#mazzi-personali)).
 - **Dopo un cambio di carta i pesi nuovi partono indietro.** Quando l'Orda di Polemarco è passata da «per ogni tuo Umano» a «per ogni tuo Guerriero», si è ripartiti dai pesi attuali con tre giri da 4000 partite. Il secondo giro (il primo on-policy) perdeva ancora contro i pesi di partenza (46%), che con l'aritmetica di `eval.py` già aggiornata giocavano bene anche la regola nuova; solo il terzo, addestrato su tutti e tre i giri, è arrivato alla pari (52%) ed è stato adottato. Con quei pesi l'Orda di Polemarco, prima quasi mai attivata (1% delle partite a 4 giocatori), si attiva nel 33% e chi la usa vince quanto chi usa le altre Orde: un controllo che conviene ripetere ogni volta che si rinforza una carta.
 
 **Limiti noti:** le misure sono tutte Bot contro Bot, nessuna contro giocatori umani. A 3–4 giocatori il valore è calcolato dal punto di vista di un solo giocatore e non tiene conto delle coalizioni. In partite di soli Difficili a 4 giocatori alcune non finiscono entro il limite di 240 turni (7 su 110 con i pesi attuali), perché i Bot si murano a vicenda; con un umano al tavolo non è stato misurato.
