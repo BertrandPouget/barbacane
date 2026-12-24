@@ -6,7 +6,7 @@ Bot di Barbacane: il codice che gira in partita.
     eval.py       valutazione degli stati di gioco: caratteristiche del tavolo,
                   i due modelli appresi (lineare e piccola rete),
                   Schieramento migliore in aritmetica
-    weights.json  pesi dei modelli
+    weights.json, weights_personal.json  pesi dei modelli (mazzo comune, mazzi personali)
 
 I pesi li produce bot_factory/ (addestramento e misure, solo in locale): vedi
 il suo README. Il server usa solo le tre funzioni esportate qui sotto.

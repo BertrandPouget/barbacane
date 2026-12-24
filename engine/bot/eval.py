@@ -5,8 +5,9 @@ Il Bot non usa regole scritte a mano per decidere quanto vale uno stato:
 la stima con un modello appreso giocando decine di migliaia di partite contro
 se stesso (bot_factory/train.py). Il modello legge un vettore di caratteristiche del
 tavolo a FINE TURNO del Bot, prima della pesca, e ne ricava la probabilità di
-vincere la partita. I pesi stanno in weights.json e si valutano in
-Python puro: nessuna dipendenza, costo trascurabile anche su un server minimo.
+vincere la partita. I pesi stanno in weights.json (mazzo comune) e
+weights_personal.json (mazzi personali) e si valutano in Python puro:
+nessuna dipendenza, costo trascurabile anche su un server minimo.
 
 Le caratteristiche sono di due tipi:
 - STATIC: non dipendono da come il Bot schiera i Guerrieri (Vite, Muri,
@@ -176,14 +177,16 @@ def style_vectors(style: Dict[str, float]) -> Tuple[List[float], List[float]]:
     return [style.get(n, 0.0) for n in STATIC], [style.get(n, 0.0) for n in DYN]
 
 
-_default_model: Optional[Model] = None
+_default_models: Dict[bool, Model] = {}
 
 
-def default_model() -> Model:
-    global _default_model
-    if _default_model is None:
-        _default_model = Model.load()
-    return _default_model
+def default_model(personal_decks: bool = False) -> Model:
+    """I pesi per il tipo di partita: col mazzo comune e coi mazzi personali si gioca in
+    modo abbastanza diverso (chi comincia, che cosa si pesca) da volerne due file."""
+    if personal_decks not in _default_models:
+        name = "weights_personal.json" if personal_decks else "weights.json"
+        _default_models[personal_decks] = Model.load(os.path.join(os.path.dirname(__file__), name))
+    return _default_models[personal_decks]
 
 
 # ---------------------------------------------------------------------------

@@ -6,7 +6,7 @@ che può fare (giocare, evolvere, completare, murare, Magie con i bersagli
 sensati, Arena), guarda una mossa più avanti, e tiene quella che porta allo
 stato migliore a fine turno. "Migliore" lo dice un modello appreso da
 decine di migliaia di partite del Bot contro se stesso (eval.py, pesi in
-weights.json, addestramento in bot_factory/): stima la probabilità di
+weights*.json, addestramento in bot_factory/): stima la probabilità di
 vincere dallo stato a fine turno, dopo aver scelto in aritmetica lo
 Schieramento e la Battaglia migliori. Tutto in Python puro e leggero: una
 copia dello stato e una piccola rete (32 neuroni) per ogni azione provata.
@@ -114,9 +114,8 @@ class Profile:
         self.style = style_vectors(style) if style else None  # preferenze aggiunte al giudizio (solo train.py)
         self._model = model
 
-    @property
-    def model(self) -> Model:
-        return self._model or default_model()
+    def model_for(self, state: GameState) -> Model:
+        return self._model or default_model(state.personal_decks)
 
     def layout_noise_fn(self) -> Optional[Callable[[], float]]:
         if self.layout_noise <= 0:
@@ -317,7 +316,7 @@ def _leaf(sim: GameState, me_idx: int, prof: Profile, memo: dict) -> Tuple[float
     fatti in questa ricerca (molti stati provati hanno lo stesso campo)."""
     if sim.winner_id:
         return (WIN if sim.winner_id == sim.players[me_idx].id else -WIN), None
-    ctx = Ctx(sim, me_idx, prof.model, memo)
+    ctx = Ctx(sim, me_idx, prof.model_for(sim), memo)
     key = ctx.layout_key()
     candidates = memo.get(key)
     if candidates is None:
@@ -716,7 +715,7 @@ def _deploy(state: GameState, idx: int, prof: Profile) -> None:
     p.ethereal_complete = None
     if not p.all_warriors():
         return
-    ctx = Ctx(state, idx, prof.model)
+    ctx = Ctx(state, idx, prof.model_for(state))
     _, plan = ctx.judge(ctx.layouts(prof.deploy_top), prof.layout_noise_fn(), prof.style)
     current = {u.iid: u.zone for u in ctx.me.units}
     for iid, zone in plan.zones.items():
@@ -735,7 +734,7 @@ def _deploy(state: GameState, idx: int, prof: Profile) -> None:
         except ActionError:
             pass
     # Orde formate senza volerlo: un effetto in più non costa nulla
-    flag = prof.model.flag
+    flag = prof.model_for(state).flag
     for horde in p.check_horde_with_zones():
         if f"{horde['zone']}:{horde['species']}" in p.hordes_activated_this_turn:
             continue
@@ -753,7 +752,7 @@ def _battle(state: GameState, idx: int, prof: Profile) -> None:
     p = state.players[idx]
     if state.battles_remaining <= 0 or not p.field.vanguard:
         return
-    ctx = Ctx(state, idx, prof.model)
+    ctx = Ctx(state, idx, prof.model_for(state))
     att, git = attacker_stats(p)
     target = ctx._attack(att, git)[1]
     if target is None or target not in get_valid_attack_targets(state):
@@ -847,7 +846,7 @@ def _settle_interaction(state: GameState, player: Player, pending: dict, sim: bo
             else:
                 resolve_biblioteca(state, pid, {})
             return
-        ctx = Ctx(state, idx, prof.model)
+        ctx = Ctx(state, idx, prof.model_for(state))
         iid = min(player.hand, key=lambda i: ctx.hand_value(get_base_card_id(i)))
         if kind == "agilpesca_discard":
             resolve_agilpesca(state, pid, {"discard_iid": iid})
@@ -858,7 +857,7 @@ def _settle_interaction(state: GameState, player: Player, pending: dict, sim: bo
             side = "left" if len(f.bastion_left.walls) <= len(f.bastion_right.walls) else "right"
             resolve_biblioteca(state, pid, {"wall_card_iid": iid, "wall_bastion_side": side})
     elif kind == "cardo_move":
-        move = Ctx(state, idx, prof.model).best_single_move() if prof.extras else None
+        move = Ctx(state, idx, prof.model_for(state)).best_single_move() if prof.extras else None
         params = {"warrior_iid": move[0], "destination": ZONES[move[1]]} if move else {}
         resolve_cardo_move(state, pid, params)
     elif kind == "magiscudo_counter":
@@ -873,7 +872,7 @@ def _settle_interaction(state: GameState, player: Player, pending: dict, sim: bo
             state.pending_interactions.pop(0)
     elif kind == "evelyn_recast":
         card = CARD_REGISTRY[pending["base_card_id"]]
-        ctx = Ctx(state, idx, prof.model)
+        ctx = Ctx(state, idx, prof.model_for(state))
         options = _spell_options(state, idx, card, True, ctx)
         if options:
             recast_spell(state, pid, card.id, **options[0])

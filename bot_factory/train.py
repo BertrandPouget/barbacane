@@ -8,12 +8,16 @@ Si lancia dalla radice del progetto:
 
     python -m bot_factory.train selfplay --games 4000 --out bot_factory/lab/d1.npz [--league PESI...]
     python -m bot_factory.train fit --data bot_factory/lab/d1.npz [...] --out bot_factory/lab/w1.json
-    python -m bot_factory.train arena A B --games 330 [--players 3]
+    python -m bot_factory.train arena A B --games 330 [--players 3] [--decks personal]
+    python -m bot_factory.train mix --weights W0 W1 [...] --out bot_factory/lab/m1.json
     python -m bot_factory.train prior --out bot_factory/lab/w0.json
 
 A e B di `arena` sono un livello ('easy', 'normal', 'hard'), un livello con un
 altro rumore ('normal@0.6'), 'random', oppure un file di pesi (anche
 'pesi.json+aggressivo': quei pesi con uno stile di STYLES).
+
+Nel self-play metà delle partite usa i mazzi personali (--personal), perché gli stessi
+pesi giocano sia col mazzo comune sia in campagna; `arena` misura un caso alla volta.
 """
 
 from __future__ import annotations
@@ -27,22 +31,42 @@ from typing import List
 
 from engine.bot import play as bot
 from engine.bot.play import Profile, PROFILES
-from engine.bot.eval import BUILDINGS, FEATURES, SPECIES, Ctx, Model, default_model
+from engine.bot.eval import BUILDINGS, FEATURES, SPECIES, Ctx, Model
+from engine.campaign import STAGES, create_stage_game
+from engine.deckbuilding import STARTERS, THEMES
 from engine.game import create_game
+from bot_factory.decks import random_deck
 
 MAX_TURNS = 240  # turni di gioco oltre i quali la partita è abbandonata (pari)
 
 
-def play_game(profiles: List[Profile], record: bool = False):
-    """Una partita tra Bot, uno per profilo. Ritorna (indice del vincitore o
-    None, campioni [(indice giocatore, caratteristiche)], secondi per turno)."""
-    state = create_game([f"B{i}" for i in range(len(profiles))])
+def personal_deck(rng) -> dict:
+    """Un mazzo personale: pronto (di partenza o tematico) o casuale ma regolare."""
+    ready = [*STARTERS.values(), *THEMES.values()]
+    return rng.choice(ready) if rng.random() < 0.4 else random_deck(rng)
+
+
+def personal_game(players: int, rng):
+    """Partita nuova con i mazzi personali; a due, a volte, una tappa della campagna
+    (Vite, Muri e Costruzioni in più all'avversario). Le tappe con più avversari non si
+    usano: finiscono quando cade il giocatore, e l'esito non dice nulla degli altri."""
+    if players == 2 and rng.random() < 0.15:
+        stage = rng.choice([s for s in STAGES if len(s["foes"]) == 1])
+        return create_stage_game(stage["id"], personal_deck(rng), "B0", None)
+    return create_game([f"B{i}" for i in range(players)], decks=[personal_deck(rng) for _ in range(players)])
+
+
+def play_game(profiles: List[Profile], record: bool = False, state=None):
+    """Una partita tra Bot, uno per profilo: `state` se è già preparata, altrimenti
+    una nuova col mazzo comune. Ritorna (indice del vincitore o None, campioni
+    [(indice giocatore, caratteristiche)], secondi per turno)."""
+    state = state or create_game([f"B{i}" for i in range(len(profiles))])
     state.bot_player_ids = [p.id for p in state.players]
     bot.PLAYER_PROFILES = {p.id: prof for p, prof in zip(state.players, profiles)}
     samples = []
     if record:
         bot.RECORDER = lambda st, idx: samples.append(
-            (idx, Ctx(st, idx, profiles[idx].model).features()))
+            (idx, Ctx(st, idx, profiles[idx].model_for(st)).features()))
     times = [[] for _ in profiles]
     try:
         for _ in range(MAX_TURNS):
@@ -96,10 +120,10 @@ def _named(name: str) -> Profile:
 # ----- partite per l'addestramento ------------------------------------------
 
 def _selfplay_chunk(args):
-    seed, games, weights_path, league_paths = args
+    seed, games, weights_path, league_paths, personal = args
     import numpy as np
     random.seed(seed)
-    model = Model.load(weights_path) if weights_path else default_model()
+    model = Model.load(weights_path) if weights_path else None   # None: quelli del gioco
     league = [Model.load(path) for path in league_paths]
 
     def student(noise: float) -> Profile:
@@ -129,7 +153,8 @@ def _selfplay_chunk(args):
                 seats.append(student(0.8))
             else:
                 seats.append(Profile(depth=1, beam1=0, beam2=0, noise=1.2, layout_noise=0.6, model=model))
-        winner, samples, _ = play_game(seats, record=True)
+        state = personal_game(n, random) if random.random() < personal else None
+        winner, samples, _ = play_game(seats, record=True, state=state)
         # Una partita che non finisce è una sconfitta per tutti: il modello
         # impara a non accontentarsi di difendere.
         for idx, feats in samples:
@@ -142,7 +167,7 @@ def cmd_selfplay(a) -> None:
     import numpy as np
     procs = a.procs or max(1, (os.cpu_count() or 2) - 1)
     chunk = 20
-    jobs = [(a.seed + i, chunk, a.weights, a.league) for i in range(max(1, a.games // chunk))]
+    jobs = [(a.seed + i, chunk, a.weights, a.league, a.personal) for i in range(max(1, a.games // chunk))]
     xs, ys = [], []
     t0 = time.time()
     with mp.Pool(procs) as pool:
@@ -174,9 +199,11 @@ def _fit_linear(np, xt, yt, xv, yv, l2: float):
     return w, loss(w, xv, yv, 0)[0]
 
 
-def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-3, batch: int = 512):
+def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-3, batch: int = 512,
+             init=None):
     """Rete a uno strato nascosto (ReLU), Adam, in numpy. Tiene i pesi
-    dell'epoca con la log-loss migliore sugli stati di controllo."""
+    dell'epoca con la log-loss migliore sugli stati di controllo. `init`: la rete
+    di un file di pesi da cui ripartire, a passi più corti, invece che dal caso."""
     rng = np.random.default_rng(0)
     n, k = xt.shape
     base = float(np.mean(yt))
@@ -186,6 +213,10 @@ def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-3, bat
         rng.normal(0, np.sqrt(1.0 / hidden), hidden).astype(np.float32),
         np.array(np.log(base / (1 - base)), np.float32),
     ]
+    if init:
+        zero = [0.0] * len(init["b1"])
+        params = [np.array(q, np.float32) for q in (
+            [init["w1"].get(name, zero) for name in FEATURES], init["b1"], init["w2"], init["b2"])]
     m = [np.zeros_like(q) for q in params]
     v = [np.zeros_like(q) for q in params]
 
@@ -195,7 +226,7 @@ def _fit_mlp(np, xt, yt, xv, yv, hidden: int, epochs: int, l2: float = 1e-3, bat
 
     best, best_params, step = float("inf"), None, 0
     for epoch in range(epochs):
-        lr = 2e-3 * (0.5 ** (epoch // 6))
+        lr = (5e-4 if init else 2e-3) * (0.5 ** (epoch // 6))
         order = rng.permutation(n)
         for start in range(0, n, batch):
             idx = order[start:start + batch]
@@ -245,7 +276,11 @@ def cmd_fit(a) -> None:
     out = {"weights": {name: round(float(v), 4) for name, v in zip(FEATURES, w)}}
     report = f"{n} stati, {k} caratteristiche; log-loss di controllo: lineare {linear_loss:.4f}"
     if a.hidden > 0:
-        (w1, b1, w2, b2), mlp_loss = _fit_mlp(np, xt, yt, xv, yv, a.hidden, a.epochs)
+        init = None
+        if a.init:
+            with open(a.init, encoding="utf-8") as f:
+                init = json.load(f)["mlp"]
+        (w1, b1, w2, b2), mlp_loss = _fit_mlp(np, xt, yt, xv, yv, a.hidden, a.epochs, init=init)
         out["mlp"] = {
             "w1": {name: [round(float(v), 4) for v in row] for name, row in zip(FEATURES, w1)},
             "b1": [round(float(v), 4) for v in b1],
@@ -254,6 +289,24 @@ def cmd_fit(a) -> None:
         }
         report += f", rete {mlp_loss:.4f}"
     print(report + f" (senza modello {null:.4f})")
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, separators=(",", ":"))
+
+
+def cmd_mix(a) -> None:
+    """Media di più file di pesi. Ha senso solo tra reti ritoccate dalla stessa partenza
+    (`fit --init`): i neuroni si corrispondono, e la media attenua gli errori di ognuna."""
+    import numpy as np
+    files = []
+    for path in a.weights:
+        with open(path, encoding="utf-8") as f:
+            files.append(json.load(f))
+    mean = lambda pick: np.round(np.mean([np.array(pick(d), dtype=float) for d in files], axis=0), 4).tolist()
+    names = files[0]["weights"]
+    assert all(d["weights"].keys() == names.keys() for d in files), "i file hanno caratteristiche diverse"
+    out = {"weights": {n: mean(lambda d: d["weights"][n]) for n in names},
+           "mlp": {"w1": {n: mean(lambda d: d["mlp"]["w1"][n]) for n in names},
+                   **{k: mean(lambda d: d["mlp"][k]) for k in ("b1", "w2", "b2")}}}
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
 
@@ -284,7 +337,7 @@ def cmd_prior(a) -> None:
 # ----- confronto --------------------------------------------------------------
 
 def _arena_chunk(args):
-    seed, games, name_a, name_b, players = args
+    seed, games, name_a, name_b, players, decks = args
     random.seed(seed)
     pa, pb = _named(name_a), _named(name_b)
     wins = [0, 0, 0]
@@ -293,7 +346,14 @@ def _arena_chunk(args):
         # A in un posto a rotazione, B in tutti gli altri
         seat_a = g % players
         seats = [pa if i == seat_a else pb for i in range(players)]
-        winner, _, times = play_game(seats)
+        state = None
+        if decks == "personal":
+            # Gli stessi mazzi girano finché A ha occupato ogni posto, e comincia sempre il
+            # primo: né i mazzi né chi comincia favoriscono uno dei due
+            if seat_a == 0:
+                table = [personal_deck(random) for _ in range(players)]
+            state = create_game([f"B{i}" for i in range(players)], decks=table, first_player=0)
+        winner, _, times = play_game(seats, state=state)
         for i, ts in enumerate(times):
             (ta if i == seat_a else tb).extend(ts)
         wins[2 if winner is None else 0 if winner == seat_a else 1] += 1
@@ -302,8 +362,8 @@ def _arena_chunk(args):
 
 def cmd_arena(a) -> None:
     procs = a.procs or max(1, (os.cpu_count() or 2) - 1)
-    chunk = max(1, a.games // (procs * 4))
-    jobs = [(a.seed + i, chunk, a.a, a.b, a.players) for i in range(a.games // chunk)]
+    chunk = -(-max(1, a.games // (procs * 4)) // a.players) * a.players  # giri interi di posti
+    jobs = [(a.seed + i, chunk, a.a, a.b, a.players, a.decks) for i in range(a.games // chunk)]
     wins, ta, tb = [0, 0, 0], [], []
     with mp.Pool(procs) as pool:
         for w, xa, xb in pool.imap_unordered(_arena_chunk, jobs):
@@ -316,7 +376,7 @@ def cmd_arena(a) -> None:
         ts.sort()
         return f"turno medio {1000 * sum(ts) / len(ts):.0f} ms, p95 {1000 * ts[int(len(ts) * .95)]:.0f} ms"
 
-    print(f"{a.a} {wins[0]} ({100 * wins[0] / total:.1f}%) - {a.b} {wins[1]} - pari {wins[2]}"
+    print(f"[mazzo {'comune' if a.decks == 'common' else 'personale'}] {a.a} {wins[0]} ({100 * wins[0] / total:.1f}%) - {a.b} {wins[1]} - pari {wins[2]}"
           f"  [{a.players} giocatori: A da solo contro {a.players - 1} B, atteso {100 / a.players:.0f}%]")
     print(f"  {a.a}: {ms(ta)}\n  {a.b}: {ms(tb)}")
 
@@ -329,6 +389,7 @@ def main() -> None:
     s.add_argument("--out", required=True)
     s.add_argument("--weights", default=None)
     s.add_argument("--league", nargs="*", default=[], help="pesi di giri precedenti, come avversari")
+    s.add_argument("--personal", type=float, default=0.5, help="quota di partite con i mazzi personali")
     s.add_argument("--seed", type=int, default=int(time.time()) % 100000)
     s.add_argument("--procs", type=int, default=0)
     s.set_defaults(fn=cmd_selfplay)
@@ -338,7 +399,12 @@ def main() -> None:
     s.add_argument("--l2", type=float, default=1e-4)
     s.add_argument("--hidden", type=int, default=32, help="neuroni della rete (0: solo il lineare)")
     s.add_argument("--epochs", type=int, default=18)
+    s.add_argument("--init", default=None, help="pesi da cui ripartire: la rete si ritocca invece di rifarsi da capo")
     s.set_defaults(fn=cmd_fit)
+    s = sub.add_parser("mix")
+    s.add_argument("--weights", nargs="+", required=True)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_mix)
     s = sub.add_parser("prior")
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_prior)
@@ -347,6 +413,7 @@ def main() -> None:
     s.add_argument("b")
     s.add_argument("--games", type=int, default=200)
     s.add_argument("--players", type=int, default=2)
+    s.add_argument("--decks", choices=("common", "personal"), default="common")
     s.add_argument("--seed", type=int, default=1)
     s.add_argument("--procs", type=int, default=0)
     s.set_defaults(fn=cmd_arena)

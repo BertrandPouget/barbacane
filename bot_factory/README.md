@@ -6,9 +6,9 @@ Mini-progetto autonomo all'interno di Barbacane: serve ad addestrare i Bot e a m
 engine/bot/
   play.py           ← il turno del Bot: mosse candidate, ricerca, Schieramento, Battaglia, i tre livelli (PROFILES)
   eval.py           ← caratteristiche dello stato di gioco e i due modelli di valutazione (lineare e rete)
-  weights.json      ← i pesi appresi (~65 KB): l'unico prodotto di questa cartella che serve al gioco
+  weights.json, weights_personal.json  ← i pesi appresi (~65 KB l'uno), per il mazzo comune e per i mazzi personali: gli unici prodotti di questa cartella che servono al gioco
 bot_factory/
-  train.py          ← CLI: selfplay, fit, arena, prior
+  train.py          ← CLI: selfplay, fit, mix, arena, prior
   decks.py          ← CLI dei mazzi personali: arena, random, campaign, check
   requirements.txt  ← numpy, scipy (solo in locale: il server valuta in Python puro)
   lab/              ← dati (.npz) e pesi intermedi dell'addestramento, non versionata
@@ -151,15 +151,18 @@ Dipendenze: `numpy`, `scipy`. A differenza della Card Factory, i comandi si lanc
 
 Un giro di addestramento è self-play → fit → arena. Si ripete finché i nuovi pesi smettono di battere i vecchi.
 
+I file di pesi sono due, e il gioco sceglie da sé quale usare (`Profile.model_for`): `weights.json` nelle partite col mazzo comune, `weights_personal.json` in quelle coi mazzi personali (campagna e lobby). Sono due giochi abbastanza diversi da volere pesi diversi: quelli che miglioravano coi mazzi personali perdevano qualcosa col mazzo comune (vedi [Cosa abbiamo imparato](#cosa-abbiamo-imparato)). Le caratteristiche e il codice sono gli stessi.
+
 ### Step 1 — Self-play
 
 ```bash
 python -m bot_factory.train selfplay --games 4000 --out bot_factory/lab/d1.npz
 python -m bot_factory.train selfplay --games 4000 --out bot_factory/lab/d2.npz --league bot_factory/lab/w1.json
-# --weights: pesi con cui gioca il Bot (default: engine/bot/weights.json); --league: pesi di giri precedenti, usati per alcuni avversari
+# --weights: pesi con cui gioca il Bot (default: quelli del gioco); --league: pesi di giri precedenti, usati per alcuni avversari
+# --personal: quota di partite coi mazzi personali (default 0.5; 0 per weights.json, 1 per weights_personal.json)
 ```
 
-Gioca partite tra Bot a 2, 3 e 4 giocatori (nel 70%, 15% e 15% dei casi) usando tutti i core tranne uno. Alla fine di ogni turno, dopo Schieramento e Battaglia e prima della pesca, registra lo stato con le sue 256 caratteristiche. A ogni stato si associa l'esito della partita: 1 se il giocatore di turno ha poi vinto, 0 altrimenti. Una partita che non finisce entro 240 turni (contando quelli di tutti i giocatori) vale 0 per tutti, così il modello non impara che conviene murarsi a oltranza.
+Gioca partite tra Bot a 2, 3 e 4 giocatori (nel 70%, 15% e 15% dei casi) usando tutti i core tranne uno. Alla fine di ogni turno, dopo Schieramento e Battaglia e prima della pesca, registra lo stato con le sue 256 caratteristiche. A ogni stato si associa l'esito della partita: 1 se il giocatore di turno ha poi vinto, 0 altrimenti. Con `--personal` una parte delle partite si gioca coi mazzi personali: quattro su dieci pronti e gli altri casuali ma regolari, più qualche tappa della campagna a un avversario. Una partita che non finisce entro 240 turni (contando quelli di tutti i giocatori) vale 0 per tutti, così il modello non impara che conviene murarsi a oltranza.
 
 Gli avversari non sono tutti copie identiche del Bot. Ogni posto al tavolo viene assegnato a caso:
 
@@ -180,6 +183,7 @@ Tutti, tranne l'ultima quota, cercano con una profondità di due mosse, ma più 
 ```bash
 python -m bot_factory.train fit --data bot_factory/lab/d3.npz bot_factory/lab/d2.npz bot_factory/lab/d1.npz --out bot_factory/lab/w4.json
 python -m bot_factory.train fit --data bot_factory/lab/d1.npz --out bot_factory/lab/w1.json --hidden 0   # solo il lineare
+python -m bot_factory.train fit --data bot_factory/lab/d5.npz --init bot_factory/lab/w4.json --out bot_factory/lab/w5.json   # ritocca w4
 ```
 
 Addestra i due modelli sugli stati registrati nei file indicati, di solito quelli degli ultimi 3–4 giri:
@@ -187,9 +191,21 @@ Addestra i due modelli sugli stati registrati nei file indicati, di solito quell
 - **regressione logistica**, ottimizzata con L-BFGS e regolarizzazione L2 = 1e-4 (`--l2`);
 - **rete**, in numpy con Adam: batch da 512, L2 = 1e-3, 18 epoche (`--epochs`) con il passo dimezzato ogni 6. Alla fine si tengono i pesi dell'epoca con la log-loss migliore sugli stati di controllo.
 
+Con `--init` la rete parte da quei pesi, con un passo più piccolo, invece che da zero: quando le caratteristiche non sono cambiate rende di più che rifarla da capo.
+
 Gli stati di controllo (circa il 10%) non vengono estratti uno per uno ma a blocchi di 900 stati consecutivi, cioè una ventina di partite intere: perché, è spiegato in [Cosa abbiamo imparato](#cosa-abbiamo-imparato).
 
 Il comando stampa la log-loss di controllo dei due modelli, accanto a quella di un modello che non guarda lo stato, e scrive un unico JSON. I pesi sono salvati **per nome di caratteristica**: un file di pesi resta utilizzabile anche dopo aver aggiunto carte o caratteristiche, e quelle nuove partono da zero.
+
+---
+
+### Step 2 bis — Media
+
+```bash
+python -m bot_factory.train mix --weights bot_factory/lab/w0.json bot_factory/lab/w3.json --out bot_factory/lab/s1.json
+```
+
+Fa la media di più file di pesi. Ha senso solo fra reti ritoccate dalla stessa partenza (`fit --init`), in cui i neuroni si corrispondono: la media attenua gli errori di ognuna e spesso gioca meglio di tutte e due.
 
 ---
 
@@ -198,6 +214,7 @@ Il comando stampa la log-loss di controllo dei due modelli, accanto a quella di 
 ```bash
 python -m bot_factory.train arena bot_factory/lab/w4.json engine/bot/weights.json --games 330
 python -m bot_factory.train arena hard normal --games 330 --players 4      # un A contro tre B
+python -m bot_factory.train arena bot_factory/lab/w5.json engine/bot/weights_personal.json --games 440 --decks personal
 ```
 
 Fa giocare A contro B su tutti i core: A occupa a turno ciascun posto al tavolo, B tutti gli altri. Stampa vittorie, sconfitte e partite non concluse, e il tempo medio per turno di ciascuno. A e B possono essere:
@@ -207,9 +224,11 @@ Fa giocare A contro B su tutti i core: A occupa a turno ciascun posto al tavolo,
 - un livello con un rumore diverso, per esempio `normal@0.6`;
 - `random`: un giocatore con un rumore così alto che, tra le mosse che il modello giudica migliori del fermarsi, sceglie praticamente a caso.
 
-Con 330 partite l'errore standard è di circa 2,7 punti percentuali: differenze di uno o due punti tra un giro e l'altro sono rumore.
+Con `--decks personal` ogni coppia di mazzi si gioca a posti invertiti, così un mazzo più forte o il cominciare per primi non favoriscono nessuno.
 
-Se i nuovi pesi battono i vecchi si fa un altro giro; quando restano intorno al 50% si copiano i migliori in `engine/bot/weights.json`.
+Con 330 partite l'errore standard è di circa 2,7 punti percentuali: differenze di uno o due punti tra un giro e l'altro sono rumore. Chi sceglie il migliore fra più candidati lo rimisuri su semi nuovi (`--seed`): il vincitore di una selezione è in parte fortunato, e di solito alla seconda misura scende.
+
+Se i nuovi pesi battono i vecchi si fa un altro giro; quando restano intorno al 50% si copiano i migliori in `engine/bot/weights.json` o `weights_personal.json`.
 
 ---
 
@@ -261,7 +280,7 @@ Tempi, misurati su un solo processo: il Difficile impiega in media 51 ms a turno
 |---|---|
 | `arena` | girone tra i sei mazzi tematici, alternando chi comincia |
 | `random` | mazzi casuali regolari: quanto pesa ogni carta sull'esito |
-| `campaign` | quante volte un Bot Normale supera ogni tappa, col mazzo di partenza e con quelli tematici |
+| `campaign` | quante volte un Bot Normale supera ogni tappa, col mazzo di partenza e con quelli tematici (`--stages ID…`: solo quelle) |
 | `check` | se i mazzi pronti rispettano le regole |
 
 Cosa è emerso (partite a 2 giocatori):

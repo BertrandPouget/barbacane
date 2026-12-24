@@ -44,7 +44,7 @@ engine/
   tutorial.py      Tutorial: partita scriptata di 4 turni a obiettivi
   chronicle.py     Cronaca (log/eventi → frasi) e statistiche di fine partita
   bot/             IA dei Bot in partita: play.py (turno, ricerca, livelli), eval.py (modello appreso,
-                   Schieramento), weights.json (i pesi)
+                   Schieramento), weights*.json (i pesi)
 server/
   routes.py        REST + WebSocket, _dispatch_action, timer, turni Bot (campaign_routes.py: REST di campagna e profili)
   lobby.py         Lobby in memoria, Bot in lobby, rivincita multigiocatore
@@ -59,7 +59,7 @@ frontend/          Servito su /; nella radice solo manifest, robots, sitemap
                    campaignmap e campaignpack (disegni SVG della mappa e dei pacchetti)
 assets/            Servito su /assets: data/ (cards.json, test_cards.json), images/, sounds/, rules/
 card_factory/      Grafica carte (vedi suo README) → output/full, output/preview, output/mini, serviti su /card_images
-bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights.json (decks.py: misura mazzi e tappe)
+bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights*.json (decks.py: misura mazzi e tappe)
 ```
 
 ## Flusso di un'azione
@@ -75,7 +75,7 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - **Multigiocatore**: le lobby vivono **solo in memoria** (un riavvio perde le sale d'attesa, non le partite avviate). Ordine della lobby = ordine di `state.players` = adiacenza. I Bot non hanno riga in `players`. Un turno si salta da solo solo col timer di lobby (`turn_timer > 0`), mai per disconnessione.
 - **Giocatore Singolo** (schermata `bot-difficulty`, non più raggiungibile dalla home): game_id `vs-…`, umano primo, timer disattivato. Come campagna e tutorial ha una sola riga in `players` (`player_1`).
 - **Bot**: girano in background **solo se almeno un umano è connesso**; il turno è calcolato tutto, salvato, poi raccontato al tavolo mossa per mossa (`bot_step`). Un turno da 3–4 s è accettabile: non sacrificare la forza per la velocità. Se una Magia del Bot aspetta la risposta di un umano (Magiscudo, Malcomune) `run_bot_turn` ritorna a turno aperto e riprende alla chiamata successiva: tutto ciò che fa dev'essere ripetibile.
-- **Forza dei Bot**: non è scritta a mano, sta nei pesi di `engine/bot/weights.json` (un modello lineare e una piccola rete, addestrati in self-play con `python -m bot_factory.train`; numpy/scipy solo in locale: il server valuta in Python puro, `requirements.txt` non cambia). Dopo aver cambiato carte, regole o le caratteristiche di `engine/bot/eval.py` i pesi vanno riaddestrati e i tre livelli (`PROFILES`) rimisurati con `arena`: ricetta e trappole dell'addestramento in `bot_factory/README.md`. I livelli differiscono per ampiezza di ricerca e rumore sul giudizio, mai per un errore fisso.
+- **Forza dei Bot**: non è scritta a mano, sta nei pesi: `engine/bot/weights.json` per il mazzo comune, `weights_personal.json` per i mazzi personali (li sceglie `Profile.model_for`; ognuno è un modello lineare e una piccola rete, addestrati in self-play con `python -m bot_factory.train`; numpy/scipy solo in locale: il server valuta in Python puro, `requirements.txt` non cambia). Dopo aver cambiato carte, regole o le caratteristiche di `engine/bot/eval.py` vanno riaddestrati entrambi i file e rimisurati i tre livelli (`PROFILES`) con `arena`: ricetta e trappole dell'addestramento in `bot_factory/README.md`. I livelli differiscono per ampiezza di ricerca e rumore sul giudizio, mai per un errore fisso.
 - **Mazzi personali** (`state.personal_decks`: campagna e lobby con «Mazzi personali»): ogni giocatore ha `deck` e `discard_pile` suoi. Nel motore usare sempre `state.deck_of/discards_of/discard/undiscard`, mai `state.deck`/`state.discard_pile`: una carta va negli scarti del **proprietario**, ricavato dal numero dell'instance id (`OWNER_SPAN` in `models.py`).
 - **Regole dei mazzi** in `decks.json` → `rules`; i controlli sono in `deckbuilding.py` e ricopiati in `DeckRules` (`campaign.js`). Compensazione per chi non comincia: `start_walls`, `late_mana`. Cambiando carte, regole, mazzi o tappe: `python -m bot_factory.decks check`, poi `arena` e `campaign`.
 - **Campagna**: game_id `cp-…`, `mode="campaign"`, umano sempre `player_1`; se cade, la tappa finisce anche con più avversari vivi (`_check_winner`). Ricompensa data una volta sola da `_save_state` in `routes.py`: ogni salvataggio dopo una mossa passa da lì, non da `save_game`. Profilo anonimo nella tabella `profiles`: il suo codice vale da password, quindi mai nell'URL, nei log o in `public_state`.
