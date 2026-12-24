@@ -55,7 +55,7 @@ def random_deck(rng):
     """Mazzo casuale che rispetta le regole di costruzione."""
     cards = list(CARD_REGISTRY.values())
     while True:
-        species = rng.sample(SPECIES, rng.randint(1, RULES["max_species"]))
+        species = rng.sample(SPECIES, rng.randint(1, len(SPECIES)))
         deck = {}
 
         def take(pool, n):

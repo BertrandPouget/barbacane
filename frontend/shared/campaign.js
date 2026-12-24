@@ -28,7 +28,6 @@ const DeckRules = (() => {
   function checks(cards, owned = null) {
     const ids = Object.keys(cards);
     const n = total(cards);
-    const species = new Set(ids.filter(id => defs[id].type === 'warrior').map(id => defs[id].species));
     const recruits = count(cards, d => d.type === 'warrior' && d.subtype === 'recruit');
     const spells = count(cards, d => d.type === 'spell');
     const buildings = count(cards, d => d.type === 'building');
@@ -36,7 +35,6 @@ const DeckRules = (() => {
     const out = [
       { ok: n === rules.size, text: `Carte: ${n} su ${rules.size}` },
       { ok: recruits >= rules.min_recruits, text: `Reclute: ${recruits} (almeno ${rules.min_recruits})` },
-      { ok: species.size <= rules.max_species, text: `Specie: ${species.size} (al massimo ${rules.max_species})` },
       { ok: buildings <= rules.max_buildings, text: `Costruzioni: ${buildings} (al massimo ${rules.max_buildings})` },
       { ok: spells <= rules.max_spells, text: `Magie: ${spells} (al massimo ${rules.max_spells})` },
     ];
@@ -67,11 +65,13 @@ const DeckRules = (() => {
     const shuffled = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
     const all = Object.keys(defs);
     const species = new Set(Object.keys(deck).filter(id => defs[id].type === 'warrior').map(id => defs[id].species));
-    // Specie: prima quelle già scelte, poi quelle di cui si hanno più Reclute
+    // Le Specie sono libere, ma le Orde ne vogliono tre uguali: si resta su quelle
+    // già scelte, o sulle due di cui si hanno più Reclute (di più solo se non bastano)
     const bySupply = ['elfo', 'nano', 'maga', 'umano'].map(s => [s,
       all.filter(id => isRecruit(id) && defs[id].species === s).reduce((a, id) => a + Math.max(0, room(id)), 0)])
       .sort((a, b) => b[1] - a[1]);
-    bySupply.forEach(([s, n]) => { if (n > 0 && species.size < rules.max_species) species.add(s); });
+    const supply = () => bySupply.reduce((a, [s, n]) => a + (species.has(s) ? n : 0), 0);
+    bySupply.forEach(([s, n]) => { if (n > 0 && (species.size < 2 || supply() < rules.min_recruits)) species.add(s); });
     const recruits = () => count(deck, d => d.type === 'warrior' && d.subtype === 'recruit');
     const fill = (ids, until) => {
       let added = true;

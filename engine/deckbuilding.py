@@ -71,9 +71,6 @@ def deck_errors(cards: Dict[str, int], owned: Optional[Dict[str, int]] = None) -
                           else f"Non possiedi {name(cid)}.")
 
     warriors = {cid: n for cid, n in cards.items() if isinstance(CARD_REGISTRY[cid], WarriorCard)}
-    species = {CARD_REGISTRY[cid].species for cid in warriors}
-    if len(species) > RULES["max_species"]:
-        errors.append(f"I Guerrieri possono essere di {RULES['max_species']} Specie al massimo: queste sono {len(species)}.")
     recruits = sum(n for cid, n in warriors.items() if CARD_REGISTRY[cid].subtype == "recruit")
     if recruits < RULES["min_recruits"]:
         errors.append(f"Servono almeno {RULES['min_recruits']} Reclute: ne hai {recruits}.")

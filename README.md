@@ -106,7 +106,7 @@ Schierare 3 Guerrieri della stessa Specie nella stessa Regione forma un'Orda: il
 In questa variante ognuno pesca dal proprio mazzo e ha i propri scarti. Un mazzo è regolare se ha:
 
 - esattamente **40 carte**;
-- al massimo **2 Specie** di Guerrieri e almeno **10 Reclute**;
+- almeno **10 Reclute**, di qualsiasi Specie;
 - al massimo **18 Magie** e **24 Costruzioni**; con almeno una Magia servono **6 Reclute Maghe**;
 - al massimo **4 copie** di ogni Recluta, **3** delle altre carte comuni e **2** di quelle non comuni, rare e degli Eroi; un Eroe non può avere più copie della sua Recluta.
 

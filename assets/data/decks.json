@@ -1,7 +1,6 @@
 {
   "rules": {
     "size": 40,
-    "max_species": 2,
     "min_recruits": 10,
     "max_spells": 18,
     "max_buildings": 24,

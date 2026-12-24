@@ -140,7 +140,7 @@ In questa variante non c'è un mazzo comune: ogni giocatore porta il proprio, e 
 
 Un mazzo è regolare se rispetta queste condizioni:
 - Ha esattamente 40 carte.
-- Ha Guerrieri di non più di due Specie, e almeno 10 Reclute.
+- Ha almeno 10 Reclute. Le Specie si possono mescolare liberamente, ma ricordate che per un'Orda servono tre Guerrieri della stessa Specie.
 - Ha al massimo 18 Magie e 24 Costruzioni. Se contiene Magie, deve avere almeno 6 Reclute Maghe.
 - Ha al massimo quattro copie di ogni Recluta, tre delle altre carte comuni, due di quelle non comuni, rare e degli Eroi. Un Eroe non può avere più copie della sua Recluta.
 
