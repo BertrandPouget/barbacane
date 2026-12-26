@@ -32,15 +32,18 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Il sito risponde sia sul dominio sia sull'indirizzo di Render: le pagine
 # aperte da onrender.com vengono rimandate a barbacane.quest, così Google
-# indicizza un solo indirizzo. /health resta raggiungibile su entrambi
-# (lo chiamano il cron-job esterno che tiene sveglio Render e i client).
+# indicizza un solo indirizzo. Vale solo per il servizio di produzione: un deploy
+# di prova ha un altro nome su onrender.com e deve restare raggiungibile.
+# /health risponde ovunque (lo chiamano il cron-job esterno che tiene sveglio
+# Render e i client).
 _CANONICAL_HOST = "barbacane.quest"
+_PRODUCTION_RENDER_HOST = "barbacane-online.onrender.com"
 
 
 @app.middleware("http")
 async def _redirect_to_canonical_host(request: Request, call_next):
     host = request.headers.get("host", "").split(":")[0]
-    if (host.endswith(".onrender.com") and request.method in ("GET", "HEAD")
+    if (host == _PRODUCTION_RENDER_HOST and request.method in ("GET", "HEAD")
             and request.url.path != "/health"):
         url = request.url.replace(scheme="https", hostname=_CANONICAL_HOST, port=None)
         return RedirectResponse(str(url), status_code=301)
