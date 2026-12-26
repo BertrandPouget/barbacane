@@ -1886,6 +1886,9 @@ const Renderer = (() => {
     } else if (name === 'catalog') {
       target = document.getElementById('catalog-header');
       cls = 'in-catalog-header';
+    } else if (name === 'ledger') {
+      target = document.getElementById('ledger-header');
+      cls = 'in-catalog-header';
     } else if (name === 'bot-difficulty') {
       target = document.getElementById('bot-difficulty-header');
       cls = 'in-catalog-header';

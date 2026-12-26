@@ -22,6 +22,7 @@ class LobbyPlayer:
         self.name = name
         self.session_token = session_token  # None per i Bot
         self.is_bot = is_bot
+        self.account_id: Optional[str] = None  # None per ospiti e Bot; mai in to_dict
         self.ready = False
         self.seat_hint: Optional[int] = None  # rivincita: posto occupato nella partita precedente
 
@@ -140,6 +141,15 @@ def join_lobby(lobby_code: str, player_name: str) -> dict:
         "session_token": session_token,
         "lobby": lobby.to_dict(),
     }
+
+
+def link_account(lobby_code: str, player_id: str, account_id: Optional[str]) -> None:
+    """Lega il posto all'account di chi l'ha preso. Un account conta per un posto
+    solo: il secondo (due schede aperte) resta da ospite."""
+    lobby = _lobbies.get(lobby_code)
+    me = lobby.get_player(player_id) if lobby else None
+    if me and account_id and all(p.account_id != account_id for p in lobby.players):
+        me.account_id = account_id
 
 
 def get_lobby(lobby_code: str) -> Optional[LobbyInfo]:

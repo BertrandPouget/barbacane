@@ -161,12 +161,25 @@ const App = (() => {
     bindHandDrag();
     _bindWallFlip();
     bindFieldDrag();
+    Ledger.init({
+      show: () => Renderer.showScreen('ledger'),
+      home: () => Renderer.showScreen('lobby'),
+      leaveGame: then => { returnToLobby(); then(); },
+      defs: () => cardDefs,
+      openCard: (def, note, pos, onPrev, onNext) => Renderer.showCardDetail(
+        def.name, cardDetailBodyHTML(def, def.id), null, null, null, [], { note, onPrev, onNext }, def.id),
+      toast: Renderer.toast,
+      tap: () => {},
+      button: kind => `btn ${{ gold: 'btn-primary', red: 'btn-danger' }[kind] || 'btn-secondary'}`,
+      nameInputs: ['create-name', 'join-name'],
+    });
     Spotlight.keepVisible(['btn-abandon']);  // nel tutorial «Abbandona» resta scoperto
     ['create-name', 'join-name'].forEach(id => { document.getElementById(id).value = PlayerName.get(); });
     // Pagina ricaricata durante una partita: si torna subito al tavolo
     if (await resumeGame(SavedGame.load(false))) return;
     showHome();
     refreshResumeButton();
+    Ledger.openFromURL();
   }
 
   // ---------------------------------------------------------------------------
@@ -1425,6 +1438,7 @@ const App = (() => {
     Renderer.closeChroniclePanel();
     Renderer.showGameOver(state);
     updateRematchUI(state);
+    Ledger.gameOver({ gameId, token: sessionToken, tutorial: isTutorial });
   }
 
   function updateRematchUI(state) {

@@ -80,12 +80,25 @@ const Mob = (() => {
     await loadCardDefs();
     bindLobbyUI();
     bindGameChrome();
+    Ledger.init({
+      mobile: true,
+      show: () => Screens.show('ledger'),
+      home: () => Screens.show('lobby'),
+      leaveGame: () => { location.href = '/m#registro'; location.reload(); },
+      defs: () => cardDefs,
+      openCard: (def, note, pos, onPrev, onNext) => showCardNavSheet({ title: '', note, def, pos, onPrev, onNext }),
+      toast: (text, type) => Toast.show(text, type),
+      tap: () => haptic(),
+      button: kind => `cta ${{ gold: 'cta-gold', red: 'cta-red' }[kind] || ''}`,
+      nameInputs: ['in-create-name', 'in-join-name'],
+    });
     Spotlight.keepVisible(['tb-leave']);  // nel tutorial «Esci» resta scoperto
     ['in-create-name', 'in-join-name'].forEach(id => { $(id).value = PlayerName.get(); });
     const resumed = await tryResume();
     if (!resumed) {
       showHome();
       refreshResumeButton();
+      Ledger.openFromURL();
     }
   }
 
@@ -3653,6 +3666,7 @@ const Mob = (() => {
         + `<span class="over-outcome">${esc(r.outcome)}</span></span></div>`;
     }).join('') + '<span class="over-more">Statistiche della partita ›</span>';
     updateRematchUI(state);
+    Ledger.gameOver({ gameId, token: sessionToken, tutorial: isTutorial });
     haptic(iWon ? 120 : 40);
   }
 

@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 
 from server.storage import init_db, cleanup_games
+from server.account_routes import router as account_router
 from server.routes import router
 
 logger = logging.getLogger("barbacane")
@@ -91,6 +92,7 @@ async def health():
 
 # Endpoint API e WebSocket
 app.include_router(router, prefix="")
+app.include_router(account_router)
 
 
 # Percorsi

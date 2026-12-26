@@ -650,6 +650,8 @@ input {
 /* Posti sul tavolo: a destra di Gioca e di Catalogo, negli spazi vuoti dello zig-zag */
 .music-toggle.as-gem { --g: 46px; --gr: 12deg; right: calc(var(--w) * 0.3); top: calc(var(--w) * 0.35); }
 .gh-gem { --g: 60px; --gr: -9deg; right: calc(var(--w) * 0.22); bottom: calc(var(--w) * 0.3); }
+.ldg-gem { --g: 58px; --gr: 7deg; left: 22px; bottom: calc(var(--w) * 1.02); }   /* a sinistra, tra Gioca e Catalogo */
+.home-modes:has(> .home-resume:not([hidden])) .ldg-gem { left: 44px; bottom: calc(var(--w) * 0.5); }
 
 /* ═══════════════════════ MULTIGIOCATORE ═══════════════════════ */
 
@@ -659,7 +661,7 @@ input {
 }
 
 #multi-head,
-#wait-head {
+#wait-head, #ledger-header {
   position: relative;
   display: flex;
   align-items: center;
@@ -3609,7 +3611,7 @@ body.dragging-card { user-select: none; -webkit-user-select: none; }
 #multi-head,
 #bot-diff-head,
 #cat-head,
-#wait-head {
+#wait-head, #ledger-header {
   --lw: 1.5px;
   height: calc(var(--sat) + var(--page-head));
   margin: 0 var(--bar-in);
@@ -3619,14 +3621,14 @@ body.dragging-card { user-select: none; -webkit-user-select: none; }
   background: linear-gradient(var(--facet-bottom), var(--facet-bottom)), var(--grain), var(--fr-back);
   box-shadow: inset 0 calc(-1 * var(--lw)) 0 var(--frame-line), inset var(--lw) 0 0 var(--frame-line), inset calc(-1 * var(--lw)) 0 0 var(--frame-line);
 }
-#multi-head, #bot-diff-head, #cat-head, #wait-head { position: relative; }
+#multi-head, #bot-diff-head, #cat-head, #wait-head, #ledger-header { position: relative; }
 #cat-back { left: 9px; }
 .music-toggle.in-catalog-header { right: 9px; }
 /* Titolo al centro della pagina, non accanto al pulsante indietro */
 #multi-head .cat-title,
 #bot-diff-head .cat-title,
 #cat-head .cat-title,
-#wait-head .cat-title {
+#wait-head .cat-title, #ledger-header .cat-title {
   position: absolute;
   left: 56px; right: 56px;
   top: var(--sat);
@@ -3671,26 +3673,26 @@ body.dragging-card { user-select: none; -webkit-user-select: none; }
    faccia scura, fasce smussate ai lati e sotto, chiare in basso e a destra, che
    proseguono nelle punte), ::after, poco più grande e dietro, il filo scuro.
    Punte: escono di --sp in diagonale, con la base lunga --sb su ciascun lato. */
-#topbar, #multi-head, #bot-diff-head, #cat-head, #wait-head {
+#topbar, #multi-head, #bot-diff-head, #cat-head, #wait-head, #ledger-header {
   --sp: 8px;
   --sb: 8px;
   isolation: isolate;   /* posizionate già (sticky o relative): contengono le due pseudo */
   background: none;
   box-shadow: none;
 }
-#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #wait-head::before,
-#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #wait-head::after {
+#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #wait-head::before, #ledger-header::before,
+#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #wait-head::after, #ledger-header::after {
   content: '';
   position: absolute;
   pointer-events: none;
 }
-#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #wait-head::before {
+#topbar::before, #multi-head::before, #bot-diff-head::before, #cat-head::before, #wait-head::before, #ledger-header::before {
   inset: 0 calc(-1 * var(--sp)) calc(-1 * var(--sp));
   z-index: -1;
   background: var(--grain), var(--bar-art) 0 0 / 100% 100% no-repeat;
   clip-path: polygon(var(--sp) 0, calc(100% - var(--sp)) 0, calc(100% - var(--sp)) calc(100% - var(--sp) - var(--sb)), 100% 100%, calc(100% - var(--sp) - var(--sb)) calc(100% - var(--sp)), calc(var(--sp) + var(--sb)) calc(100% - var(--sp)), 0 100%, var(--sp) calc(100% - var(--sp) - var(--sb)));
 }
-#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #wait-head::after {
+#topbar::after, #multi-head::after, #bot-diff-head::after, #cat-head::after, #wait-head::after, #ledger-header::after {
   inset: calc(-1 * var(--lw)) calc(-1 * (var(--sp) + var(--lw))) calc(-1 * (var(--sp) + var(--lw)));
   z-index: -2;
   background: var(--frame-line);

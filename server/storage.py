@@ -77,6 +77,23 @@ def get_conn():
         conn.close()
 
 
+@contextmanager
+def _savepoint(conn):
+    """Un errore qui dentro annulla solo questa parte, non tutta la transazione."""
+    if IS_POSTGRES:
+        with conn.transaction():
+            yield
+        return
+    conn.execute("SAVEPOINT sp")
+    try:
+        yield
+    except Exception:
+        conn.execute("ROLLBACK TO sp")
+        raise
+    finally:
+        conn.execute("RELEASE sp")
+
+
 def _legacy_players_pk(conn) -> bool:
     """
     True se la tabella `players` esiste ancora con la vecchia chiave primaria
@@ -142,8 +159,17 @@ def _migrate_players_pk(conn) -> None:
         )
 
 
+def _add_players_account(conn) -> None:
+    """Colonna `players.account_id` (vuota per gli ospiti) nei database nati prima degli account."""
+    if IS_POSTGRES:
+        conn.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS account_id TEXT")
+    elif all(r["name"] != "account_id" for r in conn.execute("PRAGMA table_info(players)").fetchall()):
+        conn.execute("ALTER TABLE players ADD COLUMN account_id TEXT")
+
+
 def init_db() -> None:
     """Crea le tabelle se non esistono."""
+    from server import accounts, stats
     with get_conn() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS games (
@@ -165,8 +191,8 @@ def init_db() -> None:
                 PRIMARY KEY (game_id, player_id)
             )
         """)
-        # Storico per lo sviluppatore (non compare nel gioco): una riga piccola
-        # per partita, che resta anche dopo che lo state viene cancellato.
+        # Storico: una riga piccola per partita, che resta anche dopo che lo state
+        # viene cancellato. Le carte usate da ognuno sono in server/stats.py.
         conn.execute("""
             CREATE TABLE IF NOT EXISTS match_history (
                 game_id        TEXT PRIMARY KEY,
@@ -182,6 +208,8 @@ def init_db() -> None:
         """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_games_lobby ON games(lobby_code)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_players_game ON players(game_id)")
+        for statement in (*accounts.SCHEMA, *stats.SCHEMA):
+            conn.execute(statement)
 
     # La migrazione gira in una transazione separata e i suoi errori non sono
     # fatali: se fallisce si resta sullo schema vecchio (che funziona, solo con
@@ -192,6 +220,8 @@ def init_db() -> None:
             _migrate_players_pk(conn)
     except Exception as e:
         logger.error("[db] Migrazione della chiave di players fallita: %s", e)
+    with get_conn() as conn:
+        _add_players_account(conn)
 
 
 def _record_match(conn, state: GameState, started_at: Optional[str], ended_at: Optional[str]) -> None:
@@ -224,6 +254,17 @@ def _record_match(conn, state: GameState, started_at: Optional[str], ended_at: O
     )
 
 
+def _record_usage(conn, state: GameState, ended_at: Optional[str]) -> None:
+    """Uso delle carte (server/stats.py): un errore qui non deve mai impedire
+    di salvare la partita."""
+    from server import stats
+    try:
+        with _savepoint(conn):
+            stats.record(conn, state, ended_at)
+    except Exception as e:
+        logger.error("[stats] Uso delle carte non registrato per %s: %s", state.game_id, e)
+
+
 def save_game(state: GameState, lobby_code: Optional[str] = None, status: str = "playing") -> None:
     """Serializza e salva lo stato di gioco."""
     state_json = state.model_dump_json()
@@ -240,6 +281,7 @@ def save_game(state: GameState, lobby_code: Optional[str] = None, status: str = 
             )
             if status == "finished" and existing["status"] != "finished":
                 _record_match(conn, state, existing["created_at"], now)
+                _record_usage(conn, state, now)
         else:
             conn.execute(
                 _q("INSERT INTO games (game_id, lobby_code, state, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)"),
@@ -295,8 +337,8 @@ def delete_game(game_id: str) -> None:
 def cleanup_games(stale_days: float = 7) -> int:
     """
     Elimina le partite, finite o no, ferme da più di `stale_days` giorni.
-    Quelle mai concluse finiscono prima in `match_history` (le altre ci sono
-    gia' da quando sono finite). Ritorna il numero di partite eliminate.
+    Quelle mai concluse finiscono prima nello storico (le altre ci sono gia' da
+    quando sono finite). Ritorna il numero di partite eliminate.
     I timestamp ISO 8601 UTC si confrontano correttamente come stringhe.
 
     Senza traffico dall'ultima pulizia non tocca il database, cosi' Neon puo'
@@ -305,6 +347,7 @@ def cleanup_games(stale_days: float = 7) -> int:
     global _activity_since_cleanup
     if not _activity_since_cleanup:
         return 0
+    from server import accounts
     cutoff = (datetime.now(timezone.utc) - timedelta(days=stale_days)).isoformat()
     with get_conn() as conn:
         rows = conn.execute(
@@ -319,16 +362,19 @@ def cleanup_games(stale_days: float = 7) -> int:
             try:
                 state = GameState.model_validate_json(r["state"])
                 _record_match(conn, state, r["created_at"], r["updated_at"])
+                _record_usage(conn, state, r["updated_at"])
             except Exception as e:
                 logger.error("[cleanup] Storico non scritto per %s: %s", r["game_id"], e)
         for gid in game_ids:
             conn.execute(_q("DELETE FROM players WHERE game_id = ?"), (gid,))
             conn.execute(_q("DELETE FROM games WHERE game_id = ?"), (gid,))
+        accounts.purge_expired(conn)
     _activity_since_cleanup = False
     return len(game_ids)
 
 
-def save_player(game_id: str, player_id: str, name: str, session_token: str) -> None:
+def save_player(game_id: str, player_id: str, name: str, session_token: str,
+                account_id: Optional[str] = None) -> None:
     """
     Salva/aggiorna la riga del giocatore.
 
@@ -337,6 +383,7 @@ def save_player(game_id: str, player_id: str, name: str, session_token: str) -> 
     di ingresso. La riga è quindi identificata dalla coppia (game_id,
     player_id), e ogni partita ha le proprie: due partite in corso nello stesso
     momento non si sovrascrivono più il token a vicenda.
+    `account_id`: l'account di chi gioca, None per gli ospiti (server/accounts.py).
     """
     with get_conn() as conn:
         existing = conn.execute(
@@ -345,14 +392,15 @@ def save_player(game_id: str, player_id: str, name: str, session_token: str) -> 
         ).fetchone()
         if existing:
             conn.execute(
-                _q("UPDATE players SET name = ?, session_token = ?, connected = 1"
+                _q("UPDATE players SET name = ?, session_token = ?, connected = 1, account_id = ?"
                    " WHERE game_id = ? AND player_id = ?"),
-                (name, session_token, game_id, player_id),
+                (name, session_token, account_id, game_id, player_id),
             )
         else:
             conn.execute(
-                _q("INSERT INTO players (player_id, game_id, name, session_token) VALUES (?, ?, ?, ?)"),
-                (player_id, game_id, name, session_token),
+                _q("INSERT INTO players (player_id, game_id, name, session_token, account_id)"
+                   " VALUES (?, ?, ?, ?, ?)"),
+                (player_id, game_id, name, session_token, account_id),
             )
 
 

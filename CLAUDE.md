@@ -17,7 +17,7 @@ Scopo: evitare che un Claude futuro **sbagli** o perda molto tempo. Non è docum
 ## Stato e convenzioni
 
 - Gioco **completo e in produzione** (tutte le carte di `assets/data/cards.json` implementate). Deploy automatico da GitHub su Render free tier + Postgres Neon: https://barbacane-online.onrender.com (servizio configurato dalla dashboard Render, niente Blueprint). Lavoro corrente: rifinitura. Interfaccia di partita: campo a triangoli sul mobile; il desktop tiene le Regioni rettangolari ma ne riprende colori, pittura e simboli.
-- **Voci della home** (identiche su desktop e mobile, da usare nei testi per gli utenti): **Gioca** (Crea/Unisciti lobby, Bot compresi), **Tutorial**, **Catalogo**.
+- **Voci della home** (identiche su desktop e mobile, da usare nei testi per gli utenti): **Gioca** (Crea/Unisciti lobby, Bot compresi), **Tutorial**, **Catalogo**; la gemma **Registro** apre account e statistiche.
 - **Lingua**: commenti e messaggi al giocatore in italiano; rispondere all'utente in italiano.
 - **Python**: conda, ambiente `barbacane`. Avvio: `python main.py` → `http://localhost:8000` (desktop), `/m` (mobile; `?desktop=1` forza il desktop).
 - **Due client separati** con lo stesso protocollo: desktop `frontend/desktop/` (`app.js`, `renderer.js`, `style.css`) e mobile `frontend/mobile/` (`app.js`, `render.js`, `mobile.css`, con una sua copia della palette). **Ogni modifica di UI va fatta su entrambi.**
@@ -41,6 +41,7 @@ engine/
   pending.py       resolve_*: chiusura di pending_search / pending_interactions / Velocemento
   tutorial.py      Tutorial: partita scriptata di 4 turni a obiettivi
   chronicle.py     Cronaca (log/eventi → frasi) e statistiche di fine partita
+  usage.py         Uso delle carte ricavato da state.log, revisione di ogni carta
   bot/             IA dei Bot in partita: play.py (turno, ricerca, livelli), eval.py (modello appreso,
                    Schieramento), weights.json (i pesi)
 server/
@@ -48,12 +49,14 @@ server/
   lobby.py         Lobby in memoria, Bot in lobby, rivincita multigiocatore
   ws_manager.py    Connessioni, broadcast, timer turno
   storage.py       Postgres (DATABASE_URL) o SQLite
+  stats.py         Storico dell'uso delle carte; card_report.py: rapporto per i bilanciamenti (riga di comando)
+  accounts.py      Account e sessioni (route in account_routes.py); google_login.py, mailer.py (Resend)
 frontend/          Servito su /; nella radice solo manifest, robots, sitemap
   desktop/         Client desktop (index.html, app.js, renderer.js, style.css)
   mobile/          Client mobile (modulo Mob), ui.js (sheet, toast), board.js (campo a triangoli)
   shared/          Moduli comuni ai due client: ws, spotlight, sparks, audio, chronicle, session, dice,
                    cardart (minicarte), motion (transizioni), drag (giocare le carte trascinandole),
-                   turndial (segnaturno di inizio turno)
+                   turndial (segnaturno di inizio turno), ledger (.js e .css: il Registro)
 assets/            Servito su /assets: data/ (cards.json, test_cards.json), images/, sounds/, rules/
 card_factory/      Grafica carte (vedi suo README) → output/full, output/preview, output/mini, serviti su /card_images
 bot_factory/       Addestramento e misura dei Bot (vedi suo README): produce i pesi di engine/bot/weights.json
@@ -107,6 +110,8 @@ Client → WebSocket `{type: "action", action, params}` → `routes._dispatch_ac
 - Ogni azione ricarica lo stato dal DB e lo risalva: lo stato in memoria non è mai la fonte di verità di una partita avviata.
 - **Prima `save_game`, poi `save_player`** (FK su Postgres). Placeholder `?` convertiti da `_q()`.
 - `cleanup_games` elimina le partite ferme da 7 giorni (finite o no), solo se c'è stato traffico sul DB dall'ultima volta. Lo storico per lo sviluppatore (niente UI) è `match_history`, una riga per partita escluso il tutorial: la scrive `save_game` al passaggio a `finished`, o la pulizia per le partite mai concluse.
+- **Uso delle carte**: si conta solo da `state.log` a fine partita (`card_usage`). Una mossa nuova che pesca, gioca o mura una carta va scritta nel log e contata lì, altrimenti manca dalle statistiche senza errori. `match_players` è la fonte, `card_stats` sono somme: se cambia cosa si somma, `python -m server.card_report --rebuild`. I numeri sono divisi per revisione della carta (hash dei suoi campi in `cards.json`).
+- **Account**: facoltativi; la sessione è un cookie HttpOnly, distinto dal token di partita. L'account si lega al posto quando si crea/entra/rigioca (`link_account`, `save_player`), mai in `public_state` o `to_dict`. Un'email non verificata non prova nulla: chi la dimostra sua (Google, reset) azzera password e sessioni precedenti. Una tabella nuova con dati personali va svuotata anche in `forget_account`.
 - **Mai interrogare il DB a intervalli fissi**: il server non dorme mai e Neon, che si sospende dopo 5 min senza query, resterebbe acceso 24 ore su 24 (consuma le ore di compute gratuite).
 - Render è tenuto sveglio da un cron-job esterno (+ ping `/health` del client ogni 4 min). Un nuovo file JS/CSS va referenziato negli `index.html` con un percorso del sito (`/shared/x.js`), non con un URL `http…`, altrimenti sfugge al cache busting. Le immagini delle carte nel JS vanno costruite con `CardArt.imageUrl` (in HTML e CSS il `?v=` lo aggiunge `main.py`): un indirizzo scritto a mano funziona ma perde la cache.
 - **SEO** (`<head>` duplicato nei due `index.html`): l'interfaccia sta in contenitori `data-nosnippet` (lo snippet dev'essere la meta description), l'`h1` è il logo della home (fuori da `data-nosnippet`) con alt = `<title>`, niente `<link rel="apple-touch-icon">` (Google lo userebbe come favicon; l'icona iOS è in `_ROOT_ICONS` di `main.py`).

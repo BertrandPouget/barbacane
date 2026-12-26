@@ -84,6 +84,9 @@ function placeMusicToggle(name) {
   } else if (name === 'catalog') {
     target = $('cat-head');
     cls = 'in-catalog-header';
+  } else if (name === 'ledger') {
+    target = $('ledger-header');
+    cls = 'in-catalog-header';
   } else if (name === 'bot-difficulty') {
     target = $('bot-diff-head');
     cls = 'in-catalog-header';

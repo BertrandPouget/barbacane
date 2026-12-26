@@ -1,0 +1,187 @@
+/* ledger.css — Il Registro (ledger.js), comune ai due client: usa le variabili
+   che entrambi definiscono allo stesso modo (palette, grana, facce delle
+   cornici). Ciò che cambia tra i due sta nelle regole #screen-… e #scr-…. */
+
+#screen-ledger.active { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+#scr-ledger.active { height: 100%; overflow: hidden; }
+#ledger-body {
+  --well: var(--grain-soft), #22150c;
+  --slab: var(--grain), #4a3222;
+  --octagon: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.8rem 1.2rem 2.5rem;
+}
+#scr-ledger #ledger-body { padding: 20px 12px calc(var(--sab) + 24px); }
+
+.ldg-page { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; max-width: 760px; margin: 0 auto; padding-top: 1.4rem; }
+.ldg-lead { max-width: 560px; color: var(--text); font-size: 1.05rem; line-height: 1.45; text-align: center; }
+.ldg-note { max-width: 640px; color: var(--text-dim); font-size: 0.95rem; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.ldg-note:empty { display: none; }
+.ldg-link { padding: 0.4rem; border: 0; background: none; color: var(--gold-light); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.ldg-link::after { content: '›'; margin-left: 0.4em; }
+.ldg-link:hover { color: var(--card-cream); }
+#ledger-body button:focus-visible, #ledger-body summary:focus-visible, .ldg-link:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+/* Lastre e pozzetti, come nella sala d'attesa */
+.ldg-tabs, .ldg-chip, .ldg-figure, .ldg-row, .ldg-match, .ldg-field input {
+  border: 2px solid var(--frame-line);
+  border-radius: 8px;
+  corner-shape: bevel;
+}
+.ldg-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--well);
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
+}
+.ldg-tab { flex: 1 1 auto; padding: 0.6rem 1.5rem; border: 0; background: none; color: var(--text-dim); font: inherit; white-space: nowrap; cursor: pointer; }
+.ldg-tab + .ldg-tab { border-left: 2px solid var(--frame-line); }
+.ldg-tab:hover:not(.on), .ldg-chip:hover:not(.on) { color: var(--gold-light); }
+.ldg-tab.on, .ldg-chip.on { background: var(--grain), var(--plate-gold); color: #2a1604; font-weight: 700; box-shadow: var(--plate-shade); }
+#scr-ledger .ldg-tabs { width: 100%; }
+#scr-ledger .ldg-tab { padding: 0.65rem 0.4rem; font-size: 0.95rem; }
+
+/* Nastro, come quelli del nome sulle carte */
+.ldg-ribbon {
+  padding: 0.16rem 1rem 0.2rem;
+  background: var(--grain), var(--plate-gold);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%);
+  color: #2a1604;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ───────────── Accesso ───────────── */
+.ldg-panel { width: min(100%, 430px); display: flex; flex-direction: column; gap: 0.7rem; padding: 0.4rem 0.6rem; text-align: center; margin: 0.4rem 0; }
+#scr-ledger .ldg-panel { width: calc(100% - 16px); }
+.ldg-panel h2 { color: var(--card-cream); font-size: 1.3rem; overflow-wrap: anywhere; }
+.ldg-panel form { display: flex; flex-direction: column; gap: 0.8rem; }
+.ldg-field { display: flex; flex-direction: column; gap: 0.25rem; color: var(--text-dim); font-size: 0.92rem; text-align: left; }
+.ldg-field input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  background: var(--well);
+  box-shadow: inset 0 3px 0 var(--facet-bottom), inset 0 -2px 0 var(--facet-top);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;   /* mai sotto 16px: Safari su iPhone ingrandirebbe la pagina */
+}
+.ldg-field input::placeholder { color: var(--text-dim); opacity: 0.6; }
+.ldg-field input:focus { outline: none; border-color: var(--gold-light); }
+/* Il browser colora di azzurro i campi che riempie da solo */
+.ldg-field input:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: inset 0 0 0 100px #22150c; caret-color: var(--text); }
+.ldg-error { color: #ffb49a; font-size: 0.95rem; }
+.ldg-error:empty { display: none; }
+.ldg-google { display: flex; align-items: center; justify-content: center; gap: 0.7em; }
+.ldg-google svg { width: 1.7em; height: 1.7em; padding: 0.25em; border-radius: 4px; background: #fff; }
+.ldg-or { color: var(--text-dim); font-size: 0.9rem; }
+.ldg-panel details, .ldg-privacy { text-align: left; }
+.ldg-panel details form { padding: 0.7rem 0 0.4rem; }
+#ledger-body summary { padding: 0.35rem 0; color: var(--gold-light); cursor: pointer; }
+.ldg-privacy { width: min(100%, 560px); color: var(--text-dim); font-size: 0.93rem; line-height: 1.45; }
+.ldg-privacy p { margin-top: 0.5rem; }
+
+/* ───────────── Riassunto ───────────── */
+.ldg-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; width: 100%; }
+.ldg-figure { flex: 1 1 0; min-width: 104px; max-width: 200px; display: flex; flex-direction: column; align-items: center; padding: 0.5rem 0.6rem; background: var(--slab); box-shadow: var(--plate-shade); }
+.ldg-figure b { color: var(--card-cream); font-size: 1.6rem; line-height: 1.15; }
+.ldg-figure span { color: var(--text-dim); font-size: 0.9rem; white-space: nowrap; }
+#scr-ledger .ldg-figure { min-width: 40%; }
+
+.ldg-top { --cw: min(170px, 29vw); display: flex; justify-content: center; padding: 1rem 0 0.4rem; }
+.ldg-top-card { position: relative; width: var(--cw); display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: var(--text-dim); font: inherit; cursor: pointer; transition: translate 0.18s ease; }
+.ldg-top-card img { width: 100%; aspect-ratio: 360 / 503; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5)); }
+.ldg-top-card .ldg-ribbon { margin-top: 0.45rem; }
+.ldg-top-card small { margin-top: 0.3rem; font-size: 0.88rem; }
+.ldg-top-card.first { z-index: 1; }
+.ldg-top:not(.n1) { gap: 0.9rem; }
+.ldg-top.n3 .ldg-top-card:first-child img { rotate: -5deg; }
+.ldg-top.n3 .ldg-top-card:last-child img { rotate: 5deg; }
+.ldg-top.n3 .ldg-top-card:not(.first) { margin-top: 1rem; }
+.ldg-top-card:hover { translate: 0 -6px; }
+#scr-ledger .ldg-top { gap: 6px; }
+#scr-ledger .ldg-top .ldg-ribbon { padding-inline: 0.75rem; font-size: 0.72rem; }
+#scr-ledger .ldg-top small { font-size: 0.78rem; }
+
+/* ───────────── Elenco ───────────── */
+.ldg-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 1.4rem; width: 100%; margin-top: 0.5rem; }
+.ldg-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.ldg-chip { padding: 0.32rem 0.8rem; background: var(--well); color: var(--text-dim); font: inherit; font-size: 0.92rem; cursor: pointer; }
+#scr-ledger .ldg-tools { justify-content: center; }
+#scr-ledger .ldg-chips { width: 100%; flex-wrap: nowrap; }
+#scr-ledger .ldg-chip { flex: 1 1 auto; padding: 0.5rem 0.3rem; font-size: 0.86rem; white-space: nowrap; }
+.ldg-list { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; padding: 0; list-style: none; }
+.ldg-list .ldg-note { max-width: none; }
+.ldg-row {
+  display: grid;
+  grid-template-columns: 1.7em 46px minmax(0, 1fr) auto;
+  gap: 0.15rem 0.7rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.4rem 0.9rem 0.45rem 0.5rem;
+  background: var(--slab);
+  box-shadow: var(--plate-shade);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ldg-row:hover { filter: brightness(1.12); }
+.ldg-place { grid-row: 1 / 3; color: var(--text-dim); text-align: center; }
+/* Medaglione con l'illustrazione, nel colore del tipo di carta */
+.ldg-art { --type: #7a0000; flex: none; width: 46px; height: 46px; padding: 3px; clip-path: var(--octagon); background: linear-gradient(135deg, var(--facet-top), var(--facet-bottom)), var(--type); }
+.ldg-row .ldg-art { grid-row: 1 / 3; }
+.spell > .ldg-art, .ldg-art.spell { --type: #1f5578; }
+.building > .ldg-art, .ldg-art.building { --type: #245e33; }
+.ldg-art img { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: var(--octagon); background: radial-gradient(#7d5a40, #38261a); }
+.ldg-name { overflow: hidden; color: var(--card-cream); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.ldg-value { font-size: 0.93rem; white-space: nowrap; }
+.ldg-bar { grid-column: 3 / 5; position: relative; height: 11px; border: 1.5px solid var(--frame-line); border-radius: 4px; corner-shape: bevel; background: var(--well); }
+.ldg-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(#f3c64a, #c88f16); }
+/* Tacca della media */
+.ldg-bar b { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--card-cream); box-shadow: 0 0 0 1px var(--frame-line); }
+.ldg-tick { display: inline-block; width: 3px; height: 0.95em; margin: 0 0.15em 0 0.3em; background: var(--card-cream); vertical-align: -0.12em; }
+/* Tu e Tutti sotto la carta ingrandita, una riga ciascuno */
+#card-img-note, .card-note { white-space: pre-line; text-align: center; }
+
+/* ───────────── Partite ───────────── */
+.ldg-match {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) auto;
+  gap: 0.1rem 0.9rem;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  background: var(--slab);
+  box-shadow: var(--plate-shade);
+}
+.ldg-match .ldg-ribbon { grid-row: 1 / 3; text-align: center; padding-inline: 0.4rem; }
+.ldg-match:not(.won) .ldg-ribbon { background: var(--grain), #6b4a33; color: var(--card-cream); }
+.ldg-foes { color: var(--card-cream); overflow-wrap: anywhere; }
+.ldg-foes small, .ldg-when { color: var(--text-dim); }
+.ldg-when { grid-column: 2; font-size: 0.88rem; }
+.ldg-played { grid-column: 3; grid-row: 1 / 3; display: flex; gap: 0.3rem; }
+.ldg-played .ldg-art { width: 40px; height: 40px; border: 0; cursor: pointer; }
+#scr-ledger .ldg-match { grid-template-columns: minmax(0, 1fr) auto; }
+#scr-ledger .ldg-match .ldg-ribbon { grid-row: 1; justify-self: start; min-width: 104px; }
+#scr-ledger .ldg-foes, #scr-ledger .ldg-when { grid-column: 1 / 3; }
+#scr-ledger .ldg-played { grid-column: 2; grid-row: 1; }
+#scr-ledger .ldg-played .ldg-art { width: 34px; height: 34px; }
+
+/* ───────────── Home e fine partita ─────────────
+   Il rombo delle Azioni, terza gemma sul tavolo della home, col suo nome su un nastro */
+.ldg-gem {
+  --gem-ink: #3d1004;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' overflow='visible'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ec5a24'/%3E%3Cstop offset='.6' stop-color='%23f47e44'/%3E%3Cstop offset='1' stop-color='%23fbc6a2'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M50 0L100 50L50 100L0 50Z' fill='url(%23g)' stroke='%234a2c15' stroke-width='3'/%3E%3Cpath d='M50 13L87 50L50 87L13 50Z' fill='none' stroke='%234a2c15' stroke-opacity='.35' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.ldg-gem svg { width: 38%; height: 38%; fill: currentColor; }
+.ldg-gem .ldg-ribbon { position: absolute; top: 88%; left: 50%; translate: -50% 0; background: var(--card-cream); font-family: 'Caudex', Georgia, serif; font-size: 0.82rem; }
+#gameover-ledger:empty { display: none; }
+#scr-ledger .cta-red { --bt: var(--fr-red); --bt-ink: #fff0d8; }

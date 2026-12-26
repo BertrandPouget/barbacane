@@ -48,6 +48,18 @@ Apri il browser su `http://localhost:8000` per accedere alla schermata di gioco 
 
 In locale la persistenza usa un file SQLite (`barbacane.db`) creato automaticamente. Per usare Postgres anche in locale, imposta la variabile d'ambiente `DATABASE_URL` con una connection string Postgres prima di avviare il server.
 
+### Account e Statistiche
+
+Il gioco conta quali carte vengono pescate, giocate e murate in ogni partita, e chi vince. Dalla home, **Registro** mostra i numeri di tutti e, a chi ha un account (facoltativo), i propri.
+
+Per i bilanciamenti c'è un rapporto da riga di comando, spiegato in `python -m server.card_report --help`: usa il database locale o, con `DATABASE_URL`, quello di produzione.
+
+| Variabile d'ambiente | A cosa serve | Se manca |
+|---|---|---|
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Accesso con Google: client OAuth di tipo «Applicazione web», con URI di reindirizzamento `https://barbacane.quest/auth/google/callback` (e `http://localhost:8000/auth/google/callback` per le prove) | Il pulsante non compare |
+| `RESEND_API_KEY`, `MAIL_FROM` | Email di conferma e password dimenticata, tramite [Resend](https://resend.com); il dominio del mittente va verificato lì | In produzione «Password dimenticata?» non compare; in locale il link si legge nel log |
+| `PUBLIC_URL` | Indirizzo del sito nei link delle email e nel ritorno da Google | `https://barbacane.quest` su Render, l'indirizzo della richiesta in locale |
+
 ### Modalità Test
 
 Entrando con il nome `Test` o `Test2`, le carte elencate in `assets/data/test_cards.json` finiscono in cima al mazzo (e quindi nella mano iniziale), e a ogni turno si ricevono 10 Mana e 5 Azioni. È il modo più rapido per provare una carta specifica senza dover giocare i turni di preparazione.
@@ -135,5 +147,5 @@ Se la carta cambia le regole generali, ricordarsi di aggiornare anche [`assets/r
 
 - **Backend**: Python + FastAPI, WebSocket per gli aggiornamenti in tempo reale
 - **Frontend**: JavaScript vanilla, in due versioni (desktop e mobile), servite come file statici da FastAPI
-- **Persistenza**: PostgreSQL su Neon (free tier) in produzione, tramite variabile d'ambiente `DATABASE_URL`; SQLite in locale. Le partite ferme da più di 7 giorni, finite o no, vengono eliminate automaticamente.
+- **Persistenza**: PostgreSQL su Neon (free tier) in produzione, tramite variabile d'ambiente `DATABASE_URL`; SQLite in locale. Le partite ferme da più di 7 giorni, finite o no, vengono eliminate automaticamente; restano una riga di storico e l'uso delle carte.
 - **Deploy**: Render, con dominio [barbacane.quest](https://barbacane.quest). Il servizio si avvia con `uvicorn main:app --host 0.0.0.0 --port $PORT`

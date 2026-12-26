@@ -9,10 +9,11 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from server.account_routes import current_account_id
 from server.storage import save_game, load_game, init_db, save_player
 from engine.game import (
     public_state,
@@ -54,6 +55,7 @@ from server.lobby import (
     generate_session_token,
     rematch,
     leave_lobby,
+    link_account,
 )
 from server.ws_manager import manager
 from engine.pending import (
@@ -177,15 +179,17 @@ class GameActionRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 @router.post("/lobby/create")
-async def api_create_lobby(req: CreateLobbyRequest):
+async def api_create_lobby(req: CreateLobbyRequest, request: Request):
     result = create_lobby(req.player_name, req.turn_timer)
+    link_account(result["lobby_code"], result["player_id"], current_account_id(request))
     return result
 
 
 @router.post("/lobby/join")
-async def api_join_lobby(req: JoinLobbyRequest):
+async def api_join_lobby(req: JoinLobbyRequest, request: Request):
     try:
         result = join_lobby(req.lobby_code, req.player_name)
+        link_account(req.lobby_code, result["player_id"], current_account_id(request))
         return result
     except ValueError as e:
         raise HTTPException(400, str(e))
@@ -262,7 +266,7 @@ async def api_start_game(req: StartGameRequest):
     if lobby:
         for lp in lobby.players:
             if not lp.is_bot:
-                save_player(state.game_id, lp.player_id, lp.name, lp.session_token)
+                save_player(state.game_id, lp.player_id, lp.name, lp.session_token, lp.account_id)
 
     # Invia a ogni giocatore connesso la propria vista personalizzata
     for pid in manager.connected_players(state.game_id):
@@ -319,7 +323,7 @@ class PracticeStartRequest(BaseModel):
 
 
 @router.post("/practice/start")
-async def api_start_practice(req: PracticeStartRequest):
+async def api_start_practice(req: PracticeStartRequest, request: Request):
     if not 1 <= req.num_bots <= 3:
         raise HTTPException(400, "I Bot possono essere da 1 a 3.")
     state = create_practice_game(req.player_name, req.difficulty, num_bots=req.num_bots)
@@ -329,7 +333,7 @@ async def api_start_practice(req: PracticeStartRequest):
     # La riga del giocatore ha una FK su games(game_id): la partita va salvata
     # per prima, altrimenti su Postgres (produzione) l'INSERT fallisce.
     save_game(state, status="playing")
-    save_player(state.game_id, "player_1", state.players[0].name, session_token)
+    save_player(state.game_id, "player_1", state.players[0].name, session_token, current_account_id(request))
 
     return {
         "game_id": state.game_id,
@@ -349,7 +353,7 @@ class RematchRequest(BaseModel):
 
 
 @router.post("/game/rematch")
-async def api_rematch(req: RematchRequest):
+async def api_rematch(req: RematchRequest, request: Request):
     """Rivincita di una partita finita.
 
     - Giocatore singolo: nuova partita contro gli stessi Bot (stessi nomi e
@@ -379,7 +383,8 @@ async def api_rematch(req: RematchRequest):
         chronicle.sync(new_state)
         session_token = generate_session_token()
         save_game(new_state, status="playing")
-        save_player(new_state.game_id, "player_1", new_state.players[0].name, session_token)
+        save_player(new_state.game_id, "player_1", new_state.players[0].name, session_token,
+                    current_account_id(request))
         return {
             "mode": "practice",
             "game_id": new_state.game_id,
@@ -392,6 +397,7 @@ async def api_rematch(req: RematchRequest):
         raise HTTPException(400, "Rivincita non disponibile per questa partita.")
     try:
         res = rematch(state, player_id)
+        link_account(res["lobby_code"], res["player_id"], current_account_id(request))
     except ValueError as e:
         raise HTTPException(400, str(e))
     if res["created"]:
